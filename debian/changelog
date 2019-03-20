@@ -1,0 +1,22 @@
+aplvoro (3.0-2) precise; urgency=low
+  *fixed a bug when calculating membrane thickness.
+
+  *aplvoro (3.0-1) precise; urgency=low
+  *added dynamic indices
+  
+  *aplvoro (2.9-1) precise; urgency=low
+
+  * fixed parsing of index files which contain only one index group 
+  * membrane thickness should now be in nm instead of angstrom
+  * added cmd line options to run aplvoro without gui
+  * qwt3d and qwt are now part of the source.(this should ease the compilation) 
+  * updated manual 
+  * updated man pages 
+  * updated pro file for cmd line version on osx
+
+  *aplvoro (2.8-3) precise; urgency=low
+
+  * fixed reading of pdb entries with atomnumbers larger than 99999 
+  * export function in plot2d should remember the path now 
+
+ -- Gunther Lukat <g.lukat@gmx.net>  Mon, 16 Nov 2015 11:11:54 +0100

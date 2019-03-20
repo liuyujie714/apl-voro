@@ -1,0 +1,6 @@
+?package(aplvoro):\
+	needs="X11" \
+	section="Applications/Science/Chemistry" \
+	title="aplvoro" \
+	command="/usr/bin/aplvoro" \
+	icon="/usr/share/pixmaps/aplvoro.png"

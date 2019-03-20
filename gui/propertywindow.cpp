@@ -1,0 +1,90 @@
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+#include "coredata/molecule.h"
+#include <string>
+#include <stdio.h>
+#include "gui/propertywindow.h"
+
+PropertyWindow::PropertyWindow(QWidget *parent)
+    : QWidget(parent)
+{
+
+    selectedMol = new selectedprops;
+    allMol = new AllProperties;
+    tables = new QTabWidget(this);
+    tables->addTab(allMol,"All");
+    tables->addTab(selectedMol,"Selected");
+    selectUpmodell = new selectedPropsmodell;
+    selectDownmodell = new selectedPropsmodell;
+    proxyDModel = new QSortFilterProxyModel(this);
+    proxyUModel = new QSortFilterProxyModel(this);
+    allupmodell = new allViewPropTablesmodell;
+    allDownmodell = new allViewPropTablesmodell;
+
+    actualFrame = new QPushButton;
+    actualFrame->setText("Update");
+    QHBoxLayout *buttons = new QHBoxLayout;
+    buttons->addWidget(actualFrame,1,Qt::AlignLeft);
+
+    connect(actualFrame,SIGNAL(clicked()),this,SLOT(UpdateRequested()));
+
+
+
+    QVBoxLayout *treerun = new QVBoxLayout;
+    treerun->addWidget(tables);
+    treerun->addLayout(buttons);
+
+    setLayout(treerun);
+
+}
+
+void PropertyWindow::closeEvent(QCloseEvent *event)
+{
+    emit closing();
+    event->accept();
+}
+
+void PropertyWindow::updatedat(Membran *mem, QList<int> upsidenumbers, QList<int> downsidenumbers)
+{
+    allupmodell->clear();
+    allDownmodell->clear();
+
+    allupmodell->mem = &(mem->upside->QHside);
+    allDownmodell->mem = &(mem->downside->QHside);
+
+
+    proxyUModel = new QSortFilterProxyModel;
+
+    proxyUModel->setSourceModel(allupmodell);
+    allMol->UpsideTable->setModel(proxyUModel);
+
+    allMol->UpsideTable->setSortingEnabled(true);
+
+
+    proxyDModel = new QSortFilterProxyModel;
+    proxyDModel->setSourceModel(allDownmodell);
+    allMol->DownsideTable->setModel(proxyDModel);
+    allMol->DownsideTable->setSortingEnabled(true);
+
+
+
+    selectUpmodell->clear();
+    selectUpmodell->mem = &(mem->upside->QHside);
+    selectUpmodell->selection = upsidenumbers;
+    selectUpmodell->call();
+    selectedMol->Upperselected->setModel(selectUpmodell);
+
+
+    selectDownmodell->clear();
+    selectDownmodell->mem = &(mem->downside->QHside);
+    selectDownmodell->selection = downsidenumbers;
+    selectDownmodell->call();
+    selectedMol->Downselected->setModel(selectDownmodell);
+
+
+}
+
+void PropertyWindow::UpdateRequested()
+{
+    emit updateRequest();
+}

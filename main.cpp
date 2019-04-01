@@ -140,7 +140,7 @@ int main(int argc, char *argv[])
 
 
     QApplication a(argc, argv);
-    a.setGraphicsSystem("native");
+    //opengl shall be here
     a.setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
     a.setQuitOnLastWindowClosed(true);
      std::vector<Atom> atomlist;

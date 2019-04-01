@@ -53,7 +53,7 @@ void Vcell::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWi
 
 
     QBrush b;
-    painter->setPen(pencolor);
+    painter->setPen(QPen(QBrush(pencolor), 0.3));
     painter->setBrush(b);
 
 

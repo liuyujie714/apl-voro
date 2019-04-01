@@ -700,7 +700,7 @@ void MainWindow::propertiesclosed()
 
 void MainWindow::showManual()
 {
-    manualview = new QWebView();
+    manualview = new QWebEngineView();
 #ifdef Q_OS_LINUX
         manualview->load(QUrl("/usr/share/aplvoro/manual/APL_VORO_Manual.html"));
 #endif

@@ -230,8 +230,9 @@ void Voronoiview::FillFirst()
                                  useglobalmaxarea,
                                  useglobalminthick,
                                  useglobalmaxthick);
-
                      cellandTree->communicator.insert(it->getNumber(),nvt);
+                     //Mirror the voronoi diagram along the y-axis.
+                     //nvt.cell->setTransform(QTransform().scale(1, -1));
                      view->scene()->addItem(nvt.cell);
 
 

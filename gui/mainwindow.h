@@ -6,7 +6,7 @@
 #include <QtWidgets>
 #endif
 #include <QDataStream>
-#include <QWebView>
+#include <QWebEngineView>
 #include <iostream>
 #include <omp.h>
 #include "coredata/core.h"
@@ -358,7 +358,7 @@ private:
 
     Projectwindow *startProject;/*!< TODO */
 
-    QWebView *manualview; /*!< TODO */
+    QWebEngineView *manualview; /*!< TODO */
 
     QSplitter *vSplitter1,*vSplitter2,*hSplitter1,*hSplitter2; /*!< TODO */
     QPushButton *run;/*!< TODO */

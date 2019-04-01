@@ -46,21 +46,17 @@ graphViewer::graphViewer(QWidget *parent)
     thescene = new QGraphicsScene;
     setScene(thescene);
     leg = new Legend(0.0, 0.0, scene()->sceneRect(),linecolor);
-#if QT_VERSION >= 0x050000
-    //leg->settransformOriginPoint(1,-1);
-#else
-   leg->scale(1,-1);
-#endif
 
-     scene()->addItem(leg);
-     leg->hide();
+    scene()->addItem(leg);
+    leg->hide();
+    rubbing = false;
 
 }
 
 void graphViewer::setupMatrix()
 {
     QMatrix matrix;
-    matrix.scale(1.0,-1.0);
+    matrix.scale(1.0,1.0);
     setMatrix(matrix);
 
 }
@@ -352,11 +348,11 @@ void graphViewer::showlegend(int method)
         QRectF myrect = QRectF(tl,s);
 
         QLinearGradient gradient(myrect.topLeft(), myrect.bottomLeft());
-        gradient.setColorAt(0.0, Qt::blue);
-        gradient.setColorAt(0.25, Qt::cyan);
+        gradient.setColorAt(0.0, Qt::red);
+        gradient.setColorAt(0.25, Qt::yellow);
         gradient.setColorAt(0.5, Qt::green);
-        gradient.setColorAt(0.75, Qt::yellow);
-        gradient.setColorAt(1.0, Qt::red);
+        gradient.setColorAt(0.75, Qt::cyan);
+        gradient.setColorAt(1.0, Qt::blue);
 
 /*
    QPainterPath path;
@@ -373,7 +369,7 @@ void graphViewer::showlegend(int method)
 
    // painter->fillRect(myrect,gradient);
      QGraphicsRectItem *thelegend = new QGraphicsRectItem(myrect);
-
+    thelegend->setPen(QPen(QBrush(Qt::black), 0.3));
       thelegend->setBrush(gradient);
       scene()->addItem(thelegend);
       thelegendlist.push_back(thelegend);
@@ -383,26 +379,15 @@ void graphViewer::showlegend(int method)
 //    scene()->setFont(QFont("Arial", 6));
     QGraphicsTextItem *t1 = new QGraphicsTextItem(abound);
     //t1->setPos(myrect.x()-25,myrect.y()+15);
-    t1->setPos(myrect.x()-35,myrect.bottom()+10);
+    t1->setPos(myrect.x()-35,myrect.y()-10);
 
     QGraphicsTextItem *t2 = new QGraphicsTextItem(bbound);
-    t2->setPos(myrect.x()-35,myrect.y()+15);
+    t2->setPos(myrect.x()-35,myrect.bottom()-15);
 
     scene()->addItem(t1);
     scene()->addItem(t2);
-#if QT_VERSION >= 0x050000
-    //t1->scale(1,-1);
-#else
-  t1->scale(1,-1);
-#endif
-
     labellist.push_back(t1);
-#if QT_VERSION >= 0x050000
-    //t2->scale(1,-1);
-#else
-  t2->scale(1,-1);
-#endif
-   labellist.push_back(t2);
+    labellist.push_back(t2);
 
       }
        else

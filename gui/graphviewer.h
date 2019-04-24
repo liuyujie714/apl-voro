@@ -13,7 +13,7 @@
 #include "gui/CustomRubberBand.h"
 #include "gui/datamodels/treecellmodell.h"
 #include "gui/graphicobjects/legend.h"
-
+#include "colorgradients.hpp"
 
 /*!
  \brief
@@ -62,14 +62,6 @@ public:
       /*!
        \brief
 
-       \param distoffset
-       \param rgb
-      */
-      void setMColor(double distoffset, int *rgb);
-
-      /*!
-       \brief
-
       */
       void showgrid();
 
@@ -90,7 +82,18 @@ public:
        \param useglobminThick
        \param useglobmaxThick
       */
-      void SetColors(double globalmaxarea, double globalminarea, double _maxarea, double _minarea, double globalmaxthick, double globalminthick, double _maxthick, double _minthick, bool useglobminArea, bool useglobmaxArea, bool useglobminThick, bool useglobmaxThick);
+      void SetColors(double globalmaxarea,
+                     double globalminarea,
+                     double _maxarea,
+                     double _minarea,
+                     double globalmaxthick,
+                     double globalminthick,
+                     double _maxthick,
+                     double _minthick,
+                     bool useglobminArea,
+                     bool useglobmaxArea,
+                     bool useglobminThick,
+                     bool useglobmaxThick);
 
 
       /*!
@@ -155,16 +158,6 @@ public:
 
       */
       void updateGrid();
-
-       /*!
-        \brief
-
-        \param minv
-        \param maxv
-        \param val
-        \return double
-       */
-       double interpColor(double minv, double maxv, double val);
 
 private slots:
 

@@ -24,6 +24,7 @@
 #include <QTreeWidgetItem>
 #include "gui/graphicobjects/vcell.h"
 #include "coredata/atom.h"
+#include "gui/colorgradients.hpp"
 
 /*!
  \brief
@@ -65,26 +66,19 @@ public:
         \param useglobminThick
         \param useglobmaxThick
        */
-       void  CalcColors(QColor rescolor, double globalmaxarea, double globalminarea, double maxarea, double minarea, double globalmaxthick, double globalminthick, double maxthick, double minthick, bool useglobminArea, bool useglobmaxArea, bool useglobminThick, bool useglobmaxThick);
-
-      /*!
-       \brief
-
-       \param distoff
-       \param rgb
-      */
-      void  setMColor(double distoff, int *rgb);
-
-      /*!
-       \brief
-
-       \param minv
-       \param maxv
-       \param val
-       \return double
-      */
-      double interpColor(double minv, double maxv, double val);
-
+       void  CalcColors(QColor rescolor,
+                        double globalmaxarea,
+                        double globalminarea,
+                        double maxarea,
+                        double minarea,
+                        double globalmaxthick,
+                        double globalminthick,
+                        double maxthick,
+                        double minthick,
+                        bool useglobminArea,
+                        bool useglobmaxArea,
+                        bool useglobminThick,
+                        bool useglobmaxThick);
 };
 
 #endif // VT_H

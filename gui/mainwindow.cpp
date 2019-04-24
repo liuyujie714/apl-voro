@@ -702,7 +702,7 @@ void MainWindow::showManual()
 {
     manualview = new QWebEngineView();
 #ifdef Q_OS_LINUX
-        manualview->load(QUrl("/usr/share/aplvoro/manual/APL_VORO_Manual.html"));
+        manualview->load(QUrl("file:///usr/share/aplvoro/manual/manual/APL_VORO_Manual.html"));
 #endif
 #ifdef Q_OS_MAC
 

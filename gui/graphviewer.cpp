@@ -347,13 +347,9 @@ void graphViewer::showlegend(int method)
         QSize s(10,rectangle.height());
         QRectF myrect = QRectF(tl,s);
 
-        QLinearGradient gradient(myrect.topLeft(), myrect.bottomLeft());
-        gradient.setColorAt(0.0, Qt::red);
-        gradient.setColorAt(0.25, Qt::yellow);
-        gradient.setColorAt(0.5, Qt::green);
-        gradient.setColorAt(0.75, Qt::cyan);
-        gradient.setColorAt(1.0, Qt::blue);
-
+        QLinearGradient gradient = colorGradients.currentGradient();
+        gradient.setStart(myrect.bottomLeft());
+        gradient.setFinalStop(myrect.topLeft());
 /*
    QPainterPath path;
     path.addRect(myrect);
@@ -525,74 +521,19 @@ bool graphViewer::clear()
 
 }
 
-void graphViewer::setMColor(double distoff, int *rgb)
+void  graphViewer::SetColors(double globalmaxarea,
+                             double globalminarea,
+                             double _maxarea,
+                             double _minarea,
+                             double globalmaxthick,
+                             double globalminthick,
+                             double _maxthick,
+                             double _minthick,
+                             bool useglobminArea,
+                             bool useglobmaxArea,
+                             bool useglobminThick,
+                             bool useglobmaxThick)
 {
-
-       int val = distoff/256;
-     //  qDebug()<<val;
-        if(val < 1)
-           {
-              //int val2= 256-distoff;
-              rgb[0]=0; rgb[1]= distoff; rgb[2]= 255;
-           }
-       if(val == 1)
-       {
-           int val2= distoff - 256;
-           rgb[0]=0; rgb[1]= 255; rgb[2]= 255-val2;
-       }
-      else if(val == 2)
-       {
-           int val2= distoff - 512;
-           rgb[0]=val2; rgb[1]= 255; rgb[2]= 0;
-       }
-      else if(val == 3)
-       {
-           int val2= distoff - 768;
-           rgb[0]=255; rgb[1]= 255-val2; rgb[2]= 0;
-       }
-     else  if(val == 4)
-       {
-           //int val2= distoff - 1024;
-           rgb[0]=255; rgb[1]=0; rgb[2]= 0;
-       }
-       /*
-
-
-       if (distoff <0)
-        {rgb[0]=0; rgb[1]= 0; rgb[2]= 255;}
-       else if(distoff < 255 && distoff > 0)
-        {rgb[0]=0; rgb[1]= distoff; rgb[2]= 255;}
-
-        else if(distoff >= 255 && distoff < 510)
-            {rgb[0]=0; rgb[1]= 255; rgb[2]= 510-distoff;}
-                   //color =QColor(0,255,510-distoff);
-
-        else if(distoff >= 510 && distoff < 765)
-                       {rgb[0]=distoff-510; rgb[1]= 255; rgb[2]= 0;}
-
-        else if(distoff >=765 && distoff < 1020 )
-                       {rgb[0]=255; rgb[1]= 1020-distoff; rgb[2]= 0;}
-
-        else if(distoff >= 1020)
-                      {rgb[0]=255; rgb[1]= 0; rgb[2]= 0;}
-           // color = QColor(255,0,0);
-           */
-
-}
-
-double graphViewer::interpColor(double minv, double maxv, double val)
-{
-    int fmin = 0;
-    int fmax = 1024;
-
-    return (0 + ( (fmax-fmin) / (maxv-minv) ) * (val-minv) );
-
-}
-
-void  graphViewer::SetColors(double globalmaxarea, double globalminarea, double _maxarea, double _minarea, double globalmaxthick, double globalminthick, double _maxthick, double _minthick, bool useglobminArea, bool useglobmaxArea, bool useglobminThick, bool useglobmaxThick)
-{
-
-
 
     if(useglobmaxArea)
     {

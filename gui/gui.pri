@@ -17,7 +17,8 @@ SOURCES += gui/CustomRubberBand.cpp \
            gui/indextree.cpp \
     gui/criterionwidget.cpp \
     gui/criterionselector.cpp \
-    gui/frameprinterwidget.cpp
+    gui/frameprinterwidget.cpp \
+    gui/colorgradients.cpp
 
 
 HEADERS += gui/CustomRubberBand.h \
@@ -39,4 +40,5 @@ HEADERS += gui/CustomRubberBand.h \
            gui/indextree.h \
     gui/criterionwidget.h \
     gui/criterionselector.h \
-    gui/frameprinterwidget.h
+    gui/frameprinterwidget.h \
+    gui/colorgradients.hpp

@@ -6,7 +6,7 @@
 #endif
 #include <QDoubleSpinBox>
 #include "graphviewer.h"
-
+#include "colorgradients.hpp"
 /**
  * @brief
  *
@@ -39,7 +39,7 @@ public:
     //QList<int> upselect,downselect;
     graphViewer *view1; /**< TODO */ /*!< TODO */
     QSpinBox *gridselector; /**< TODO */ /*!< TODO */
-    QComboBox *Upminthick,*Upmaxthick,*Upminarea,*Upmaxarea; /**< TODO */ /*!< TODO */
+    QComboBox *Upminthick,*Upmaxthick,*Upminarea,*Upmaxarea, *colorScaleCB; /**< TODO */ /*!< TODO */
 
 
     QColor linecolor,bgcolor,selectcolor,gridcolor; /**< TODO */ /*!< TODO */
@@ -104,9 +104,11 @@ private slots:
     */
     void changemargins();
 
+    void changeColorScale();
+
 
 private:
-    QLabel  *backgroundlabel, *linecolorlabel,*selectionColorlabel,*gridcolorlabel; /**< TODO */ /*!< TODO */
+    QLabel  *backgroundlabel, *linecolorlabel,*selectionColorlabel,*gridcolorlabel, *colorScalePreview; /**< TODO */ /*!< TODO */
     /**
      * @brief
      *

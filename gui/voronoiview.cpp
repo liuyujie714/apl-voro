@@ -155,7 +155,7 @@ void Voronoiview::FillFirst()
 
   //  QHash<int,Atom>::iterator it;
 
-    for(QHash<int,Atom>::iterator it  =actuallayer->QHside.begin() ; it != actuallayer->QHside.end();it++)
+    for(QHash<int,Atom>::iterator it = actuallayer->QHside.begin(); it != actuallayer->QHside.end();it++)
         {
 
        // if(!( it.value().prot  && it.value().getNumber() < 100000))
@@ -384,9 +384,8 @@ void Voronoiview::UpdateTreeandView()
         if(cellandTree->communicator.find(atomlistkeys[i]) != cellandTree->communicator.end())
         {
 
-
             nvt = cellandTree->communicator.find(atomlistkeys[i]).value();
-            nvt.atom = &actuallayer->QHside.find(atomlistkeys[i]).value();       
+            nvt.atom = &actuallayer->QHside.find(atomlistkeys[i]).value();
             nvt.item->setData(2,0,nvt.atom->getResNumber());
             nvt.item->setData(3,0,nvt.atom->getArea());
             nvt.item->setData(4,0,nvt.atom->getNeighbors());
@@ -698,7 +697,14 @@ void Voronoiview::getTreeSelections()
      qSort(numbers);
 }
 
-void Voronoiview::setValues(double _maxarea, double _minarea, double _globalmaxarea, double _globalminarea, double _maxthick, double _minthick, double _globalmaxthick, double _globalminthick)
+void Voronoiview::setValues(double _maxarea,
+                            double _minarea,
+                            double _globalmaxarea,
+                            double _globalminarea,
+                            double _maxthick,
+                            double _minthick,
+                            double _globalmaxthick,
+                            double _globalminthick)
 {
    maxarea = _maxarea;
    minarea = _minarea;
@@ -776,7 +782,7 @@ void Voronoiview::exportImage()
         view->render(&p2);
         p2.end();
          QImage img3 = img2;//.scaled(2592,1944,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
-         int dpm = 600 / 0.0254; // ~600 DPI
+         int dpm = int(600.0 / 0.0254); // ~600 DPI
          img3.setDotsPerMeterX(dpm);
          img3.setDotsPerMeterY(dpm);
 
@@ -903,7 +909,7 @@ void Voronoiview::selectCriteria()
 {
     Critall actualcrit;
     QString text = selectionTree->criteriaselection->currentText();
-    if(! text.compare("No criteria")==0)
+    if(text.compare("No criteria") != 0)
     {
     if(criterias->find(text)!=criterias->end())
     {

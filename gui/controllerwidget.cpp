@@ -57,8 +57,10 @@ controllerWidget::controllerWidget(QWidget *parent)
 
 
 
-    framechooser = new QComboBox;
+    framechooser = new QSpinBox;
     framechooser->setFocusPolicy(Qt::StrongFocus);
+    framechooser->setMinimum(0);
+    framechooser->setValue(0);
     framechooser->setDisabled(true);
 
     play = new QToolButton(this);
@@ -105,7 +107,7 @@ controllerWidget::controllerWidget(QWidget *parent)
 
     connect(frameSlider,SIGNAL(valueChanged(int)),this,SLOT(setChooser()));
 
-    connect(framechooser,SIGNAL(currentIndexChanged(int)),this,SLOT(setScene()));
+    connect(framechooser,SIGNAL(valueChanged(int)),this,SLOT(setScene()));
 
     connect(play,SIGNAL(clicked()),this,SLOT(startSlider()));
 
@@ -117,26 +119,26 @@ controllerWidget::controllerWidget(QWidget *parent)
 
 int controllerWidget::getValue()
 {
-    return framechooser->currentIndex();
+    return framechooser->value();
 }
 
 
 void controllerWidget::setValue(int a)
 {
-    framechooser->setCurrentIndex(a);
+    framechooser->setValue(a);
 
 }
 
 void controllerWidget::setChooser()
 {
-    framechooser->setCurrentIndex(frameSlider->value());
+    framechooser->setValue(frameSlider->value());
 }
 
 void controllerWidget::setScene()
 {
     frameSlider->blockSignals(true);
-    frameSlider->setValue(framechooser->currentIndex());
-    framechooser->setCurrentIndex(frameSlider->value());
+    frameSlider->setValue(framechooser->value());
+    framechooser->setValue(frameSlider->value());
     emit needredraw();
     frameSlider->blockSignals(false);
 

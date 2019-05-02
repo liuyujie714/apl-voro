@@ -197,7 +197,7 @@ void core::makeWorkingSetTrr(std::vector<Atom> *atoms, double _maxX, double _max
 
 
 
-   Xdrreader *trrread = new Xdrreader(trrpath);
+   Xdrreader *trrread = new Xdrreader(trrpath, firstFrame, stride, lastFrame);
 
 
    framemembrans.insert(0,*framemem);
@@ -455,4 +455,11 @@ void core::setPreselection()
         */
     }
 
+}
+
+void core::setTrrLoadParameters(int firstFrame, int stride, int lastFrame)
+{
+    this->firstFrame = firstFrame;
+    this->stride = stride;
+    this->lastFrame = lastFrame;
 }

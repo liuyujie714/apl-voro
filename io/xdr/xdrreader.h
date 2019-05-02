@@ -74,7 +74,7 @@ public:
 
  \param pathline
 */
-    Xdrreader(char *pathline);
+    Xdrreader(char *pathline, int firstFrame, int stride, int lastFrame);
 
     /*!
      \brief
@@ -119,6 +119,7 @@ private:
 
     int framenumber; /**< TODO */ /*!< TODO */
     int notified;
+    int firstFrame, stride, lastFrame;
     void producer(threadsafe_queue<Frame> &queue, QString ending);
     void consumer(threadsafe_queue<Frame> &queue, QHash<int,Membran> &out);
 

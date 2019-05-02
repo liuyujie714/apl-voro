@@ -6,10 +6,26 @@ Projectwindow::Projectwindow(QWidget *parent)
     :QWidget(parent)
 {
 
+
     offset = new QSpinBox(this);
     offset->setMinimum(1);
     offset->setMaximum(100);
     offset->setValue(20);
+
+    first_frame_sb = new QSpinBox(this);
+    first_frame_sb->setMinimum(0);
+    first_frame_sb->setValue(0);
+    firstFrame = 0;
+
+    lastFrame_sb = new QSpinBox(this);
+    lastFrame_sb->setMinimum(-1);
+    lastFrame_sb->setValue(-1);
+    lastFrame = -1;
+
+    stride_sb = new QSpinBox(this);
+    stride_sb->setMinimum(1);
+    stride_sb->setValue(1);
+    stride = 1;
 
     QFrame *frame1 = new QFrame(this);
     frame1->setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
@@ -69,6 +85,9 @@ Projectwindow::Projectwindow(QWidget *parent)
     QFormLayout *formLayout = new QFormLayout;
     formLayout->addRow(tr("&PBC cut-off distance in %:"), offset);
     formLayout->addRow(tr("&Thickness Algorithm:"), thickalg);
+    formLayout->addRow(tr("&First frame:"), first_frame_sb);
+    formLayout->addRow(tr("&Stride:"), stride_sb);
+    formLayout->addRow(tr("&Last frame:"), lastFrame_sb);
 
     QFrame *frame3 = new QFrame(this);
     frame3->setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
@@ -178,9 +197,13 @@ Projectwindow::Projectwindow(QWidget *parent)
     connect(offset,SIGNAL(valueChanged(int)),this,SLOT(setOffsetValue(int)));
     connect(thickalg,SIGNAL(currentIndexChanged(int)),this,SLOT(setModeValue(int)));
     connect(XVal,SIGNAL(editingFinished()),this,SLOT(setXVal()));
-    connect(YVal,SIGNAL(editingFinished()),this,SLOT(setXVal()));
-    connect(ZVal,SIGNAL(editingFinished()),this,SLOT(setXVal()));
+    connect(YVal,SIGNAL(editingFinished()),this,SLOT(setYVal()));
+    connect(ZVal,SIGNAL(editingFinished()),this,SLOT(setZVal()));
     connect(Cryst,SIGNAL(toggled(bool)),this,SLOT(setCryst(bool)));
+
+    connect(first_frame_sb, SIGNAL(valueChanged(int)), this, SLOT(setFirstFrame(int)));
+    connect(stride_sb, SIGNAL(valueChanged(int)), this, SLOT(setStride(int)));
+    connect(lastFrame_sb, SIGNAL(valueChanged(int)), this, SLOT(setLastFrame(int)));
 }
 
 void Projectwindow::setXVal()
@@ -222,6 +245,30 @@ void Projectwindow::setCryst(bool a)
     }
 }
 
+void Projectwindow::setFirstFrame(int ff)
+{
+    firstFrame = ff;
+    if (lastFrame != -1 && firstFrame >= lastFrame)
+    {
+        firstFrame = 0;
+        first_frame_sb->setValue(0);
+    }
+}
+
+void Projectwindow::setStride(int s)
+{
+    stride = s;
+}
+
+void Projectwindow::setLastFrame(int lf)
+{
+    lastFrame = lf;
+    if (lastFrame != -1 && lastFrame <= firstFrame)
+    {
+        lastFrame = -1;
+        lastFrame_sb->setValue(-1);
+    }
+}
 
 void Projectwindow::startover()
 {
@@ -230,14 +277,14 @@ void Projectwindow::startover()
           BoxX=XVal->value()*10.0;
           BoxY=YVal->value()*10.0;
           BoxZ=ZVal->value()*10.0;
-          emit done(pdb,xtc,index,off,modus,BoxX,BoxY,BoxZ);
+          emit done(pdb,xtc,index,off,modus,BoxX,BoxY,BoxZ, firstFrame, stride, lastFrame);
     }
     else if(Cryst->checkState() == Qt::Checked  && ( XVal->value() >0.0 && YVal->value()>0.0 && ZVal->value()>0.0) && valid)
     {
           BoxX=XVal->value()*10.0;
           BoxY=YVal->value()*10.0;
           BoxZ=ZVal->value()*10.0;
-          emit done(pdb,xtc,index,off,modus,BoxX,BoxY,BoxZ);
+          emit done(pdb,xtc,index,off,modus,BoxX,BoxY,BoxZ, firstFrame, stride, lastFrame);
     }
     else
     {

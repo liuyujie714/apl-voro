@@ -281,7 +281,7 @@ void MainWindow::setupConnections()
 
     connect(quit,SIGNAL(triggered()),this,SLOT(close()));
 
-    connect(startProject,SIGNAL(done(QString,QString,QString,int,int,double,double,double)),this,SLOT(projectcreated(QString,QString,QString,int,int,double,double,double)));
+    connect(startProject,SIGNAL(done(QString,QString,QString,int,int,double,double,double, int, int, int)),this,SLOT(projectcreated(QString,QString,QString,int,int,double,double,double, int, int, int)));
 
     connect(indextree,SIGNAL(done(int, double, double)),this,SLOT(setProteinoptions(int, double, double)));
 
@@ -392,7 +392,17 @@ void MainWindow::setupProject()
 
 
 /*new project is created*/
-void MainWindow::projectcreated(QString pdb,QString xtc,QString index,int off,int modus,double x,double y,double z)
+void MainWindow::projectcreated(QString pdb,
+                                QString xtc,
+                                QString index,
+                                int off,
+                                int modus,
+                                double x,
+                                double y,
+                                double z,
+                                int firstFrame,
+                                int stride,
+                                int lastFrame)
 {
     clear();
     mycore->clear();
@@ -413,6 +423,7 @@ void MainWindow::projectcreated(QString pdb,QString xtc,QString index,int off,in
       mycore->setPathTrr(xtc);
       choose = 1;
     }
+    mycore->setTrrLoadParameters(firstFrame, stride, lastFrame);
     mycore->offset = off;
     mycore->thickmode = modus;
     BoxX = x;
@@ -794,60 +805,54 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
     choose = val;
     if(choose == 0)
     {
-
-    mycore->makeWorkingSet(&atomlist,BoxX,BoxY,BoxZ) ;
+        mycore->makeWorkingSet(&atomlist,BoxX,BoxY,BoxZ) ;
     }
     else
     {
-            QProgressDialog progress(this);
-            progress.setWindowModality(Qt::WindowModal);
-            progress.setLabelText("reading trajectory..");
-            progress.setCancelButton(0);
-
-          //  progress.show();
-
-
-            mycore->makeWorkingSetTrr(&atomlist,BoxX,BoxY,BoxZ) ;
-
-            progress.cancel();
+        QProgressDialog progress(this);
+        progress.setWindowModality(Qt::WindowModal);
+        progress.setLabelText("reading trajectory..");
+        progress.setCancelButton(0);
+        //  progress.show();
+        mycore->makeWorkingSetTrr(&atomlist,BoxX,BoxY,BoxZ) ;
+        progress.cancel();
     }
 
 
-       QString timestring;
-       QProgressDialog progress("Processing Data...","Abort", 0, mycore->framemembrans.size(), this);
-       progress.setCancelButton(0);
-       progress.setAutoClose(true);
+    QString timestring;
+    QProgressDialog progress("Processing Data...","Abort", 0, mycore->framemembrans.size(), this);
+    progress.setCancelButton(0);
+    progress.setAutoClose(true);
 
 
-       progress.setWindowModality(Qt::WindowModal);
-       QTime time;
-       int tid;
-       int size = mycore->framemembrans.size();
+    progress.setWindowModality(Qt::WindowModal);
+    QTime time;
+    int tid;
+    int size = mycore->framemembrans.size();
 
-#pragma omp parallel for
- for(int i = 0 ; i< size; i++)
- {
-     tid = omp_get_thread_num();
-     if(tid == 0)
-     {
-       time.start();
-     }
+    #pragma omp parallel for
+    for(int i = 0 ; i< size; i++)
+    {
+        tid = omp_get_thread_num();
+        if(tid == 0)
+        {
+            time.start();
+        }
 
-      mycore->framemembrans[i].makeVoronoi(mycore->offset,mycore->thickmode, mycore->vdwcheck, mycore->uprighttpm, mycore->downrighttpm);
+        mycore->framemembrans[i].makeVoronoi(mycore->offset,mycore->thickmode, mycore->vdwcheck, mycore->uprighttpm, mycore->downrighttpm);
 
-      tid = omp_get_thread_num();
-      if(tid == 0)
-      {
-         int f = ((time.elapsed() * ((size)-(i* omp_get_num_threads())))/1000)/omp_get_num_threads();
-         QTime ev1(0,0,0);
-         QTime ev = ev1.addSecs(f);
-         timestring = ev.toString("hh:mm:ss");
-         progress.setLabelText("Processing Data...\n Remaining Time: " + timestring);
-         progress.setValue(i * omp_get_num_threads());
+        tid = omp_get_thread_num();
+        if(tid == 0)
+        {
+            int f = ((time.elapsed() * ((size)-(i* omp_get_num_threads())))/1000)/omp_get_num_threads();
+            QTime ev1(0,0,0);
+            QTime ev = ev1.addSecs(f);
+            timestring = ev.toString("hh:mm:ss");
+            progress.setLabelText("Processing Data...\n Remaining Time: " + timestring);
+            progress.setValue(i * omp_get_num_threads());
 
-      }
-
- }
+        }
+    }
 
     progress.setValue(size);
     mycore->getAtoms();
@@ -865,43 +870,33 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
 
     controller->framechooser->blockSignals(true);
 
-    for(int i = 0; i <= framenum; i++)
-    {
-        QString aframe;
+    controller->framechooser->setMaximum(framenum-1);
 
-        aframe.setNum(i);
+    Vview->setCellColorsByType();
 
-        controller->framechooser->insertItem(i,aframe);
+    Vview2->setCellColorsByType();
 
-    }
+    tables->avgareasmodeldown->mems = &mycore->framemembrans;
 
-       controller->framechooser->setCurrentIndex(0);
+    tables->avgareasmodeldown->Downresidues = &mycore->Downresidues;
 
-       Vview->setCellColorsByType();
+    tables->avgareasmodeldown->numbers = &mycore->ALLdownsideAnumbers;
 
-       Vview2->setCellColorsByType();
+    tables->Downside->setModel(tables->avgareasmodeldown);
 
-       tables->avgareasmodeldown->mems = &mycore->framemembrans;
+    tables->avgareamodelup->mems = &mycore->framemembrans;
 
-       tables->avgareasmodeldown->Downresidues = &mycore->Downresidues;
+    tables->avgareamodelup->Upresidues = &mycore->Upresidues;
 
-       tables->avgareasmodeldown->numbers = &mycore->ALLdownsideAnumbers;
+    tables->avgareamodelup->numbers = &mycore->ALLupsideAnumbers;
 
-       tables->Downside->setModel(tables->avgareasmodeldown);
+    tables->Upside->setModel(tables->avgareamodelup);
 
-       tables->avgareamodelup->mems = &mycore->framemembrans;
+    populateScene(mycore->framemembrans);
 
-       tables->avgareamodelup->Upresidues = &mycore->Upresidues;
+    Vview->view->scene()->clear();
 
-       tables->avgareamodelup->numbers = &mycore->ALLupsideAnumbers;
-
-       tables->Upside->setModel(tables->avgareamodelup);
-
-       populateScene(mycore->framemembrans);
-
-       Vview->view->scene()->clear();
-
-       Vview2->view->scene()->clear();
+    Vview2->view->scene()->clear();
 
 
     Vview->setValues(mycore->framemembrans[0].upside->Maxarea,
@@ -925,9 +920,9 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
 
     Vview->actuallayer=(mycore->framemembrans[0].upside);
     Vview->currentframe=0;
-     Vview2->actuallayer=(mycore->framemembrans[0].downside);
+    Vview2->actuallayer=(mycore->framemembrans[0].downside);
     Vview2->currentframe=0;
-     Vview->FillFirst();
+    Vview->FillFirst();
     Vview2->FillFirst();
 
 
@@ -948,16 +943,16 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
     Vview->coloringmethod->setEnabled(true);
     Vview2->coloringmethod->setEnabled(true);
     read_selection->setEnabled(true);
-if(framenum >=1)
-{
-    show2dPlot->setEnabled(true);
 
+    if(framenum >=1)
+    {
+        show2dPlot->setEnabled(true);
 
-    controller->play->setEnabled(true);
-    controller->pause->setEnabled(true);
-    controller->frameSlider->setEnabled(true);
-    controller->framechooser->setEnabled(true);
-}
+        controller->play->setEnabled(true);
+        controller->pause->setEnabled(true);
+        controller->frameSlider->setEnabled(true);
+        controller->framechooser->setEnabled(true);
+    }
 
 
     controller->frameSlider->blockSignals(false);
@@ -974,17 +969,14 @@ if(framenum >=1)
     Vview2->colorbutton->setEnabled(true);
     Vview2->imgexport->setEnabled(true);
     Vview2->gridsel->setEnabled(true);
-
-
-
 }
+
+
 void MainWindow::getSites()
 {
 
     QTreeWidgetItemIterator it(moleculeTree->moleculeTree);
     std::vector<Atom> atomlist;
-
-
 
     while(*it)
     {
@@ -994,8 +986,9 @@ void MainWindow::getSites()
             std::string atomname = ((*it)->text(0)).toStdString();
             std::string resname = ((*it)->parent()->text(0)).toStdString();
             QString thenewName = ((*it)->parent()->text(0));
-            if( ! names.contains( thenewName ) ) {
-             names << thenewName;
+            if( ! names.contains( thenewName ) )
+            {
+                names << thenewName;
             }
             mya.setName(atomname.c_str());
             mya.setResname(resname.c_str());
@@ -1003,67 +996,57 @@ void MainWindow::getSites()
             atomlist.push_back(mya);
          }
 
-
         it++;
     }
     mytree->close();
 
     if(choose == 0)
     {
-
-    mycore->makeWorkingSet(&atomlist,BoxX,BoxY,BoxZ) ;
+        mycore->makeWorkingSet(&atomlist,BoxX,BoxY,BoxZ) ;
     }
     else
     {
-            QProgressDialog progress(this);
-            progress.setWindowModality(Qt::WindowModal);
-            progress.setLabelText("reading trajectory..");
-            progress.setCancelButton(0);
-
-          //  progress.show();
-
-
-            mycore->makeWorkingSetTrr(&atomlist,BoxX,BoxY,BoxZ) ;
-
-            progress.cancel();
+        QProgressDialog progress(this);
+        progress.setWindowModality(Qt::WindowModal);
+        progress.setLabelText("reading trajectory..");
+        progress.setCancelButton(0);
+        //  progress.show();
+        mycore->makeWorkingSetTrr(&atomlist,BoxX,BoxY,BoxZ) ;
+        progress.cancel();
     }
 
 
-       QString timestring;
-       QProgressDialog progress("Processing Data...","Abort", 0, mycore->framemembrans.size(), this);
-       progress.setCancelButton(0);
-       progress.setAutoClose(true);
+    QString timestring;
+    QProgressDialog progress("Processing Data...","Abort", 0, mycore->framemembrans.size(), this);
+    progress.setCancelButton(0);
+    progress.setAutoClose(true);
+    progress.setWindowModality(Qt::WindowModal);
+    QTime time;
+    int tid;
+    int size = mycore->framemembrans.size();
 
+    #pragma omp parallel for
+    for(int i = 0 ; i< size; i++)
+    {
+        tid = omp_get_thread_num();
+        if(tid == 0)
+        {
+            time.start();
+        }
 
-       progress.setWindowModality(Qt::WindowModal);
-       QTime time;
-       int tid;
-       int size = mycore->framemembrans.size();
+        mycore->framemembrans[i].makeVoronoi(mycore->offset,mycore->thickmode, mycore->vdwcheck, mycore->uprighttpm, mycore->downrighttpm);
 
-#pragma omp parallel for
- for(int i = 0 ; i< size; i++)
- {
-     tid = omp_get_thread_num();
-     if(tid == 0)
-     {
-       time.start();
-     }
-
-      mycore->framemembrans[i].makeVoronoi(mycore->offset,mycore->thickmode, mycore->vdwcheck, mycore->uprighttpm, mycore->downrighttpm);
-
-      tid = omp_get_thread_num();
-      if(tid == 0)
-      {
-         int f = ((time.elapsed() * ((size)-(i* omp_get_num_threads())))/1000)/omp_get_num_threads();
-         QTime ev1(0,0,0);
-         QTime ev = ev1.addSecs(f);
-         timestring = ev.toString("hh:mm:ss");
-         progress.setLabelText("Processing Data...\n Remaining Time: " + timestring);
-         progress.setValue(i * omp_get_num_threads());
-
-      }
-
- }
+        tid = omp_get_thread_num();
+        if(tid == 0)
+        {
+            int f = ((time.elapsed() * ((size)-(i* omp_get_num_threads())))/1000)/omp_get_num_threads();
+            QTime ev1(0,0,0);
+            QTime ev = ev1.addSecs(f);
+            timestring = ev.toString("hh:mm:ss");
+            progress.setLabelText("Processing Data...\n Remaining Time: " + timestring);
+            progress.setValue(i * omp_get_num_threads());
+        }
+    }
 
     progress.setValue(size);
     mycore->getAtoms();
@@ -1082,43 +1065,33 @@ void MainWindow::getSites()
 
     controller->framechooser->blockSignals(true);
 
-    for(int i = 0; i <= framenum; i++)
-    {
-        QString aframe;
+    controller->framechooser->setMaximum(framenum-1);
 
-        aframe.setNum(i);
+    Vview->setCellColorsByType();
 
-        controller->framechooser->insertItem(i,aframe);
+    Vview2->setCellColorsByType();
 
-    }
+    tables->avgareasmodeldown->mems = &mycore->framemembrans;
 
-       controller->framechooser->setCurrentIndex(0);
+    tables->avgareasmodeldown->Downresidues = &mycore->Downresidues;
 
-       Vview->setCellColorsByType();
+    tables->avgareasmodeldown->numbers = &mycore->ALLdownsideAnumbers;
 
-       Vview2->setCellColorsByType();
+    tables->Downside->setModel(tables->avgareasmodeldown);
 
-       tables->avgareasmodeldown->mems = &mycore->framemembrans;
+    tables->avgareamodelup->mems = &mycore->framemembrans;
 
-       tables->avgareasmodeldown->Downresidues = &mycore->Downresidues;
+    tables->avgareamodelup->Upresidues = &mycore->Upresidues;
 
-       tables->avgareasmodeldown->numbers = &mycore->ALLdownsideAnumbers;
+    tables->avgareamodelup->numbers = &mycore->ALLupsideAnumbers;
 
-       tables->Downside->setModel(tables->avgareasmodeldown);
+    tables->Upside->setModel(tables->avgareamodelup);
 
-       tables->avgareamodelup->mems = &mycore->framemembrans;
+    populateScene(mycore->framemembrans);
 
-       tables->avgareamodelup->Upresidues = &mycore->Upresidues;
+    Vview->view->scene()->clear();
 
-       tables->avgareamodelup->numbers = &mycore->ALLupsideAnumbers;
-
-       tables->Upside->setModel(tables->avgareamodelup);
-
-       populateScene(mycore->framemembrans);
-
-       Vview->view->scene()->clear();
-
-       Vview2->view->scene()->clear();
+    Vview2->view->scene()->clear();
 
 
     Vview->setValues(mycore->framemembrans[0].upside->Maxarea,
@@ -1141,10 +1114,10 @@ void MainWindow::getSites()
                      );
 
     Vview->actuallayer=(mycore->framemembrans[0].upside);
-     Vview2->actuallayer=(mycore->framemembrans[0].downside);
-     Vview->currentframe=0;
-     Vview2->currentframe=0;
-     Vview->FillFirst();
+    Vview2->actuallayer=(mycore->framemembrans[0].downside);
+    Vview->currentframe=0;
+    Vview2->currentframe=0;
+    Vview->FillFirst();
     Vview2->FillFirst();
 
 
@@ -1165,17 +1138,15 @@ void MainWindow::getSites()
     Vview->coloringmethod->setEnabled(true);
     Vview2->coloringmethod->setEnabled(true);
     read_selection->setEnabled(true);
-if(framenum >=1)
-{
-    show2dPlot->setEnabled(true);
 
-
-    controller->play->setEnabled(true);
-    controller->pause->setEnabled(true);
-    controller->frameSlider->setEnabled(true);
-    controller->framechooser->setEnabled(true);
-}
-
+    if(framenum >=1)
+    {
+        show2dPlot->setEnabled(true);
+        controller->play->setEnabled(true);
+        controller->pause->setEnabled(true);
+        controller->frameSlider->setEnabled(true);
+        controller->framechooser->setEnabled(true);
+    }
 
     controller->frameSlider->blockSignals(false);
     controller-> framechooser->blockSignals(false);
@@ -1191,29 +1162,19 @@ if(framenum >=1)
     Vview2->colorbutton->setEnabled(true);
     Vview2->imgexport->setEnabled(true);
     Vview2->gridsel->setEnabled(true);
-
-
-
 }
+
 
 void MainWindow::populateScene(QHash<int,Membran> framemems)
 {
-
     for(int i = 0; i < framemems.size(); i++)
     {
-
         framenum =i;
-
-
-       Vview->view->scenes.insert(i,(framemems[i].upside));
-
-
+        Vview->view->scenes.insert(i,(framemems[i].upside));
         Vview2->view->scenes.insert(i,(framemems[i].downside));
-
-
     }
-
 }
+
 
 void MainWindow::clear()
 {
@@ -1230,12 +1191,10 @@ void MainWindow::clear()
     Vview2->view->clear();
     //Vview->RCList.clear();
     //Vview2->RCList.clear();
-
     //Vview->ACList.clear();
     //Vview->ACList.clear();
-
-
 }
+
 
 void MainWindow::selectionMade()
 {
@@ -1250,19 +1209,7 @@ void MainWindow::selectionMade()
           run->setEnabled(false);
           it++;
       }
-
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 void MainWindow::show_2D_plottingWindow(bool a)
@@ -1270,80 +1217,69 @@ void MainWindow::show_2D_plottingWindow(bool a)
 
     if(a)
     {
+        plotwindow->xvalue = mycore->framemembrans.size();
+        plotwindow->minareaup = mycore->minareaup;
+        plotwindow->maxareaup = mycore->maxareaup;
+        plotwindow->minareadown = mycore->minareadown;
+        plotwindow->maxareadown = mycore->maxareadown;
+        plotwindow->minthickup = mycore->minthickup;
+        plotwindow->maxthickup = mycore->maxthickup;
+        plotwindow->minthickdown = mycore->minthickdown;
+        plotwindow->maxthickdown = mycore->maxthickdown;
+        plotwindow->plotwindow3->criteria = &upcriterias;
+        plotwindow->plotwindow4->criteria = &downcriterias;
+        plotwindow->plotwindow3->mems = &mycore->framemembrans;
+        plotwindow->plotwindow4->mems = &mycore->framemembrans;
+        QList< QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> >* > plot;
+        plot.push_back(&d_curvesAreaUPSIDE);
+        plot.push_back(&d_curvesThickUPSIDE);
+        plot.push_back(&d_curvesSumAreaUPSIDE);
+        plot.push_back(&d_curvesAreaDOWNSIDE);
+        plot.push_back(&d_curvesThickDOWNSIDE);
+        plot.push_back(&d_curvesSumAreaDOWNSIDE);
 
-    plotwindow->xvalue = mycore->framemembrans.size();
-    plotwindow->minareaup = mycore->minareaup;
-    plotwindow->maxareaup = mycore->maxareaup;
-
-    plotwindow->minareadown = mycore->minareadown;
-    plotwindow->maxareadown = mycore->maxareadown;
-
-    plotwindow->minthickup = mycore->minthickup;
-    plotwindow->maxthickup = mycore->maxthickup;
-
-    plotwindow->minthickdown = mycore->minthickdown;
-    plotwindow->maxthickdown = mycore->maxthickdown;
-    plotwindow->plotwindow3->criteria = &upcriterias;
-    plotwindow->plotwindow4->criteria = &downcriterias;
-    plotwindow->plotwindow3->mems = &mycore->framemembrans;
-    plotwindow->plotwindow4->mems = &mycore->framemembrans;
-    QList< QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> >* > plot;
-    plot.push_back(&d_curvesAreaUPSIDE);
-    plot.push_back(&d_curvesThickUPSIDE);
-    plot.push_back(&d_curvesSumAreaUPSIDE);
-    plot.push_back(&d_curvesAreaDOWNSIDE);
-    plot.push_back(&d_curvesThickDOWNSIDE);
-    plot.push_back(&d_curvesSumAreaDOWNSIDE);
-
-    plotwindow->setAxis(plot);
-
-
-    plotwindow->show();
-    plotwindow->plotwindow1->setPlots();
-    plotwindow->plotwindow2->setPlots();
-    plotwindow->plotwindow3->setCriteriaData(1);
-    plotwindow->plotwindow4->setCriteriaData(0);
-       show2dPlot->setChecked(true);
-    }else
+        plotwindow->setAxis(plot);
+        plotwindow->show();
+        plotwindow->plotwindow1->setPlots();
+        plotwindow->plotwindow2->setPlots();
+        plotwindow->plotwindow3->setCriteriaData(1);
+        plotwindow->plotwindow4->setCriteriaData(0);
+        show2dPlot->setChecked(true);
+    }
+    else
     {
         plotwindow->close();
-      show2dPlot->setChecked(false);
+        show2dPlot->setChecked(false);
     }
-
 }
+
 
 void MainWindow::showProperties(bool checked)
 {
-   // getTreeSelections();
+    // getTreeSelections();
     if(checked)
     {
     Vview->getSelectedNumbers(Upsidenumbers);
     Vview2->getSelectedNumbers(Downsidenumbers);
-
-
-    PropertiesTables->updatedat(&(mycore->framemembrans[controller->framechooser->currentIndex()]), Upsidenumbers, Downsidenumbers);
-
+    PropertiesTables->updatedat(&(mycore->framemembrans[controller->framechooser->value()]),Upsidenumbers, Downsidenumbers);
     PropertiesTables->show();
     }
     else
     {
         PropertiesTables->close();
     }
-
 }
+
 
 void MainWindow::showActualFrameProps()
 {
 
     Vview->getSelectedNumbers(Upsidenumbers);
     Vview2->getSelectedNumbers(Downsidenumbers);
-
-
-    PropertiesTables->updatedat(&(mycore->framemembrans[controller->framechooser->currentIndex()]),Upsidenumbers, Downsidenumbers);
-
-   // PropertiesTables->show();
-
+    PropertiesTables->updatedat(&(mycore->framemembrans[controller->framechooser->value()]),Upsidenumbers, Downsidenumbers);
+    // PropertiesTables->show();
 }
+
 
 /*
  * fills the resulttree with data from the selected frame.
@@ -1352,68 +1288,65 @@ void MainWindow::showActualFrameProps()
 */
 void MainWindow::showSelectedFrameProps()
 {
-
     Vview->getSelectedNumbers(Upsidenumbers);
     Vview2->getSelectedNumbers(Downsidenumbers);
-
-   PropertiesTables->updatedat(&(mycore->framemembrans[controller->framechooser->currentIndex()]), Upsidenumbers, Downsidenumbers);
+    PropertiesTables->updatedat(&(mycore->framemembrans[controller->framechooser->value()]), Upsidenumbers, Downsidenumbers);
 }
+
 
 void MainWindow::setColoringMethod()
 {
 
-   int actualframenum = controller->getValue();
+    int actualframenum = controller->getValue();
 
-   Vview->getTreeSelections();
+    Vview->getTreeSelections();
 
-   Vview2->getTreeSelections();
+    Vview2->getTreeSelections();
 
-   Vview2->view->actualframenum = actualframenum;
+    Vview2->view->actualframenum = actualframenum;
 
-   Vview->view->actualframenum = actualframenum;
+    Vview->view->actualframenum = actualframenum;
 
-   Vview->setValues(mycore->framemembrans[actualframenum].upside->Maxarea,
-                    mycore->framemembrans[actualframenum].upside->Minarea,
-                    mycore->maxareaup,
-                    mycore->minareaup,
-                    mycore->framemembrans[actualframenum].upside->Maxthick,
-                    mycore->framemembrans[actualframenum].upside->Minthick,
-                    mycore->maxthickup,
-                    mycore->minthickup
-                    );
+    Vview->setValues(mycore->framemembrans[actualframenum].upside->Maxarea,
+                     mycore->framemembrans[actualframenum].upside->Minarea,
+                     mycore->maxareaup,
+                     mycore->minareaup,
+                     mycore->framemembrans[actualframenum].upside->Maxthick,
+                     mycore->framemembrans[actualframenum].upside->Minthick,
+                     mycore->maxthickup,
+                     mycore->minthickup
+                     );
 
-   Vview2->setValues(mycore->framemembrans[actualframenum].downside->Maxarea,
-                    mycore->framemembrans[actualframenum].downside->Minarea,
-                    mycore->maxareadown,
-                    mycore->minareadown,
-                    mycore->framemembrans[actualframenum].downside->Maxthick,
-                    mycore->framemembrans[actualframenum].downside->Minthick,
-                    mycore->maxthickdown,
-                    mycore->minthickdown
-                    );
+    Vview2->setValues(mycore->framemembrans[actualframenum].downside->Maxarea,
+                      mycore->framemembrans[actualframenum].downside->Minarea,
+                      mycore->maxareadown,
+                      mycore->minareadown,
+                      mycore->framemembrans[actualframenum].downside->Maxthick,
+                      mycore->framemembrans[actualframenum].downside->Minthick,
+                      mycore->maxthickdown,
+                      mycore->minthickdown
+                      );
 
+    Vview->actuallayer = mycore->framemembrans[actualframenum].upside;
+    Vview->currentframe=actualframenum;
 
-  Vview->actuallayer = mycore->framemembrans[actualframenum].upside;
-  Vview->currentframe=actualframenum;
+    Vview2->actuallayer = mycore->framemembrans[actualframenum].downside;
+    Vview2->currentframe=actualframenum;
 
-  Vview2->actuallayer = mycore->framemembrans[actualframenum].downside;
- Vview2->currentframe=actualframenum;
+    Vview->UpdateTreeandView();
 
-  Vview->UpdateTreeandView();
+    Vview2->UpdateTreeandView();
 
-  Vview2->UpdateTreeandView();
+    plotwindow->setMarker(actualframenum);
 
-                 plotwindow->setMarker(actualframenum);
-
-
-                 if(plot3dwindow->isVisible())
-                 {
-                 updatePlot3dWindow(actualframenum);
-                 }
-                 if(PropertiesTables->isVisible())
-                     showActualFrameProps();
-
+    if(plot3dwindow->isVisible())
+    {
+        updatePlot3dWindow(actualframenum);
+    }
+    if(PropertiesTables->isVisible())
+        showActualFrameProps();
 }
+
 
 void MainWindow::SaveitAs()
 {
@@ -1421,20 +1354,21 @@ void MainWindow::SaveitAs()
     if (filename.isEmpty())
         return;
 
-     QFile file(filename);
-     if (!file.open(QIODevice::WriteOnly))
-         return;
-     QDataStream out(&file);
-     out<<*mycore;
+    QFile file(filename);
+    if (!file.open(QIODevice::WriteOnly))
+        return;
 
-
+    QDataStream out(&file);
+    out<<*mycore;
 }
+
 
 void MainWindow::LoadSaved()
 {
     QString fileName = QFileDialog::getOpenFileName(this,
-                                                    tr("Open APL file"), "/home", tr("APL (*.apl)"));
-
+                                                    tr("Open APL file"),
+                                                    "/home",
+                                                    tr("APL (*.apl)"));
     if (fileName.isEmpty())
         return;
 
@@ -1443,58 +1377,62 @@ void MainWindow::LoadSaved()
 
     QFile file(fileName);
     file.open(QIODevice::ReadOnly);
-     QDataStream in(&file);
-     in>>*mycore;
-     file.close();
+    QDataStream in(&file);
+    in>>*mycore;
+    file.close();
     // reloadFromSaved();
 }
+
 
 void MainWindow::read_selection_file()
 {
     QString fileName = QFileDialog::getOpenFileName(this,
-                                                    tr("Open selection index file"), "/home", tr("INDEX (*.ndx)"));
-
+                                                    tr("Open selection index file"),
+                                                    "/home",
+                                                    tr("INDEX (*.ndx)"));
     if (fileName.isEmpty())
         return;
     QFile index_file(fileName);
     index_parser *ip = new index_parser(index_file);
     if(mycore->selectionIndex.size()>0)
         mycore->selectionIndex.clear();
-   QHash<int,QList<int> > *intlist = &(mycore->selectionIndex);
+    QHash<int,QList<int> > *intlist = &(mycore->selectionIndex);
 
-        ip->get_index_selection(intlist,index_file,mycore->framemembrans.size());
-        delete(ip);
-        mycore->setPreselection();
+    ip->get_index_selection(intlist,
+                            index_file,
+                            mycore->framemembrans.size());
+    delete(ip);
+    mycore->setPreselection();
 }
 
 
 
 
 void MainWindow::closeEvent(QCloseEvent *event)
- {
-     if (maybeSave()) {
+{
+     if (maybeSave())
          event->accept();
-     } else {
+     else
          event->ignore();
-     }
- }
+}
 
 bool MainWindow::maybeSave()
- {
-     if (mycore->framemembrans.size()>0) {
-         QMessageBox::StandardButton ret;
-         ret = QMessageBox::warning(this, tr("Application"),
-                      tr("You are about to close this application.\n"
-                         "Do you want to close?"),
-                       QMessageBox::Ok | QMessageBox::Cancel);
-         if (ret == QMessageBox::Ok)
-            {
-         return true;}
-         else if (ret == QMessageBox::Cancel)
-             return false;
-     }
-     return true;
- }
+{
+    if (mycore->framemembrans.size()>0)
+    {
+        QMessageBox::StandardButton ret;
+        ret = QMessageBox::warning(this, tr("Application"),
+                  tr("You are about to close this application.\n"
+                     "Do you want to close?"),
+                   QMessageBox::Ok | QMessageBox::Cancel);
+        if (ret == QMessageBox::Ok)
+            return true;
+        else if (ret == QMessageBox::Cancel)
+            return false;
+    }
+    return true;
+}
+
 
 bool MainWindow::eventFilter(QObject *obj, QEvent *event)
 {

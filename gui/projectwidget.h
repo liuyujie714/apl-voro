@@ -33,7 +33,7 @@ public:
     QLabel *Pdblabel, *Indexlabel,*TrrLabel; /**< TODO */ /*!< TODO */
     QLineEdit *trrPath,*IndexPath ,*pdbPath; /**< TODO */ /*!< TODO */
     QDoubleSpinBox *XVal,*YVal,*ZVal; /**< TODO */ /*!< TODO */
-    QSpinBox *offset; /**< TODO */ /*!< TODO */
+    QSpinBox *offset, *first_frame_sb, *stride_sb, *lastFrame_sb; /**< TODO */ /*!< TODO */
     QCheckBox *Cryst; /**< TODO */ /*!< TODO */
     QComboBox *thickalg; /**< TODO */ /*!< TODO */
     QPushButton *browsePdb, *browseTrr,*browseIndex,*okay,*abort; /**< TODO */ /*!< TODO */
@@ -42,7 +42,7 @@ public:
 private:
     QString pdb,xtc,index; /**< TODO */ /*!< TODO */
     QString path; /**< TODO */ /*!< TODO */
-    int off,modus; /**< TODO */ /*!< TODO */
+    int off, modus, firstFrame, stride, lastFrame; /**< TODO */ /*!< TODO */
     double BoxX,BoxY,BoxZ,crystX,crystY,crystZ; /**< TODO */ /*!< TODO */
 private slots:
     /**
@@ -150,6 +150,10 @@ private slots:
      \param a
     */
     void setCryst(bool a);
+
+    void setFirstFrame(int firstFrame);
+    void setStride(int stride);
+    void setLastFrame(int lastFrame);
 signals:
     /**
      * @brief
@@ -175,7 +179,17 @@ signals:
      \param y
      \param z
     */
-    void done(QString pdb, QString xtc,QString index  ,int pbcoffset, int modus,double x, double y, double z);
+    void done(QString pdb,
+              QString xtc,
+              QString index,
+              int pbcoffset,
+              int modus,
+              double x,
+              double y,
+              double z,
+              int firstFrame,
+              int stride,
+              int lastFrame);
 
 };
 

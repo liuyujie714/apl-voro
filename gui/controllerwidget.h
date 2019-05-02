@@ -26,7 +26,7 @@ public:
 */
     controllerWidget(QWidget *parent = 0);
     QSlider *frameSlider, *speedSlider; /**< TODO */ /*!< TODO */
-    QComboBox *framechooser; /**< TODO */ /*!< TODO */
+    QSpinBox *framechooser; /**< TODO */ /*!< TODO */
     QToolButton  *play, *pause; /**< TODO */ /*!< TODO */
     QTimer *timer; /**< TODO */ /*!< TODO */
     int maxframes, time; /**< TODO */ /*!< TODO */

@@ -116,7 +116,17 @@ private slots:
     \param y
     \param z
    */
-   void  projectcreated(QString pdb, QString xtc, QString index,int off, int modus, double x, double y, double z);
+   void  projectcreated(QString pdb,
+                        QString xtc,
+                        QString index,
+                        int off,
+                        int modus,
+                        double x,
+                        double y,
+                        double z,
+                        int firstFrame,
+                        int stride,
+                        int lastFrame);
 
 
    /*!

@@ -2,13 +2,15 @@
 #include "io/xdr/xdrreader.h"
 
 
-Xdrreader::Xdrreader(char* pathline)
+Xdrreader::Xdrreader(char* pathline, int firstFrame, int stride, int lastFrame)
 {
     path = pathline;
     result = 0;
     natoms = 0;
     nframes = 0;
-
+    this->firstFrame = firstFrame;
+    this->stride = stride;
+    this->lastFrame = lastFrame;
 }
 double Xdrreader::Round(double Zahl, int Stellen)
 {
@@ -69,62 +71,65 @@ void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
     float prec = 1000;
     
     if (ending.compare("xtc")==0)
-    result = read_xtc_natoms(path,&natoms);
+        result = read_xtc_natoms(path,&natoms);
    
     if (ending.compare("trr")==0)
-    result = read_trr_natoms(path,&natoms);
+        result = read_trr_natoms(path,&natoms);
     
     x = (float(*)[3])calloc(natoms,sizeof(x[0]));
     xd = xdrfile_open(path,"r");
 
+    int currentFrame = 0;
+
     while (result == 0)
     {
-
-        Membran mem;
-
         if (ending.compare("xtc")==0)
-        result = read_xtc(xd,natoms,&step,&time,box,x,&prec);
+            result = read_xtc(xd,natoms,&step,&time,box,x,&prec);
 
         if (ending.compare("trr")==0)
-        result = read_trr(xd,natoms,&step,&time,&lambda,box,x,NULL,NULL);
+            result = read_trr(xd,natoms,&step,&time,&lambda,box,x,NULL,NULL);
 
-        nframes ++;
-        double boxx = box[0][0];
-        boxx = boxx*10;
-
-        double boxx4 = box[1][1];
-        boxx4 = boxx4*10;
-
-        double boxx5 = box[2][2];
-        boxx5 = boxx5*10;
-        mem.maxX = Round(boxx,3);
-        mem.maxY = Round(boxx4,3);
-        mem.maxZ = Round(boxx5,3);
-        Frame frame;
-        mem.framenr = nframes;
-
-        frame.nr = nframes;
-
-        for (int i = 0; i< natoms; i++)
+        //Only load frame if it is within the specified range and account for stride
+        if (currentFrame >= firstFrame
+                && (lastFrame == -1 || currentFrame <= lastFrame)
+                && (currentFrame - firstFrame) % stride == 0)
         {
-            double px = x[i][0] * 10;
-            double py = x[i][1] * 10;
-            double pz = x[i][2] * 10;
-            QVector3D pkt(Round(px,3),Round(py,3),Round(pz,3));
-            frame.vec.push_back(pkt);
+            Membran mem;
+            nframes ++;
+            double boxx = box[0][0];
+            boxx = boxx*10;
+
+            double boxx4 = box[1][1];
+            boxx4 = boxx4*10;
+
+            double boxx5 = box[2][2];
+            boxx5 = boxx5*10;
+            mem.maxX = Round(boxx,3);
+            mem.maxY = Round(boxx4,3);
+            mem.maxZ = Round(boxx5,3);
+            Frame frame;
+            mem.framenr = nframes;
+
+            frame.nr = nframes;
+
+            for (int i = 0; i< natoms; i++)
+            {
+                double px = x[i][0] * 10;
+                double py = x[i][1] * 10;
+                double pz = x[i][2] * 10;
+                QVector3D pkt(Round(px,3),Round(py,3),Round(pz,3));
+                frame.vec.push_back(pkt);
+            }
+
+
+            frame.molecules = *molecules;
+            mem.protein = *protein;
+            frame.mem = mem;
+            frame.res = result;
+
+            queue.push(frame);
         }
-
-
-        frame.molecules = *molecules;
-        mem.protein = *protein;
-        frame.mem = mem;
-        frame.res = result;
-
-        queue.push(frame);
-
-
-
-
+        currentFrame++;
     }
      queue.notified = true;
      queue.notifyall();

@@ -105,7 +105,7 @@ public:
     QHash<QString,QList<int> > peptides;   /*!< TODO */
     QHash<QString, QHash<int, Atom> >protein;   /*!< TODO */
     QHash<QString, double> vdwradii;   /*!< TODO */
-
+    int firstFrame, stride, lastFrame;
     /*!
      \brief Depecated
 
@@ -189,6 +189,9 @@ public:
     */
     void setPathTrr(QString Path);
 
+    void setTrrLoadParameters(int firstFrame,
+                              int stride,
+                              int lastFrame);
 
 
 };

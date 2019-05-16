@@ -37,20 +37,18 @@ struct Frame
     int nr; /**< TODO */ /*!< TODO */
     std::vector<Molecule> molecules;
     int res;
-   qreal getX(int num)
-   {
-       return vec[num-1].x();
-   }
-   qreal getY(int num)
-   {
-       return vec[num-1].y();
-   }
-   qreal getZ(int num)
-   {
-       return vec[num-1].z();
-   }
-
-
+    qreal getX(int num)
+    {
+        return double(vec[num-1].x());
+    }
+    qreal getY(int num)
+    {
+        return double(vec[num-1].y());
+    }
+    qreal getZ(int num)
+    {
+        return double(vec[num-1].z());
+    }
 };
 
 /**

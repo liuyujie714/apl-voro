@@ -67,26 +67,26 @@ void Xdrreader::read(QHash<int, Membran> *_tlist, std::vector<Molecule> *_molecu
 
 void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
 {
-    xd = xdrfile_open(path,"r");
+    xd = xdrfile_open(path, "r");
     float prec = 1000;
     
-    if (ending.compare("xtc")==0)
+    if (ending.compare("xtc") == 0)
         result = read_xtc_natoms(path,&natoms);
    
-    if (ending.compare("trr")==0)
+    if (ending.compare("trr") == 0)
         result = read_trr_natoms(path,&natoms);
     
-    x = (float(*)[3])calloc(natoms,sizeof(x[0]));
+    x = (float(*)[3])calloc(natoms, sizeof(x[0]));
     xd = xdrfile_open(path,"r");
 
     int currentFrame = 0;
 
     while (result == 0)
     {
-        if (ending.compare("xtc")==0)
+        if (ending.compare("xtc") == 0)
             result = read_xtc(xd,natoms,&step,&time,box,x,&prec);
 
-        if (ending.compare("trr")==0)
+        if (ending.compare("trr") == 0)
             result = read_trr(xd,natoms,&step,&time,&lambda,box,x,NULL,NULL);
 
         //Only load frame if it is within the specified range and account for stride
@@ -140,71 +140,62 @@ void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
 }
 
 
-
 void  Xdrreader::consumer(threadsafe_queue<Frame> &queue, QHash<int,Membran> &out)
 {
     while(true)
     {
-    Frame data;// = data_queue.front();
-    if(queue.wait_and_pop(data))
-    {
-
-
-      processdata(data, out);
-
+        Frame data;// = data_queue.front();
+        if(queue.wait_and_pop(data))
+        {
+          processdata(data, out);
+        }
+        else /*if(data.res !=0)*/
+        {
+            break;
+        }
     }
-    else /*if(data.res !=0)*/
-      {
-
-          break;
-      }
-
 }
-}
-
-
-
-
-
 
 
 void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
 {
     QHash<QString,QHash<int,Atom> >::iterator it;
-       QHash<int,Atom>::iterator it2;
+    QHash<int,Atom>::iterator it2;
 
-       for(it = frame.mem.protein.begin() ; it != frame.mem.protein.end(); it++)
-       {
-             for (it2 = it.value().begin(); it2 != it.value().end(); ++it2 )
-             {
-                Atom a = it2.value();
-                int num = a.getNumber();
-                a.setX(frame.vec[num-1].x());
-                a.setY(frame.vec[num-1].y());
-                a.setZ(frame.vec[num-1].z());
-                a.setTime(time);
-                a.setThick(100);
+    for(it = frame.mem.protein.begin() ; it != frame.mem.protein.end(); it++)
+    {
+        for (it2 = it.value().begin(); it2 != it.value().end(); ++it2 )
+        {
+            Atom a = it2.value();
+            int num = a.getNumber();
+            a.setX(double(frame.vec[num-1].x()));
+            a.setY(double(frame.vec[num-1].y()));
+            a.setZ(double(frame.vec[num-1].z()));
+            a.setTime(double(time));
+            a.setThick(100);
 
-                frame.mem.protein[it.key()][num]=a;
-             }
-       }
+            frame.mem.protein[it.key()][num]=a;
+        }
+    }
 
 
     for(unsigned int i=0; i<frame.molecules.size(); i++)
-     {
+    {
         Molecule mol;
         QList<int> keys = frame.molecules[i].list.keys();
+
         for (int j = 0; j < keys.size(); j++)
         {
-        int num = keys[j];
-        Atom a = frame.molecules[i].list[num];
-        a.setX(frame.vec[num-1].x());
-        a.setY(frame.vec[num-1].y());
-        a.setZ(frame.vec[num-1].z());
-        a.setTime(time);
-        a.setThick(100);
-        mol.list[num] =a;
+            int num = keys[j];
+            Atom a = frame.molecules[i].list[num];
+            a.setX(double(frame.vec[num-1].x()));
+            a.setY(double(frame.vec[num-1].y()));
+            a.setZ(double(frame.vec[num-1].z()));
+            a.setTime(double(time));
+            a.setThick(100);
+            mol.list[num] = a;
         }
+
         if(mol.detectSide())
         {
             for (int k = 0 ; k < frame.molecules[i].included.size();k++)
@@ -219,24 +210,17 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
         {
             for (int k = 0 ; k < frame.molecules[i].included.size();k++)
             {
-
-                frame.mem.downside->QHside[frame.molecules[i].included[k]]=mol.getAtom(frame.molecules[i].included[k]);
+                frame.mem.downside->QHside[frame.molecules[i].included[k]] = mol.getAtom(frame.molecules[i].included[k]);
                 frame.mem.downside->QHside[frame.molecules[i].included[k]].setSide(0);
             }
         }
+    }
 
-
-
-     }
     frame.mem.upside->framenr = frame.nr;
     frame.mem.downside->framenr = frame.nr;
-    frame.mem.time = time;
-
-  // qDebug()<<frame.nr;
-   out.insert(frame.nr,frame.mem);
-
-
-
-
-
+    frame.mem.time = double(time);
+    // qDebug()<<frame.nr;
+    out.insert(frame.nr,frame.mem);
 }
+
+//EOF

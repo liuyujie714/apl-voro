@@ -115,9 +115,9 @@ Atom& Molecule::getFirst()
      int a = 0;
      for (int i = 1 ;i < keys.size() ;i++)
      {
-         if(list[keys[0]].getZ()<list[keys[i]].getZ())
+         if(list[keys[0]].getZ() < list[keys[i]].getZ())
              a-=1;
-         if(list[keys[0]].getZ()>list[keys[i]].getZ())
+         if(list[keys[0]].getZ() > list[keys[i]].getZ())
              a+=1;
 
      }

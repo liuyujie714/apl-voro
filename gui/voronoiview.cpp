@@ -166,21 +166,23 @@ void Voronoiview::FillFirst()
         // contenthash[it->getNumber()] = mcell;
         //  numbers.push_back(it->getNumber());
         QString itemname = (((it->getResname())));
+
+        nvt.item = new QTreeWidgetItem;
+        nvt.item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+
+        nvt.item->setText(0,itemname);
+        nvt.item->setData(1,0,it->getNumber());
+        nvt.item->setData(2,0,it->getResNumber());
+        nvt.item->setData(3,0,it->getArea());
+        nvt.item->setData(4,0,it->getNeighbors());
+        nvt.item->setData(5,0,it->getThick());
+
         for (int i =0 ; i < selectionTree->toplist.size(); i++)
         {
             QString mname = selectionTree->toplist[i]->data(0,0).toString();
 
             if(mname == itemname)
             {
-                nvt.item = new QTreeWidgetItem;
-                nvt.item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-
-                nvt.item->setText(0,itemname);
-                nvt.item->setData(1,0,it->getNumber());
-                nvt.item->setData(2,0,it->getResNumber());
-                nvt.item->setData(3,0,it->getArea());
-                nvt.item->setData(4,0,it->getNeighbors());
-                nvt.item->setData(5,0,it->getThick());
                 selectionTree->toplist[i]->addChild(nvt.item);
                 //cellandTree->insertTreeItem(item);
                 // selectionTree->childlist[it->getNumber()]=item;
@@ -333,7 +335,10 @@ void Voronoiview::UpdateTreeandView()
             delete cellandTree->communicator.find(oldnumbers[j]).value().cell;
             QTreeWidgetItem *item = cellandTree->communicator[oldnumbers[j]].item;
             QTreeWidgetItem *parent = item->parent();
-            parent->removeChild(item);
+            if (parent != nullptr)
+            {
+                parent->removeChild(item);
+            }
             delete cellandTree->communicator.find(oldnumbers[j]).value().item;
             cellandTree->deleteEntry(oldnumbers[j]);
         }
@@ -370,21 +375,23 @@ void Voronoiview::UpdateTreeandView()
 
             QString itemname = nvt.atom->getResname();
 
+            nvt.item = new QTreeWidgetItem;
+            nvt.item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
+
+            nvt.item->setText(0, itemname);
+            nvt.item->setData(1, 0, atomlistkeys[i]);
+            nvt.item->setData(2, 0, nvt.atom->getResNumber());
+            nvt.item->setData(3, 0, nvt.atom->getArea());
+            nvt.item->setData(4, 0, nvt.atom->getNeighbors());
+            nvt.item->setData(5, 0, nvt.atom->getThick());
+
             for (int jt =0 ; jt < selectionTree->toplist.size(); jt++)
             {
                 QString mname = selectionTree->toplist[jt]->data(0,0).toString();
 
                 if(mname.compare(itemname)==0)
                 {
-                    nvt.item = new QTreeWidgetItem;
-                    nvt.item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
 
-                    nvt.item->setText(0,itemname);
-                    nvt.item->setData(1,0,atomlistkeys[i]);
-                    nvt.item->setData(2,0,nvt.atom->getResNumber());
-                    nvt.item->setData(3,0,nvt.atom->getArea());
-                    nvt.item->setData(4,0,nvt.atom->getNeighbors());
-                    nvt.item->setData(5,0,nvt.atom->getThick());
                     selectionTree->toplist[jt]->addChild(nvt.item);
 
                     if(selectionTree->toplist[jt]->checkState(1)==Qt::Checked)

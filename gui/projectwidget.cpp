@@ -14,16 +14,19 @@ Projectwindow::Projectwindow(QWidget *parent)
 
     first_frame_sb = new QSpinBox(this);
     first_frame_sb->setMinimum(0);
+    first_frame_sb->setMaximum(std::numeric_limits<int>::max());
     first_frame_sb->setValue(0);
     firstFrame = 0;
 
     lastFrame_sb = new QSpinBox(this);
     lastFrame_sb->setMinimum(-1);
+    lastFrame_sb->setMaximum(std::numeric_limits<int>::max());
     lastFrame_sb->setValue(-1);
     lastFrame = -1;
 
     stride_sb = new QSpinBox(this);
     stride_sb->setMinimum(1);
+    stride_sb->setMaximum(std::numeric_limits<int>::max());
     stride_sb->setValue(1);
     stride = 1;
 

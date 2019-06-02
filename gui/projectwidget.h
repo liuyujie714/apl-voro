@@ -5,6 +5,7 @@
 #include <QtWidgets>
 #endif
 #include "coredata/core.h"
+#include <limits>
 
 
 /**

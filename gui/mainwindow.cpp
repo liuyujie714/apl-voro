@@ -25,7 +25,7 @@
 
 MainWindow::MainWindow()
 {
-     setWindowTitle("APL@Voro Version 3.0");
+     setWindowTitle("APL@Voro Version 3.1.0");
 
      QRect available_geom = QDesktopWidget().availableGeometry();
      QRect current_geom = frameGeometry();

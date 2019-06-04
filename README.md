@@ -3,7 +3,7 @@ APL@Voro is a program designed to aid in the analysis of lipid bilayer simulatio
 It calculates the area per lipid and the membrane thickness even for mixed bilayers. Colored Voronoi diagrams
 and different types of plots are presented in an interactive environment. When you use APL@Voro in your research please cite:
 
-* Gunther Lukat, Jens KrÃ¼ger, BjÃ¶rn Sommer: [APL@Voro: A Voronoi-Based Membrane Analysis Tool for GROMACS Trajectories](https://pubs.acs.org/doi/10.1021/ci400172g), J. Chem. Inf. Model.201353112908-2925
+* Gunther Lukat, Jens Krüger, Björn Sommer: [APL@Voro: A Voronoi-Based Membrane Analysis Tool for GROMACS Trajectories](https://pubs.acs.org/doi/10.1021/ci400172g), J. Chem. Inf. Model.201353112908-2925
 
 # Installation
 ## Binaries
@@ -20,9 +20,7 @@ Installation via binary packages is not available for now. For an older version 
 
 Download the source code and unpack the archive. Use following console commands to install APL@Voro in `<path>`.
 By default APL@Voro will be installed in `/usr/`.
-```
 
-```
 ```shell
     qmake aplvoro.pro PREFIX=<path>
     make
@@ -32,6 +30,16 @@ By default APL@Voro will be installed in `/usr/`.
 ### Apple
 Coming soon.
 
+# Team
+Maintainer since 2018:
+Martin Kern, Uni. of Konstanz
+
+Original Developer until 2018:
+Gunther Lukat, Bielefeld Uni.
+
+Supervisors:
+Björn Sommer, Uni. of Konstanz
+Jens Krüger, Uni. of Tübingen
 
 # Changelog 
 

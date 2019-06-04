@@ -31,15 +31,18 @@ By default APL@Voro will be installed in `/usr/`.
 Coming soon.
 
 # Team
-Maintainer since 2018:<br>
-Martin Kern, Uni. of Konstanz
+Maintainer since 2018:
 
-Original Developer until 2018:<br>
-Gunther Lukat, Bielefeld Uni.
+* Martin Kern, Uni. of Konstanz
 
-Supervisors:<br>
-Björn Sommer, Uni. of Konstanz<br>
-Jens Krüger, Uni. of Tübingen
+Original Developer until 2018:
+
+* Gunther Lukat, Bielefeld Uni.
+
+Supervisors:
+
+* Björn Sommer, Royal College of Art
+* Jens Krüger, Uni. of Tübingen
 
 # Changelog 
 

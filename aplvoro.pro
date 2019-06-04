@@ -41,7 +41,6 @@ SOURCES += main.cpp \
 
 
 QT += xml
-QT += webenginewidgets
 
 QMAKE_CXXFLAGS_WARN_OFF -= -Wunused-parameter
 

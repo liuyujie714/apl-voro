@@ -25,7 +25,7 @@
 
 MainWindow::MainWindow()
 {
-     setWindowTitle("APL@Voro Version 3.0");
+     setWindowTitle("APL@Voro Version 3.1.0");
 
      QRect available_geom = QDesktopWidget().availableGeometry();
      QRect current_geom = frameGeometry();
@@ -711,24 +711,8 @@ void MainWindow::propertiesclosed()
 
 void MainWindow::showManual()
 {
-    manualview = new QWebEngineView();
-#ifdef Q_OS_LINUX
-        manualview->load(QUrl("file:///usr/share/aplvoro/manual/manual/APL_VORO_Manual.html"));
-#endif
-#ifdef Q_OS_MAC
-
-       QDir md = QCoreApplication::applicationDirPath();
-       md.cdUp();
-       md.cd("Resources/manual");
-       QString mp = md.absolutePath();
-       QString man = "/APL_VORO_Manual.html";
-       mp += man;
-       manualview->load(QUrl(mp));
-
-#endif
-        manualview->setWindowFlags(Qt::Window);
-        manualview->show();
-
+    // Open manual in a webbrowser of your choice
+    QDesktopServices::openUrl(QUrl("file:///usr/share/aplvoro/manual/manual/APL_VORO_Manual.html", QUrl::TolerantMode));
 }
 
 /*

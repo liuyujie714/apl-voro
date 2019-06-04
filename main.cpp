@@ -94,7 +94,7 @@ void CLParser::print_help()
 {
     printf("\n");
     printf("\n");
-    printf("************* APL@Voro Version 3.0 **************\n");
+    printf("************* APL@Voro Version 3.1.0 **************\n");
     printf("\n");
     printf("         :) Written By Gunther Lukat :(          \n");
     printf("\n");

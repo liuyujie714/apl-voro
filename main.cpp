@@ -762,9 +762,9 @@ int main(int argc, char *argv[])
 
         else/*WITH UI*/
         {
-            MainWindow w;
-            w.show();
-            w.setcore(*mycore);
+            MainWindow apl_voro_main_window;
+            apl_voro_main_window.showMaximized();
+
             //printf("GUI MODE: Ignoring output files and dynamic index!");
 
 
@@ -909,10 +909,10 @@ int main(int argc, char *argv[])
 
                 if(!xtc_mode)
                   {
-                    w.display_fromTerminal(atomlist,box_x*10,box_y*10,box_z*10, 0);
+                    apl_voro_main_window.display_fromTerminal(atomlist,box_x*10,box_y*10,box_z*10, 0);
                   }
                 else{
-                    w.display_fromTerminal(atomlist,box_x*10,box_y*10,box_z*10, 1);
+                    apl_voro_main_window.display_fromTerminal(atomlist,box_x*10,box_y*10,box_z*10, 1);
                     }
 /*
                 QVector <double> up_result;
@@ -964,8 +964,10 @@ int main(int argc, char *argv[])
            }
 
             }
+        if(pdb != "NONE") //
+            apl_voro_main_window.addcore(*mycore);
 
-            return a.exec();
+        return a.exec();
         }//WITH GUI
 
 

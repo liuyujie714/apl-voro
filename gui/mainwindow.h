@@ -35,6 +35,7 @@
 
 #include "io/xml/writesavexml.h"
 #include "gui/indextree.h"
+#include "gui/membranehandlerwidget.hpp"
 
 
 
@@ -74,12 +75,12 @@ public:
 
      \param c
     */
-    void setcore(core &c);
+    void addcore(core &c);
     void display_fromTerminal(std::vector<Atom> &atomlist,float box_x,float box_y,float box_z, int val);
     QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> > d_curvesAreaUPSIDE,d_curvesThickUPSIDE, d_curvesNBUPSIDE,d_curvesSumAreaUPSIDE,d_curvesAreaDOWNSIDE,d_curvesThickDOWNSIDE, d_curvesNBDOWNSIDE,d_curvesSumAreaDOWNSIDE; /*!< TODO */
     int choose;  /*!< TODO */
     QHash<QString,Critall > upcriterias; /*!< TODO */
-     QHash<QString,Critall > downcriterias;  /*!< TODO */
+    QHash<QString,Critall > downcriterias;  /*!< TODO */
 
 
 public slots:
@@ -88,9 +89,11 @@ public slots:
    \brief
 
   */
-  void startover();
+  void startover(unsigned int memID);
 
 private slots:
+
+  void show_voronoi_view(unsigned int memID);
 
  void read_selection_file();
   /*!
@@ -141,7 +144,7 @@ private slots:
 
      \param x
     */
-    void addPlot(int x);
+    void addPlot(int x, unsigned int memID);
 
 
     /*!
@@ -243,7 +246,7 @@ private slots:
     \brief
 
    */
-   void showPlot3dWindow(bool a);
+   void showPlot3dWindow(bool a, unsigned int memID);
 
    void plot3dclosed();
 
@@ -282,7 +285,7 @@ private slots:
    \param upright
    \param downright
   */
-  void setProteinoptions(int vdw, double upright, double downright);
+  void setProteinoptions(int vdw, double upright, double downright, unsigned int memID);
 
 
 
@@ -315,7 +318,7 @@ private:
     void tableSelectSave();
 
 
-
+    void add_widget_to_list();
 
     /*!
      \brief
@@ -351,15 +354,21 @@ private:
 
     QList<int> Upsidenumbers, Downsidenumbers;/*!< TODO */
 
-
+    MembraneHandlerWidget *a, *b, *c;
 
 
     PlottingWidget2d *plotwindow;  /*!< TODO */
     PlottingMenueWindow *pw;  /*!< TODO */
     Plotwindow3D *plot3dwindow;  /*!< TODO */
 
+    QListWidget *openMembranesList; // A list view containing an overview of opened membranes.
+
+    QWidget *viewDock; //An area that lets you organize views using drag and drop.
+
     core *mycore; /*!< TODO */
+    QHash<unsigned int, core*> coreHashList;
     Indextree *indextree;  /*!< TODO */
+    QHash<unsigned int, Voronoiview*> VoronoiList; // Hash list handling all voronoi views.
     Voronoiview *Vview, *Vview2; /*!< TODO */
     controllerWidget *controller;/*!< TODO */
     Treeviewer *moleculeTree;/*!< TODO */
@@ -373,7 +382,8 @@ private:
     QPushButton *run;/*!< TODO */
 
     int framenum; /*!< TODO */
-    double BoxX,BoxY,BoxZ;  /*!< TODO */
+    double BoxX, BoxY,BoxZ;  /*!< TODO */
+    unsigned int next_memID; //ID for each loaded membrane. Increases every time a new membrane is loaded.
 
 
     QString path;  /*!< TODO */

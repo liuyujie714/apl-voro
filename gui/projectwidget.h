@@ -45,6 +45,7 @@ private:
     QString path; /**< TODO */ /*!< TODO */
     int off, modus, firstFrame, stride, lastFrame; /**< TODO */ /*!< TODO */
     double BoxX,BoxY,BoxZ,crystX,crystY,crystZ; /**< TODO */ /*!< TODO */
+
 private slots:
     /**
      * @brief

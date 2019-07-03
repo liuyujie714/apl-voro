@@ -37,6 +37,7 @@ MainWindow::MainWindow()
      doprecalculate =0;
 
      framenum = 0;
+     next_memID = 0;
 
      menuBar = new QMenuBar(this);
 
@@ -64,9 +65,9 @@ MainWindow::MainWindow()
 
      plotwindow=new PlottingWidget2d(this);
 
-     plotwindow->plotwindow3->mems = &mycore->framemembrans;
+     //plotwindow->plotwindow3->mems = &mycore->framemembrans;
 
-     plotwindow->plotwindow4->mems = &mycore->framemembrans;
+     //plotwindow->plotwindow4->mems = &mycore->framemembrans;
 
      plotwindow->setWindowFlags(Qt::Window);
 
@@ -101,13 +102,24 @@ MainWindow::MainWindow()
 
      run->setDisabled(true);
 
+    a = new MembraneHandlerWidget(1);
+
+    QSplitter *listDockSplitter = new QSplitter(this);
+    viewDock = new QWidget(this);
+
+    openMembranesList = new QListWidget();
+
+
+     listDockSplitter->addWidget(openMembranesList);
+     listDockSplitter->addWidget(viewDock);
+
      controller= new controllerWidget(this);
 
      QSplitter *sp = new QSplitter(this);
 
      sp->setOrientation(Qt::Vertical);
 
-     sp->addWidget(Vview);
+     sp->addWidget(listDockSplitter);
 
      sp->addWidget(controller);
 
@@ -356,28 +368,28 @@ void MainWindow::plot3dclosed()
 void MainWindow::setupProject()
 {
 
-   if (mycore->framemembrans.size()>0) {
-       QMessageBox::StandardButton ret;
-       ret = QMessageBox::warning(this, tr("Application"),
-                    tr("You are about to load a new membrane. All Data will be lost!\n"
-                       "Do you want to save your work?"),
-                    QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
-       if (ret == QMessageBox::Save)
-         { SaveitAs();
-       clear();
-       mycore->clear();
-       }
+//   if (mycore->framemembrans.size()>0) {
+//       QMessageBox::StandardButton ret;
+//       ret = QMessageBox::warning(this, tr("Application"),
+//                    tr("You are about to load a new membrane. All Data will be lost!\n"
+//                       "Do you want to save your work?"),
+//                    QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+//       if (ret == QMessageBox::Save)
+//         { SaveitAs();
+//       clear();
+//       mycore->clear();
+//       }
 
-       else if (ret == QMessageBox::Discard)
-       {
-           clear();
-           mycore->clear();
-      }
-       else if (ret == QMessageBox::Cancel)
-       {
-         return;
-      }
-   }
+//       else if (ret == QMessageBox::Discard)
+//       {
+//           clear();
+//           mycore->clear();
+//      }
+//       else if (ret == QMessageBox::Cancel)
+//       {
+//         return;
+//      }
+//   }
 
    startProject->okay->setDisabled(true);
 
@@ -405,33 +417,34 @@ void MainWindow::projectcreated(QString pdb,
                                 int lastFrame)
 {
     clear();
-    mycore->clear();
+    coreHashList.insert(next_memID, new core());
+
 
     if(index !="")
     {
-        indextree->intlist = &mycore->peptides;
+        indextree->intlist = &coreHashList[next_memID]->peptides;
         indextree->show();
         indextree->FillTree(index);
     }
     if(pdb != "")
     {
-      mycore->setPath(pdb);
+      coreHashList[next_memID]->setPath(pdb);
       choose=0;
     }
     if(xtc != "")
     {
-      mycore->setPathTrr(xtc);
+      coreHashList[next_memID]->setPathTrr(xtc);
       choose = 1;
     }
-    mycore->setTrrLoadParameters(firstFrame, stride, lastFrame);
-    mycore->offset = off;
-    mycore->thickmode = modus;
+    coreHashList[next_memID]->setTrrLoadParameters(firstFrame, stride, lastFrame);
+    coreHashList[next_memID]->offset = off;
+    coreHashList[next_memID]->thickmode = modus;
     BoxX = x;
     BoxY=y;
     BoxZ=z;
     if(index =="")
     {
-    startover();
+        startover(next_memID);
     }
 }
 
@@ -486,11 +499,11 @@ void MainWindow::updatePlot3dWindow(int a)
 
 }
 
-void MainWindow::showPlot3dWindow(bool a)
+void MainWindow::showPlot3dWindow(bool a, unsigned int memID)
 {
     if(a)
     {
-    int thesize =mycore->framemembrans.size();
+    int thesize =coreHashList[memID]->framemembrans.size();
     int answer = 0;
     if(thesize > 5 && doprecalculate == 0)
     {
@@ -546,7 +559,7 @@ void MainWindow::showPlot3dWindow(bool a)
           {
             time.start();
           }
-        mycore->framemembrans[i].calculate3dplots();
+        coreHashList[memID]->framemembrans[i].calculate3dplots();
         tid = omp_get_thread_num();
         if(tid == 0)
         {
@@ -565,7 +578,7 @@ void MainWindow::showPlot3dWindow(bool a)
     {
         int a = controller->getValue();
         plot3dwindow->actualframe = a;
-        plot3dwindow->mycore = mycore;
+        plot3dwindow->mycore = coreHashList[memID];
         plot3dwindow->settheFunction();
         plot3dwindow->setGeometry(120,120,600,400);
         plot3dwindow->show();
@@ -577,7 +590,7 @@ void MainWindow::showPlot3dWindow(bool a)
 
     int a = controller->getValue();
     plot3dwindow->actualframe = a;
-    plot3dwindow->mycore = mycore;
+    plot3dwindow->mycore = coreHashList[memID];
     plot3dwindow->settheFunction();
     plot3dwindow->setGeometry(120,120,600,400);
     plot3dwindow->show();
@@ -635,12 +648,12 @@ void MainWindow::update2dplottingwindow(int side)
 
 }
 
-void MainWindow::addPlot(int x)
+void MainWindow::addPlot(int x, unsigned int memID)
 {
-    QStringList Residues = mycore->Upresidues;
+    QStringList Residues = coreHashList[memID]->Upresidues;
 
 
-    QStringList Residues2= mycore->Downresidues;
+    QStringList Residues2= coreHashList[memID]->Downresidues;
 
     Vview->getTreeSelections();
     Vview2->getTreeSelections();
@@ -678,7 +691,7 @@ void MainWindow::addPlot(int x)
 
 
 
-    pw->mycore = mycore;
+    pw->mycore = coreHashList[memID];
 
    // pw->setFrames(controller->framechooser->currentIndex(),framenum);
 
@@ -722,31 +735,40 @@ void MainWindow::showManual()
  */
 
 
-void MainWindow::setcore(core &c)
+void MainWindow::addcore(core &c)
 {
-    mycore = &c;
-     Vview2->vcore = &c;
-      Vview->vcore = &c;
+    coreHashList.insert(next_memID, &c);
+    next_memID++;
+    add_widget_to_list();
 }
 
-
-void MainWindow::setProteinoptions(int vdw, double upright, double downright)
+void MainWindow::add_widget_to_list()
 {
-    mycore->vdwcheck = vdw;
-    mycore->uprighttpm = upright;
-    mycore->downrighttpm = downright;
-    startover();
+    QListWidgetItem *new_list_item = new QListWidgetItem(openMembranesList);
+    MembraneHandlerWidget *new_membrane_handler = new MembraneHandlerWidget(next_memID);
+    new_list_item->setSizeHint(new_membrane_handler->sizeHint());
+    openMembranesList->addItem(new_list_item);
+    openMembranesList->setItemWidget(new_list_item, new_membrane_handler);
+    connect(new_membrane_handler, SIGNAL(signal_voronoi_view(unsigned int)), this, SLOT(show_voronoi_view(unsigned int)));
+}
+
+void MainWindow::setProteinoptions(int vdw, double upright, double downright, unsigned int memID)
+{
+    coreHashList[memID]->vdwcheck = vdw;
+    coreHashList[memID]->uprighttpm = upright;
+    coreHashList[memID]->downrighttpm = downright;
+    startover(memID);
 
 }
 
-void MainWindow::startover()
+void MainWindow::startover(unsigned int memID)
 {
 
 
     moleculeTree->moleculeTree->clear();
-    if( mycore->getcontent())
+    if( coreHashList[memID]->getcontent())
     {
-      moleculeTree->FillTree(mycore->mlist);
+      moleculeTree->FillTree(coreHashList[memID]->mlist);
     }
     if(startProject->isVisible())
         startProject->close();
@@ -789,7 +811,7 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
     choose = val;
     if(choose == 0)
     {
-        mycore->makeWorkingSet(&atomlist,BoxX,BoxY,BoxZ) ;
+        //mycore->makeWorkingSet(&atomlist,BoxX,BoxY,BoxZ) ;
     }
     else
     {
@@ -798,7 +820,7 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
         progress.setLabelText("reading trajectory..");
         progress.setCancelButton(0);
         //  progress.show();
-        mycore->makeWorkingSetTrr(&atomlist,BoxX,BoxY,BoxZ) ;
+        //mycore->makeWorkingSetTrr(&atomlist,BoxX,BoxY,BoxZ) ;
         progress.cancel();
     }
 
@@ -961,7 +983,6 @@ void MainWindow::getSites()
 
     QTreeWidgetItemIterator it(moleculeTree->moleculeTree);
     std::vector<Atom> atomlist;
-
     while(*it)
     {
         if((*it)->checkState(2)==Qt::Checked)
@@ -986,7 +1007,7 @@ void MainWindow::getSites()
 
     if(choose == 0)
     {
-        mycore->makeWorkingSet(&atomlist,BoxX,BoxY,BoxZ) ;
+        coreHashList[next_memID]->makeWorkingSet(&atomlist,BoxX,BoxY,BoxZ) ;
     }
     else
     {
@@ -995,19 +1016,19 @@ void MainWindow::getSites()
         progress.setLabelText("reading trajectory..");
         progress.setCancelButton(0);
         //  progress.show();
-        mycore->makeWorkingSetTrr(&atomlist,BoxX,BoxY,BoxZ) ;
+        coreHashList[next_memID]->makeWorkingSetTrr(&atomlist,BoxX,BoxY,BoxZ) ;
         progress.cancel();
     }
 
 
     QString timestring;
-    QProgressDialog progress("Processing Data...","Abort", 0, mycore->framemembrans.size(), this);
+    QProgressDialog progress("Processing Data...","Abort", 0, coreHashList[next_memID]->framemembrans.size(), this);
     progress.setCancelButton(0);
     progress.setAutoClose(true);
     progress.setWindowModality(Qt::WindowModal);
     QTime time;
     int tid;
-    int size = mycore->framemembrans.size();
+    int size = coreHashList[next_memID]->framemembrans.size();
 
     #pragma omp parallel for
     for(int i = 0 ; i< size; i++)
@@ -1018,7 +1039,11 @@ void MainWindow::getSites()
             time.start();
         }
 
-        mycore->framemembrans[i].makeVoronoi(mycore->offset,mycore->thickmode, mycore->vdwcheck, mycore->uprighttpm, mycore->downrighttpm);
+        coreHashList[next_memID]->framemembrans[i].makeVoronoi(coreHashList[next_memID]->offset,
+                                                               coreHashList[next_memID]->thickmode,
+                                                               coreHashList[next_memID]->vdwcheck,
+                                                               coreHashList[next_memID]->uprighttpm,
+                                                               coreHashList[next_memID]->downrighttpm);
 
         tid = omp_get_thread_num();
         if(tid == 0)
@@ -1033,14 +1058,14 @@ void MainWindow::getSites()
     }
 
     progress.setValue(size);
-    mycore->getAtoms();
+    coreHashList[next_memID]->getAtoms();
 
-    Vview->selectionTree->makeParents(&mycore->UpLipids, &mycore->peptidenames);
-    Vview2->selectionTree->makeParents(&mycore->DownLipids, &mycore->peptidenames);
+    Vview->selectionTree->makeParents(&coreHashList[next_memID]->UpLipids, &coreHashList[next_memID]->peptidenames);
+    Vview2->selectionTree->makeParents(&coreHashList[next_memID]->DownLipids, &coreHashList[next_memID]->peptidenames);
     framenum = size-1;
     controller->maxframes = size-1;
 
-    mycore->setGlobals();
+    coreHashList[next_memID]->setGlobals();
 
 
     controller->frameSlider->blockSignals(true);
@@ -1055,50 +1080,50 @@ void MainWindow::getSites()
 
     Vview2->setCellColorsByType();
 
-    tables->avgareasmodeldown->mems = &mycore->framemembrans;
+    tables->avgareasmodeldown->mems = &coreHashList[next_memID]->framemembrans;
 
-    tables->avgareasmodeldown->Downresidues = &mycore->Downresidues;
+    tables->avgareasmodeldown->Downresidues = &coreHashList[next_memID]->Downresidues;
 
-    tables->avgareasmodeldown->numbers = &mycore->ALLdownsideAnumbers;
+    tables->avgareasmodeldown->numbers = &coreHashList[next_memID]->ALLdownsideAnumbers;
 
     tables->Downside->setModel(tables->avgareasmodeldown);
 
-    tables->avgareamodelup->mems = &mycore->framemembrans;
+    tables->avgareamodelup->mems = &coreHashList[next_memID]->framemembrans;
 
-    tables->avgareamodelup->Upresidues = &mycore->Upresidues;
+    tables->avgareamodelup->Upresidues = &coreHashList[next_memID]->Upresidues;
 
-    tables->avgareamodelup->numbers = &mycore->ALLupsideAnumbers;
+    tables->avgareamodelup->numbers = &coreHashList[next_memID]->ALLupsideAnumbers;
 
     tables->Upside->setModel(tables->avgareamodelup);
 
-    populateScene(mycore->framemembrans);
+    populateScene(coreHashList[next_memID]->framemembrans);
 
     Vview->view->scene()->clear();
 
     Vview2->view->scene()->clear();
 
 
-    Vview->setValues(mycore->framemembrans[0].upside->Maxarea,
-                     mycore->framemembrans[0].upside->Minarea,
-                     mycore->maxareaup,
-                     mycore->minareaup,
-                     mycore->framemembrans[0].upside->Maxthick,
-                     mycore->framemembrans[0].upside->Minthick,
-                     mycore->maxthickup,
-                     mycore->minthickup
+    Vview->setValues(coreHashList[next_memID]->framemembrans[0].upside->Maxarea,
+                     coreHashList[next_memID]->framemembrans[0].upside->Minarea,
+                     coreHashList[next_memID]->maxareaup,
+                     coreHashList[next_memID]->minareaup,
+                     coreHashList[next_memID]->framemembrans[0].upside->Maxthick,
+                     coreHashList[next_memID]->framemembrans[0].upside->Minthick,
+                     coreHashList[next_memID]->maxthickup,
+                     coreHashList[next_memID]->minthickup
                      );
-    Vview2->setValues(mycore->framemembrans[0].downside->Maxarea,
-                     mycore->framemembrans[0].downside->Minarea,
-                     mycore->maxareadown,
-                     mycore->minareadown,
-                     mycore->framemembrans[0].downside->Maxthick,
-                     mycore->framemembrans[0].downside->Minthick,
-                     mycore->maxthickdown,
-                     mycore->minthickdown
+    Vview2->setValues(coreHashList[next_memID]->framemembrans[0].downside->Maxarea,
+                     coreHashList[next_memID]->framemembrans[0].downside->Minarea,
+                     coreHashList[next_memID]->maxareadown,
+                     coreHashList[next_memID]->minareadown,
+                     coreHashList[next_memID]->framemembrans[0].downside->Maxthick,
+                     coreHashList[next_memID]->framemembrans[0].downside->Minthick,
+                     coreHashList[next_memID]->maxthickdown,
+                     coreHashList[next_memID]->minthickdown
                      );
 
-    Vview->actuallayer=(mycore->framemembrans[0].upside);
-    Vview2->actuallayer=(mycore->framemembrans[0].downside);
+    Vview->actuallayer=(coreHashList[next_memID]->framemembrans[0].upside);
+    Vview2->actuallayer=(coreHashList[next_memID]->framemembrans[0].downside);
     Vview->currentframe=0;
     Vview2->currentframe=0;
     Vview->FillFirst();
@@ -1146,6 +1171,8 @@ void MainWindow::getSites()
     Vview2->colorbutton->setEnabled(true);
     Vview2->imgexport->setEnabled(true);
     Vview2->gridsel->setEnabled(true);
+    add_widget_to_list();
+    next_memID++;
 }
 
 
@@ -1502,8 +1529,42 @@ void MainWindow::aboutdialog()
     msgBox.setIconPixmap(QPixmap(":pixmaps/64x64/aplvoro.png"));
     msgBox.exec();
 
+}
 
+void MainWindow::show_voronoi_view(unsigned int memID)
+{
+    Voronoiview *new_voronoi_view = new Voronoiview();
 
+    new_voronoi_view->setWindowFlags(Qt::Window);
+
+    new_voronoi_view->setWindowTitle("Downside Voronoi-View");
+
+    new_voronoi_view->criterias = &upcriterias;
+
+    new_voronoi_view->side = 0;
+
+    new_voronoi_view->setValues(coreHashList[memID]->framemembrans[0].downside->Maxarea,
+                                coreHashList[memID]->framemembrans[0].downside->Minarea,
+                                coreHashList[memID]->maxareadown,
+                                coreHashList[memID]->minareadown,
+                                coreHashList[memID]->framemembrans[0].downside->Maxthick,
+                                coreHashList[memID]->framemembrans[0].downside->Minthick,
+                                coreHashList[memID]->maxthickdown,
+                                coreHashList[memID]->minthickdown);
+    new_voronoi_view->actuallayer=(coreHashList[memID]->framemembrans[0].downside);
+    new_voronoi_view->currentframe=0;
+    new_voronoi_view->FillFirst();
+
+    new_voronoi_view->exportFile->setEnabled(true);
+    new_voronoi_view->drawleg->setEnabled(true);
+    new_voronoi_view->gridsel->setEnabled(true);
+    new_voronoi_view->colorbutton->setEnabled(true);
+    new_voronoi_view->coloringmethod->setEnabled(true);
+    new_voronoi_view->coloringmethod->setEnabled(true);
+    new_voronoi_view->colorbutton->setEnabled(true);
+    new_voronoi_view->imgexport->setEnabled(true);
+    new_voronoi_view->gridsel->setEnabled(true);
+    new_voronoi_view->show();
 }
 
 

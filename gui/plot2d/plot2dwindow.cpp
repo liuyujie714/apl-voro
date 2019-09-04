@@ -25,7 +25,7 @@ public:
 
 
 Plot2DWindow::Plot2DWindow(QWidget *parent):
-    QMainWindow(parent)
+    QDockWidget(parent)
 {
 
 
@@ -109,7 +109,7 @@ Plot2DWindow::Plot2DWindow(QWidget *parent):
     btnResetZoom->setText("Reset zoom");
     btnResetZoom->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     toolBar->addWidget(btnResetZoom);
-     connect(btnResetZoom, SIGNAL(clicked()), SLOT(resetZoom()));
+    connect(btnResetZoom, SIGNAL(clicked()), SLOT(resetZoom()));
 
 
     btnBgCOLOR = new QToolButton(toolBar);
@@ -175,9 +175,8 @@ Plot2DWindow::Plot2DWindow(QWidget *parent):
     sp->addWidget(leftside);
     sp->addWidget(d_plot);
 
-    setCentralWidget(sp);
-
-
+    QMainWindow *main_window = new QMainWindow(parent);
+    main_window->setCentralWidget(sp);
 
 
     btnExport = new QToolButton(toolBar);
@@ -188,23 +187,11 @@ Plot2DWindow::Plot2DWindow(QWidget *parent):
     toolBar->addWidget(btnExport);
     connect(btnExport, SIGNAL(clicked()), SLOT(exportDocument()));
 
-
-
-
-    addToolBar(toolBar);
-#ifndef QT_NO_STATUSBAR
-    (void)statusBar();
-#endif
-
+    main_window->addToolBar(toolBar);
+    setWidget(main_window);
     enableZoomMode(false);
-
-
-
-
-
-
-
 }
+
 
 bool Plot2DWindow::exportGraphs()
 {

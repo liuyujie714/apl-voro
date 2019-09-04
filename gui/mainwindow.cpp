@@ -51,7 +51,7 @@ MainWindow::MainWindow()
 
      PropertiesTables = new PropertyWindow(this);
 
-     tables = new Tableviewer(this);
+     tables = new Tableviewer(0, this);
 
      startProject = new Projectwindow(this);
 
@@ -61,13 +61,7 @@ MainWindow::MainWindow()
 
      pw->setWindowFlags(Qt::Window |  Qt::WindowStaysOnTopHint);
 
-   //  pw->setWindowModality(Qt::ApplicationModal);
-
      plotwindow=new PlottingWidget2d(this);
-
-     //plotwindow->plotwindow3->mems = &mycore->framemembrans;
-
-     //plotwindow->plotwindow4->mems = &mycore->framemembrans;
 
      plotwindow->setWindowFlags(Qt::Window);
 
@@ -77,69 +71,40 @@ MainWindow::MainWindow()
 
      setupWidgets();
 
-
-     Vview = new Voronoiview(this);
-
-     Vview->criterias = &upcriterias;
-
-     Vview->side = 0;
-
-
-     Vview2 = new Voronoiview(this);
-
-     Vview2->setWindowFlags(Qt::Window);
-
-     Vview2->setWindowTitle("Downside Voronoi-View");
-
-     Vview2->criterias = &downcriterias;
-
-     Vview2->side = 1;
-
-
      run = new QPushButton;
 
      run->setText("RUN");
 
      run->setDisabled(true);
 
-    a = new MembraneHandlerWidget(1);
-
-    QSplitter *listDockSplitter = new QSplitter(this);
-    viewDock = new QWidget(this);
-
     openMembranesList = new QListWidget();
 
 
-     listDockSplitter->addWidget(openMembranesList);
-     listDockSplitter->addWidget(viewDock);
 
-     controller= new controllerWidget(this);
+    controller= new controllerWidget(nullptr);
+    bottomToolBar = new QToolBar();
+    bottomToolBar->setMovable(false);
+    bottomToolBar->addWidget(controller);
+    this->addToolBar(Qt::BottomToolBarArea, bottomToolBar);
 
-     QSplitter *sp = new QSplitter(this);
+    leftToolBar = new QToolBar();
+    leftToolBar->addWidget(openMembranesList);
+    leftToolBar->setMovable(false);
+    this->addToolBar(Qt::LeftToolBarArea, leftToolBar);
 
-     sp->setOrientation(Qt::Vertical);
+    setupMenue();
 
-     sp->addWidget(listDockSplitter);
+    setMenuBar(menuBar);
 
-     sp->addWidget(controller);
+    treelayout = new QVBoxLayout;
 
-     setCentralWidget(sp);
+    treelayout->addWidget(moleculeTree);
 
-     setupMenue();
+    treelayout->addWidget(run,1,Qt::AlignLeft);
 
-     setMenuBar(menuBar);
+    mytree->setLayout(treelayout);
 
-     treelayout = new QVBoxLayout;
-
-     treelayout->addWidget(moleculeTree);
-
-     treelayout->addWidget(run,1,Qt::AlignLeft);
-
-     mytree->setLayout(treelayout);
-
-     setupConnections();
-
-
+    setupConnections();
 }
 
 
@@ -164,15 +129,9 @@ void MainWindow::setupviews()
 
 void MainWindow::setupMenue()
 {
-
-
-
-
-
     openAct = new QAction(tr("&New"),this);
     openAct->setShortcuts(QKeySequence::New);
     openAct->setStatusTip(tr("Open a Coordinate File"));
-
 
     quit = new QAction(tr("&Quit"),this);
     quit->setShortcuts(QKeySequence::Close);
@@ -238,22 +197,8 @@ void MainWindow::setupMenue()
     helpmenu->addAction(manualhelp);
     helpmenu->addAction(about);
     menuBar->addMenu(helpmenu);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
 
 void MainWindow::setupWidgets()
 {
@@ -279,9 +224,8 @@ void MainWindow::setupWidgets()
       startProject->browseTrr->setDisabled(true);
 
       startProject->okay->setDisabled(true);
-
-
 }
+
 
 void MainWindow::setupConnections()
 {
@@ -327,11 +271,11 @@ void MainWindow::setupConnections()
 
     connect(showDownside,SIGNAL(toggled(bool)),this,SLOT(showDownVoro(bool)));
 
-    connect(Vview2,SIGNAL(closing()),this,SLOT(downvoroclosed()));
+//    connect(Vview2,SIGNAL(closing()),this,SLOT(downvoroclosed()));
 
-    connect(Vview2,SIGNAL(critcreate(int)),this,SLOT(updatecrit(int)));
+//    connect(Vview2,SIGNAL(critcreate(int)),this,SLOT(updatecrit(int)));
 
-    connect(Vview,SIGNAL(critcreate(int)),this,SLOT(updatecrit(int)));
+//    connect(Vview,SIGNAL(critcreate(int)),this,SLOT(updatecrit(int)));
 
     connect(plot3dwindow, SIGNAL(plot3dclosed()),this,SLOT(plot3dclosed()));
     connect(plotwindow, SIGNAL(plot2dclosed()),this,SLOT(plot2dclosed()));
@@ -455,8 +399,8 @@ void MainWindow::projectcreated(QString pdb,
 
 void MainWindow::setPWSelection(int a)
 {
-    Vview->getSelectedNumbers(Upsidenumbers);
-    Vview2->getSelectedNumbers(Downsidenumbers);
+//    Vview->getSelectedNumbers(Upsidenumbers);
+//    Vview2->getSelectedNumbers(Downsidenumbers);
     if( a == 0)
     {
 
@@ -482,10 +426,10 @@ void MainWindow::showDownVoro(bool checked)
 {
     if (!checked)
        {
-        Vview2->close();
+        //Vview2->close();
        }
     else{
-        Vview2->show();
+        //Vview2->show();
         //showDownside->setChecked(true);
        }
 
@@ -546,7 +490,7 @@ void MainWindow::showPlot3dWindow(bool a, unsigned int memID)
     doprecalculate =1;
 
     QProgressDialog progress("Precalculating interpolated graphs...", "Abort Copy", 0, thesize, this);
-    progress.setCancelButton(0);
+    progress.setCancelButton(nullptr);
     progress.setAutoClose(true);
     progress.setWindowModality(Qt::WindowModal);
     QTime time;
@@ -655,12 +599,6 @@ void MainWindow::addPlot(int x, unsigned int memID)
 
     QStringList Residues2= coreHashList[memID]->Downresidues;
 
-    Vview->getTreeSelections();
-    Vview2->getTreeSelections();
-
-    Vview->getSelectedNumbers(Upsidenumbers);
-    Vview2->getSelectedNumbers(Downsidenumbers);
-
     pw->side = x;
    QList< QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> >* > plot;
    plot.push_back(&d_curvesAreaUPSIDE);
@@ -681,15 +619,6 @@ void MainWindow::addPlot(int x, unsigned int memID)
     pw->UpsideResidues = Residues;
     pw->Upsidenumbers = &Upsidenumbers;
     pw->upcritlist = &upcriterias;
-
-
-
-
-
-
-
-
-
 
     pw->mycore = coreHashList[memID];
 
@@ -750,6 +679,8 @@ void MainWindow::add_widget_to_list()
     openMembranesList->addItem(new_list_item);
     openMembranesList->setItemWidget(new_list_item, new_membrane_handler);
     connect(new_membrane_handler, SIGNAL(signal_voronoi_view(unsigned int)), this, SLOT(show_voronoi_view(unsigned int)));
+    connect(new_membrane_handler, SIGNAL(signal_averages_view(unsigned int)), this, SLOT(show_averages_table(unsigned int)));
+    connect(new_membrane_handler, SIGNAL(signal_2d_view(unsigned int)), this, SLOT(show_2d_plot(unsigned int)));
 }
 
 void MainWindow::setProteinoptions(int vdw, double upright, double downright, unsigned int memID)
@@ -778,15 +709,12 @@ void MainWindow::startover(unsigned int memID)
     mytree->setGeometry(120,120,400,500);
 }
 
+
 void MainWindow::toggleAntialiasing()
 {
-    bool checked =antialiasingAct->isChecked();
-    Vview->view->toggleAntialiasing(checked);
+    bool checked = antialiasingAct->isChecked();
     antialiasingAct->isChecked();
-    Vview2->view->toggleAntialiasing(checked);
 }
-
-
 
 
 void MainWindow::showtable()
@@ -805,9 +733,9 @@ void MainWindow::showtable()
 
 void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,float box_y,float box_z, int val)
 {
-    BoxX = box_x;
-    BoxY = box_y;
-    BoxZ = box_z;
+    BoxX = double(box_x);
+    BoxY = double(box_y);
+    BoxZ = double(box_z);
     choose = val;
     if(choose == 0)
     {
@@ -818,7 +746,7 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
         QProgressDialog progress(this);
         progress.setWindowModality(Qt::WindowModal);
         progress.setLabelText("reading trajectory..");
-        progress.setCancelButton(0);
+        progress.setCancelButton(nullptr);
         //  progress.show();
         //mycore->makeWorkingSetTrr(&atomlist,BoxX,BoxY,BoxZ) ;
         progress.cancel();
@@ -827,7 +755,7 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
 
     QString timestring;
     QProgressDialog progress("Processing Data...","Abort", 0, mycore->framemembrans.size(), this);
-    progress.setCancelButton(0);
+    progress.setCancelButton(nullptr);
     progress.setAutoClose(true);
 
 
@@ -862,8 +790,8 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
 
     progress.setValue(size);
     mycore->getAtoms();
-    Vview->selectionTree->makeParents(&mycore->UpLipids, &mycore->peptidenames);
-    Vview2->selectionTree->makeParents(&mycore->DownLipids, &mycore->peptidenames);
+//    Vview->selectionTree->makeParents(&mycore->UpLipids, &mycore->peptidenames);
+//    Vview2->selectionTree->makeParents(&mycore->DownLipids, &mycore->peptidenames);
     framenum = size-1;
     controller->maxframes = size-1;
 
@@ -878,9 +806,9 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
 
     controller->framechooser->setMaximum(framenum-1);
 
-    Vview->setCellColorsByType();
+//    Vview->setCellColorsByType();
 
-    Vview2->setCellColorsByType();
+//    Vview2->setCellColorsByType();
 
     tables->avgareasmodeldown->mems = &mycore->framemembrans;
 
@@ -900,36 +828,36 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
 
     populateScene(mycore->framemembrans);
 
-    Vview->view->scene()->clear();
+//    Vview->view->scene()->clear();
 
-    Vview2->view->scene()->clear();
+//    Vview2->view->scene()->clear();
 
 
-    Vview->setValues(mycore->framemembrans[0].upside->Maxarea,
-                     mycore->framemembrans[0].upside->Minarea,
-                     mycore->maxareaup,
-                     mycore->minareaup,
-                     mycore->framemembrans[0].upside->Maxthick,
-                     mycore->framemembrans[0].upside->Minthick,
-                     mycore->maxthickup,
-                     mycore->minthickup
-                     );
-    Vview2->setValues(mycore->framemembrans[0].downside->Maxarea,
-                     mycore->framemembrans[0].downside->Minarea,
-                     mycore->maxareadown,
-                     mycore->minareadown,
-                     mycore->framemembrans[0].downside->Maxthick,
-                     mycore->framemembrans[0].downside->Minthick,
-                     mycore->maxthickdown,
-                     mycore->minthickdown
-                     );
+//    Vview->setValues(mycore->framemembrans[0].upside->Maxarea,
+//                     mycore->framemembrans[0].upside->Minarea,
+//                     mycore->maxareaup,
+//                     mycore->minareaup,
+//                     mycore->framemembrans[0].upside->Maxthick,
+//                     mycore->framemembrans[0].upside->Minthick,
+//                     mycore->maxthickup,
+//                     mycore->minthickup
+//                     );
+//    Vview2->setValues(mycore->framemembrans[0].downside->Maxarea,
+//                     mycore->framemembrans[0].downside->Minarea,
+//                     mycore->maxareadown,
+//                     mycore->minareadown,
+//                     mycore->framemembrans[0].downside->Maxthick,
+//                     mycore->framemembrans[0].downside->Minthick,
+//                     mycore->maxthickdown,
+//                     mycore->minthickdown
+//                     );
 
-    Vview->actuallayer=(mycore->framemembrans[0].upside);
-    Vview->currentframe=0;
-    Vview2->actuallayer=(mycore->framemembrans[0].downside);
-    Vview2->currentframe=0;
-    Vview->FillFirst();
-    Vview2->FillFirst();
+//    Vview->actuallayer=(mycore->framemembrans[0].upside);
+//    Vview->currentframe=0;
+//    Vview2->actuallayer=(mycore->framemembrans[0].downside);
+//    Vview2->currentframe=0;
+//    Vview->FillFirst();
+//    Vview2->FillFirst();
 
 
     showtableAct->setEnabled(true);
@@ -938,16 +866,16 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
 
 
     show3dPlot->setEnabled(true);
-    Vview->exportFile->setEnabled(true);
-    Vview2->exportFile->setEnabled(true);
-    Vview->drawleg->setEnabled(true);
-    Vview2->drawleg->setEnabled(true);
-    Vview->gridsel->setEnabled(true);
-    Vview2->gridsel->setEnabled(true);
-    Vview->colorbutton->setEnabled(true);
-    Vview2->colorbutton->setEnabled(true);
-    Vview->coloringmethod->setEnabled(true);
-    Vview2->coloringmethod->setEnabled(true);
+//    Vview->exportFile->setEnabled(true);
+//    Vview2->exportFile->setEnabled(true);
+//    Vview->drawleg->setEnabled(true);
+//    Vview2->drawleg->setEnabled(true);
+//    Vview->gridsel->setEnabled(true);
+//    Vview2->gridsel->setEnabled(true);
+//    Vview->colorbutton->setEnabled(true);
+//    Vview2->colorbutton->setEnabled(true);
+//    Vview->coloringmethod->setEnabled(true);
+//    Vview2->coloringmethod->setEnabled(true);
     read_selection->setEnabled(true);
 
     if(framenum >=1)
@@ -966,15 +894,15 @@ void MainWindow::display_fromTerminal(std::vector<Atom> &atomlist,float box_x,fl
     QPoint P= pos();
 
     move(P.rx()+2,P.ry()+2);
-    Vview->coloringmethod->setEnabled(true);
-    Vview->colorbutton->setEnabled(true);
-    Vview->imgexport->setEnabled(true);
-    Vview->gridsel->setEnabled(true);
+//    Vview->coloringmethod->setEnabled(true);
+//    Vview->colorbutton->setEnabled(true);
+//    Vview->imgexport->setEnabled(true);
+//    Vview->gridsel->setEnabled(true);
 
-    Vview2->coloringmethod->setEnabled(true);
-    Vview2->colorbutton->setEnabled(true);
-    Vview2->imgexport->setEnabled(true);
-    Vview2->gridsel->setEnabled(true);
+//    Vview2->coloringmethod->setEnabled(true);
+//    Vview2->colorbutton->setEnabled(true);
+//    Vview2->imgexport->setEnabled(true);
+//    Vview2->gridsel->setEnabled(true);
 }
 
 
@@ -1014,7 +942,7 @@ void MainWindow::getSites()
         QProgressDialog progress(this);
         progress.setWindowModality(Qt::WindowModal);
         progress.setLabelText("reading trajectory..");
-        progress.setCancelButton(0);
+        progress.setCancelButton(nullptr);
         //  progress.show();
         coreHashList[next_memID]->makeWorkingSetTrr(&atomlist,BoxX,BoxY,BoxZ) ;
         progress.cancel();
@@ -1023,12 +951,13 @@ void MainWindow::getSites()
 
     QString timestring;
     QProgressDialog progress("Processing Data...","Abort", 0, coreHashList[next_memID]->framemembrans.size(), this);
-    progress.setCancelButton(0);
+    progress.setCancelButton(nullptr);
     progress.setAutoClose(true);
     progress.setWindowModality(Qt::WindowModal);
     QTime time;
     int tid;
     int size = coreHashList[next_memID]->framemembrans.size();
+    coreHashList[next_memID]->set_sync_frames(0, unsigned(size-1));
 
     #pragma omp parallel for
     for(int i = 0 ; i< size; i++)
@@ -1060,74 +989,64 @@ void MainWindow::getSites()
     progress.setValue(size);
     coreHashList[next_memID]->getAtoms();
 
-    Vview->selectionTree->makeParents(&coreHashList[next_memID]->UpLipids, &coreHashList[next_memID]->peptidenames);
-    Vview2->selectionTree->makeParents(&coreHashList[next_memID]->DownLipids, &coreHashList[next_memID]->peptidenames);
-    framenum = size-1;
-    controller->maxframes = size-1;
-
-    coreHashList[next_memID]->setGlobals();
+//    Vview->selectionTree->makeParents(&coreHashList[next_memID]->UpLipids, &coreHashList[next_memID]->peptidenames);
+//    Vview2->selectionTree->makeParents(&coreHashList[next_memID]->DownLipids, &coreHashList[next_memID]->peptidenames);
 
 
-    controller->frameSlider->blockSignals(true);
 
-    controller->frameSlider->setMaximum(framenum);
+//    Vview->setCellColorsByType();
 
-    controller->framechooser->blockSignals(true);
+//    Vview2->setCellColorsByType();
 
-    controller->framechooser->setMaximum(framenum-1);
 
-    Vview->setCellColorsByType();
+//    (*TableList[next_memID])[0]->avgareasmodeldown->mems = &coreHashList[next_memID]->framemembrans;
 
-    Vview2->setCellColorsByType();
+//    (*TableList[next_memID])[0]->avgareasmodeldown->Downresidues = &coreHashList[next_memID]->Downresidues;
 
-    tables->avgareasmodeldown->mems = &coreHashList[next_memID]->framemembrans;
+//    (*TableList[next_memID])[0]->avgareasmodeldown->numbers = &coreHashList[next_memID]->ALLdownsideAnumbers;
 
-    tables->avgareasmodeldown->Downresidues = &coreHashList[next_memID]->Downresidues;
+//    (*TableList[next_memID])[0]->Downside->setModel(tables->avgareasmodeldown);
 
-    tables->avgareasmodeldown->numbers = &coreHashList[next_memID]->ALLdownsideAnumbers;
+//    (*TableList[next_memID])[0]->avgareamodelup->mems = &coreHashList[next_memID]->framemembrans;
 
-    tables->Downside->setModel(tables->avgareasmodeldown);
+//    (*TableList[next_memID])[0]->avgareamodelup->Upresidues = &coreHashList[next_memID]->Upresidues;
 
-    tables->avgareamodelup->mems = &coreHashList[next_memID]->framemembrans;
+//    (*TableList[next_memID])[0]->avgareamodelup->numbers = &coreHashList[next_memID]->ALLupsideAnumbers;
 
-    tables->avgareamodelup->Upresidues = &coreHashList[next_memID]->Upresidues;
-
-    tables->avgareamodelup->numbers = &coreHashList[next_memID]->ALLupsideAnumbers;
-
-    tables->Upside->setModel(tables->avgareamodelup);
+//    (*TableList[next_memID])[0]->Upside->setModel(tables->avgareamodelup);
 
     populateScene(coreHashList[next_memID]->framemembrans);
 
-    Vview->view->scene()->clear();
+//    Vview->view->scene()->clear();
 
-    Vview2->view->scene()->clear();
+//    Vview2->view->scene()->clear();
 
 
-    Vview->setValues(coreHashList[next_memID]->framemembrans[0].upside->Maxarea,
-                     coreHashList[next_memID]->framemembrans[0].upside->Minarea,
-                     coreHashList[next_memID]->maxareaup,
-                     coreHashList[next_memID]->minareaup,
-                     coreHashList[next_memID]->framemembrans[0].upside->Maxthick,
-                     coreHashList[next_memID]->framemembrans[0].upside->Minthick,
-                     coreHashList[next_memID]->maxthickup,
-                     coreHashList[next_memID]->minthickup
-                     );
-    Vview2->setValues(coreHashList[next_memID]->framemembrans[0].downside->Maxarea,
-                     coreHashList[next_memID]->framemembrans[0].downside->Minarea,
-                     coreHashList[next_memID]->maxareadown,
-                     coreHashList[next_memID]->minareadown,
-                     coreHashList[next_memID]->framemembrans[0].downside->Maxthick,
-                     coreHashList[next_memID]->framemembrans[0].downside->Minthick,
-                     coreHashList[next_memID]->maxthickdown,
-                     coreHashList[next_memID]->minthickdown
-                     );
+//    Vview->setValues(coreHashList[next_memID]->framemembrans[0].upside->Maxarea,
+//                     coreHashList[next_memID]->framemembrans[0].upside->Minarea,
+//                     coreHashList[next_memID]->maxareaup,
+//                     coreHashList[next_memID]->minareaup,
+//                     coreHashList[next_memID]->framemembrans[0].upside->Maxthick,
+//                     coreHashList[next_memID]->framemembrans[0].upside->Minthick,
+//                     coreHashList[next_memID]->maxthickup,
+//                     coreHashList[next_memID]->minthickup
+//                     );
+//    Vview2->setValues(coreHashList[next_memID]->framemembrans[0].downside->Maxarea,
+//                     coreHashList[next_memID]->framemembrans[0].downside->Minarea,
+//                     coreHashList[next_memID]->maxareadown,
+//                     coreHashList[next_memID]->minareadown,
+//                     coreHashList[next_memID]->framemembrans[0].downside->Maxthick,
+//                     coreHashList[next_memID]->framemembrans[0].downside->Minthick,
+//                     coreHashList[next_memID]->maxthickdown,
+//                     coreHashList[next_memID]->minthickdown
+//                     );
 
-    Vview->actuallayer=(coreHashList[next_memID]->framemembrans[0].upside);
-    Vview2->actuallayer=(coreHashList[next_memID]->framemembrans[0].downside);
-    Vview->currentframe=0;
-    Vview2->currentframe=0;
-    Vview->FillFirst();
-    Vview2->FillFirst();
+//    Vview->actuallayer=(coreHashList[next_memID]->framemembrans[0].upside);
+//    Vview2->actuallayer=(coreHashList[next_memID]->framemembrans[0].downside);
+//    Vview->currentframe=0;
+//    Vview2->currentframe=0;
+//    Vview->FillFirst();
+//    Vview2->FillFirst();
 
 
     showtableAct->setEnabled(true);
@@ -1136,16 +1055,7 @@ void MainWindow::getSites()
 
 
     show3dPlot->setEnabled(true);
-    Vview->exportFile->setEnabled(true);
-    Vview2->exportFile->setEnabled(true);
-    Vview->drawleg->setEnabled(true);
-    Vview2->drawleg->setEnabled(true);
-    Vview->gridsel->setEnabled(true);
-    Vview2->gridsel->setEnabled(true);
-    Vview->colorbutton->setEnabled(true);
-    Vview2->colorbutton->setEnabled(true);
-    Vview->coloringmethod->setEnabled(true);
-    Vview2->coloringmethod->setEnabled(true);
+
     read_selection->setEnabled(true);
 
     if(framenum >=1)
@@ -1157,20 +1067,22 @@ void MainWindow::getSites()
         controller->framechooser->setEnabled(true);
     }
 
+
+    framenum = size-1;
+    controller->maxframes = size-1;
+    coreHashList[next_memID]->setGlobals();
+    controller->frameSlider->blockSignals(true);
+    controller->frameSlider->setMaximum(framenum);
+    controller->framechooser->blockSignals(true);
+
+    controller->framechooser->setMaximum(framenum);
     controller->frameSlider->blockSignals(false);
     controller-> framechooser->blockSignals(false);
+
     QPoint P= pos();
 
     move(P.rx()+2,P.ry()+2);
-    Vview->coloringmethod->setEnabled(true);
-    Vview->colorbutton->setEnabled(true);
-    Vview->imgexport->setEnabled(true);
-    Vview->gridsel->setEnabled(true);
 
-    Vview2->coloringmethod->setEnabled(true);
-    Vview2->colorbutton->setEnabled(true);
-    Vview2->imgexport->setEnabled(true);
-    Vview2->gridsel->setEnabled(true);
     add_widget_to_list();
     next_memID++;
 }
@@ -1181,8 +1093,8 @@ void MainWindow::populateScene(QHash<int,Membran> framemems)
     for(int i = 0; i < framemems.size(); i++)
     {
         framenum =i;
-        Vview->view->scenes.insert(i,(framemems[i].upside));
-        Vview2->view->scenes.insert(i,(framemems[i].downside));
+//        Vview->view->scenes.insert(i,(framemems[i].upside));
+//        Vview2->view->scenes.insert(i,(framemems[i].downside));
     }
 }
 
@@ -1195,11 +1107,11 @@ void MainWindow::clear()
     controller->frameSlider->setDisabled(true);
     controller->framechooser->setDisabled(true);
     tables->clear();
-    Vview2->selectionTree->clear();
-    Vview->selectionTree->clear();
+//    Vview2->selectionTree->clear();
+//    Vview->selectionTree->clear();
     framenum = 0;
-    Vview->view->clear();
-    Vview2->view->clear();
+//    Vview->view->clear();
+//    Vview2->view->clear();
     //Vview->RCList.clear();
     //Vview2->RCList.clear();
     //Vview->ACList.clear();
@@ -1270,8 +1182,8 @@ void MainWindow::showProperties(bool checked)
     // getTreeSelections();
     if(checked)
     {
-    Vview->getSelectedNumbers(Upsidenumbers);
-    Vview2->getSelectedNumbers(Downsidenumbers);
+//    Vview->getSelectedNumbers(Upsidenumbers);
+//    Vview2->getSelectedNumbers(Downsidenumbers);
     PropertiesTables->updatedat(&(mycore->framemembrans[controller->framechooser->value()]),Upsidenumbers, Downsidenumbers);
     PropertiesTables->show();
     }
@@ -1285,8 +1197,8 @@ void MainWindow::showProperties(bool checked)
 void MainWindow::showActualFrameProps()
 {
 
-    Vview->getSelectedNumbers(Upsidenumbers);
-    Vview2->getSelectedNumbers(Downsidenumbers);
+//    Vview->getSelectedNumbers(Upsidenumbers);
+//    Vview2->getSelectedNumbers(Downsidenumbers);
     PropertiesTables->updatedat(&(mycore->framemembrans[controller->framechooser->value()]),Upsidenumbers, Downsidenumbers);
     // PropertiesTables->show();
 }
@@ -1299,8 +1211,8 @@ void MainWindow::showActualFrameProps()
 */
 void MainWindow::showSelectedFrameProps()
 {
-    Vview->getSelectedNumbers(Upsidenumbers);
-    Vview2->getSelectedNumbers(Downsidenumbers);
+//    Vview->getSelectedNumbers(Upsidenumbers);
+//    Vview2->getSelectedNumbers(Downsidenumbers);
     PropertiesTables->updatedat(&(mycore->framemembrans[controller->framechooser->value()]), Upsidenumbers, Downsidenumbers);
 }
 
@@ -1309,45 +1221,12 @@ void MainWindow::setColoringMethod()
 {
 
     int actualframenum = controller->getValue();
+    for (int i = 0; i < VoronoiList.length(); i++)
+    {
+        update_voronoi(VoronoiList[i]);
+    }
 
-    Vview->getTreeSelections();
-
-    Vview2->getTreeSelections();
-
-    Vview2->view->actualframenum = actualframenum;
-
-    Vview->view->actualframenum = actualframenum;
-
-    Vview->setValues(mycore->framemembrans[actualframenum].upside->Maxarea,
-                     mycore->framemembrans[actualframenum].upside->Minarea,
-                     mycore->maxareaup,
-                     mycore->minareaup,
-                     mycore->framemembrans[actualframenum].upside->Maxthick,
-                     mycore->framemembrans[actualframenum].upside->Minthick,
-                     mycore->maxthickup,
-                     mycore->minthickup
-                     );
-
-    Vview2->setValues(mycore->framemembrans[actualframenum].downside->Maxarea,
-                      mycore->framemembrans[actualframenum].downside->Minarea,
-                      mycore->maxareadown,
-                      mycore->minareadown,
-                      mycore->framemembrans[actualframenum].downside->Maxthick,
-                      mycore->framemembrans[actualframenum].downside->Minthick,
-                      mycore->maxthickdown,
-                      mycore->minthickdown
-                      );
-
-    Vview->actuallayer = mycore->framemembrans[actualframenum].upside;
-    Vview->currentframe=actualframenum;
-
-    Vview2->actuallayer = mycore->framemembrans[actualframenum].downside;
-    Vview2->currentframe=actualframenum;
-
-    Vview->UpdateTreeandView();
-
-    Vview2->UpdateTreeandView();
-
+    update_table_data();
     plotwindow->setMarker(actualframenum);
 
     if(plot3dwindow->isVisible())
@@ -1533,38 +1412,96 @@ void MainWindow::aboutdialog()
 
 void MainWindow::show_voronoi_view(unsigned int memID)
 {
-    Voronoiview *new_voronoi_view = new Voronoiview();
+    Voronoiview *new_voronoi_view = new Voronoiview(memID);
+    addDockWidget(Qt::TopDockWidgetArea, new_voronoi_view);
 
-    new_voronoi_view->setWindowFlags(Qt::Window);
-
-    new_voronoi_view->setWindowTitle("Downside Voronoi-View");
+    new_voronoi_view->setWindowTitle("Voronoi-View");
 
     new_voronoi_view->criterias = &upcriterias;
 
     new_voronoi_view->side = 0;
 
-    new_voronoi_view->setValues(coreHashList[memID]->framemembrans[0].downside->Maxarea,
-                                coreHashList[memID]->framemembrans[0].downside->Minarea,
-                                coreHashList[memID]->maxareadown,
-                                coreHashList[memID]->minareadown,
-                                coreHashList[memID]->framemembrans[0].downside->Maxthick,
-                                coreHashList[memID]->framemembrans[0].downside->Minthick,
-                                coreHashList[memID]->maxthickdown,
-                                coreHashList[memID]->minthickdown);
-    new_voronoi_view->actuallayer=(coreHashList[memID]->framemembrans[0].downside);
-    new_voronoi_view->currentframe=0;
-    new_voronoi_view->FillFirst();
+    new_voronoi_view->set_core(coreHashList[memID]);
+    new_voronoi_view->selectionTree->makeParents(&coreHashList[memID]->UpLipids, &coreHashList[memID]->peptidenames);
+    update_voronoi(new_voronoi_view);
+    new_voronoi_view->FillFirst(coreHashList[memID]);
 
-    new_voronoi_view->exportFile->setEnabled(true);
-    new_voronoi_view->drawleg->setEnabled(true);
-    new_voronoi_view->gridsel->setEnabled(true);
-    new_voronoi_view->colorbutton->setEnabled(true);
-    new_voronoi_view->coloringmethod->setEnabled(true);
-    new_voronoi_view->coloringmethod->setEnabled(true);
-    new_voronoi_view->colorbutton->setEnabled(true);
-    new_voronoi_view->imgexport->setEnabled(true);
-    new_voronoi_view->gridsel->setEnabled(true);
+    VoronoiList.append(new_voronoi_view);
     new_voronoi_view->show();
 }
 
 
+void MainWindow::show_averages_table(unsigned int memID)
+{
+    Tableviewer *new_tableViewer = new Tableviewer(memID);
+    addDockWidget(Qt::TopDockWidgetArea, new_tableViewer);
+    TableList.append(new_tableViewer);
+    this->update_table_data();
+}
+
+
+void MainWindow::show_2d_plot(unsigned int memID)
+{
+    Plot2DWindow *new_plot = new Plot2DWindow(this);
+    addDockWidget(Qt::TopDockWidgetArea, new_plot);
+    PlotList.append(new_plot);
+}
+
+
+void MainWindow::update_table_data()
+{
+    for (int i = 0; i < TableList.length(); i++)
+    { 
+        unsigned int memID = TableList[i]->get_mem_id();
+
+        // Downside data
+        TableList[i]->avgareasmodeldown->mems = &coreHashList[memID]->framemembrans;
+        TableList[i]->set_membrane(&coreHashList[memID]->framemembrans);
+        TableList[i]->avgareasmodeldown->Downresidues = &coreHashList[memID]->Downresidues;
+        TableList[i]->avgareasmodeldown->numbers = &coreHashList[memID]->ALLdownsideAnumbers;
+        TableList[i]->Downside->setModel(TableList[i]->avgareasmodeldown);
+
+        // Upside data
+        TableList[i]->avgareamodelup->mems = &coreHashList[memID]->framemembrans;
+        TableList[i]->avgareamodelup->Upresidues = &coreHashList[memID]->Upresidues;
+        TableList[i]->avgareamodelup->numbers = &coreHashList[memID]->ALLupsideAnumbers;
+        TableList[i]->Upside->setModel(TableList[i]->avgareamodelup);
+    }
+}
+
+
+void MainWindow::update_voronoi(Voronoiview *v)
+{
+    v->getTreeSelections();
+    int actualframenum = controller->getValue();
+    unsigned int memID = v->getID();
+    unsigned int *sync_frames = coreHashList[memID]->get_sync_frames();
+    if (controller->maxframes != 0)
+    {
+        actualframenum = int(sync_frames[0]) +
+                actualframenum * int(sync_frames[1] - sync_frames[0]) / controller->maxframes;
+    }
+    else {
+        actualframenum = 0;
+    }
+
+/* The following line adds the selection tree to the view.
+ * Causes crash when playing simulation.
+ */
+//    v->selectionTree->makeParents(&coreHashList[memID]->UpLipids,
+//                                  &coreHashList[memID]->peptidenames);
+
+    v->view->actualframenum = actualframenum;
+    v->setValues(coreHashList[memID]->framemembrans[actualframenum].upside->Maxarea,
+                 coreHashList[memID]->framemembrans[actualframenum].upside->Minarea,
+                 coreHashList[memID]->maxareaup,
+                 coreHashList[memID]->minareaup,
+                 coreHashList[memID]->framemembrans[actualframenum].upside->Maxthick,
+                 coreHashList[memID]->framemembrans[actualframenum].upside->Minthick,
+                 coreHashList[memID]->maxthickup,
+                 coreHashList[memID]->minthickup);
+
+    v->actuallayer = coreHashList[memID]->framemembrans[actualframenum].upside;
+    v->currentframe=actualframenum;
+    v->UpdateTreeandView();
+}

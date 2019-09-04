@@ -16,7 +16,7 @@
 #include "gui/plottingexporter.h"
 #include "gui/tableviewer.h"
 #include "gui/treeviewer.h"
-#include "gui/graphviewer.h"
+//#include "gui/graphviewer.h"
 #include "gui/propertywindow.h"
 
 #include "gui/projectwidget.h"
@@ -94,6 +94,8 @@ public slots:
 private slots:
 
   void show_voronoi_view(unsigned int memID);
+  void show_averages_table(unsigned int memID);
+  void show_2d_plot(unsigned int memID);
 
  void read_selection_file();
   /*!
@@ -335,7 +337,7 @@ private:
     bool maybeSave();
     int doprecalculate;  /*!< TODO */
 
-    QDockWidget *dockbottomview, *docktopview,*centraldock;  /*!< TODO */
+    //QDockWidget *dockbottomview, *docktopview,*centraldock;  /*!< TODO */
     QWidget *mytable, *mytree, *resultTreewidget; /*!< TODO */
     QMenuBar *menuBar; /*!< TODO */
     QMenu *filemenu,*optionmenu, *helpmenu,*windowmenu,*plottingMenu, *ImportMenu; /*!< TODO */
@@ -353,32 +355,25 @@ private:
               *showDownside;/*!< TODO */
 
     QList<int> Upsidenumbers, Downsidenumbers;/*!< TODO */
-
-    MembraneHandlerWidget *a, *b, *c;
-
-
     PlottingWidget2d *plotwindow;  /*!< TODO */
     PlottingMenueWindow *pw;  /*!< TODO */
     Plotwindow3D *plot3dwindow;  /*!< TODO */
 
     QListWidget *openMembranesList; // A list view containing an overview of opened membranes.
-
-    QWidget *viewDock; //An area that lets you organize views using drag and drop.
+    QToolBar *leftToolBar, *bottomToolBar;
 
     core *mycore; /*!< TODO */
     QHash<unsigned int, core*> coreHashList;
     Indextree *indextree;  /*!< TODO */
-    QHash<unsigned int, Voronoiview*> VoronoiList; // Hash list handling all voronoi views.
-    Voronoiview *Vview, *Vview2; /*!< TODO */
-    controllerWidget *controller;/*!< TODO */
+    QList<Voronoiview*> VoronoiList; // List handling all voronoi views.
+    QList<Tableviewer*> TableList;
+    QList<Plot2DWindow*> PlotList;
+    controllerWidget *controller; // Play the simulation or select specific frames
     Treeviewer *moleculeTree;/*!< TODO */
     PropertyWindow *PropertiesTables;/*!< TODO */
     Tableviewer *tables; /*!< TODO */
 
     Projectwindow *startProject;/*!< TODO */
-
-
-    QSplitter *vSplitter1,*vSplitter2,*hSplitter1,*hSplitter2; /*!< TODO */
     QPushButton *run;/*!< TODO */
 
     int framenum; /*!< TODO */
@@ -461,5 +456,14 @@ private :
      */
      bool eventFilter(QObject *obj, QEvent *event);
 
+     /*
+      * Updates data within averages tables
+      */
+     void update_table_data();
+
+     /*
+      * Update one voronoi view.
+      */
+     void update_voronoi(Voronoiview *v);
 };
 #endif

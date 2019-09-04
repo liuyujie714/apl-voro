@@ -81,7 +81,7 @@ void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
 
     int currentFrame = 0;
 
-    while (result == 0)
+    while (result == 0 && (lastFrame == -1 || currentFrame <= lastFrame))
     {
         if (ending.compare("xtc") == 0)
             result = read_xtc(xd,natoms,&step,&time,box,x,&prec);
@@ -91,7 +91,6 @@ void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
 
         //Only load frame if it is within the specified range and account for stride
         if (currentFrame >= firstFrame
-                && (lastFrame == -1 || currentFrame <= lastFrame)
                 && (currentFrame - firstFrame) % stride == 0)
         {
             Membran mem;

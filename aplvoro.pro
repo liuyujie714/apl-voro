@@ -42,10 +42,6 @@ SOURCES += main.cpp \
 
 QT += xml
 
-QMAKE_CXXFLAGS_WARN_OFF -= -Wunused-parameter
-
-
-
 contains(QT_CONFIG, opengl):QT += opengl
 
 TEMPLATE = app

@@ -99,7 +99,7 @@ public:
 
      \param mode
     */
-    void calcThickness(int mode);
+    void calcThickness(int mode, Layer *upside, Layer *downside);
 
     /*!
      \brief
@@ -108,7 +108,7 @@ public:
      \param b
      \return int
     */
-    int compare_doub(const void* a, const void* b);
+//    int compare_doub(const void* a, const void* b);
 
     /*!
      \brief
@@ -143,6 +143,7 @@ public:
 
     Layer *upside ; /*!< TODO */
     Layer *downside; /*!< TODO */
+    QHash<QString, Layer*> leaflets;
     QHash<QString, QHash<int, Atom> >protein;  /*!< TODO */
     double maxX,maxY,maxZ; /*!< TODO */
     int framenr;  /*!< TODO */

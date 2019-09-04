@@ -16,5 +16,9 @@
         <file>img/imagexport.png</file>
         <file>pixmaps/591x591/aplvoro.png</file>
         <file>pixmaps/64x64/aplvoro.png</file>
+        <file>img/average.png</file>
+        <file>img/graph_icn.png</file>
+        <file>img/table.png</file>
+        <file>img/voronoi.png</file>
     </qresource>
 </RCC>

@@ -18,7 +18,7 @@
  \brief
 
 */
-class Tableviewer : public QWidget
+class Tableviewer : public QDockWidget
 {
     Q_OBJECT
 public:
@@ -32,7 +32,7 @@ public:
 
  \param parent
 */
-    Tableviewer(QWidget *parent = 0);
+    Tableviewer(unsigned int m, QWidget *parent = 0);
     QTabWidget *tablesUp; /**< TODO */ /*!< TODO */
     QTableView *Upside,*Downside; /**< TODO */ /*!< TODO */
     AverageAreasmodellUp *avgareamodelup; /**< TODO */ /*!< TODO */
@@ -61,6 +61,10 @@ public:
     */
     void getSelections( std::vector<int> *upsideSelected ,std::vector<int> *downsideSelected);
 
+    void set_membrane(QHash<int, Membran> *m);
+
+    unsigned int get_mem_id();
+
 private:
     /**
      * @brief
@@ -73,6 +77,8 @@ private:
      \param event
     */
     void closeEvent(QCloseEvent *event);
+
+    unsigned int memID;
 signals:
     /**
      * @brief

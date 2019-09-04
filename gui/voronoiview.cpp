@@ -1,10 +1,10 @@
 #include "voronoiview.h"
 
 
-Voronoiview::Voronoiview(QWidget *parent)
-    : QMainWindow(parent)
+Voronoiview::Voronoiview(unsigned int memID, QWidget *parent)
+    : QDockWidget(parent)
 {
-
+    this->memID = memID;
     useglobalminthick = 0;
     useglobalmaxthick = 0;
     useglobalminarea  = 0;
@@ -28,7 +28,7 @@ Voronoiview::Voronoiview(QWidget *parent)
     colorbutton->setObjectName(QString::fromUtf8("Color"));
     colorbutton->setIcon(QIcon(QPixmap(":img/ColorOption.png")));
     colorbutton->setText("Color");
-    colorbutton->setDisabled(true);
+    colorbutton->setEnabled(true);
     colorbutton->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
 
@@ -40,7 +40,7 @@ Voronoiview::Voronoiview(QWidget *parent)
     imgexport->setIcon(QIcon(QPixmap(":img/imagexport.png")));
     imgexport->setText("Image");
     imgexport->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    imgexport->setDisabled(true);
+    imgexport->setEnabled(true);
 
     connect(imgexport, SIGNAL(clicked()),this ,SLOT(exportImage()));
 
@@ -51,7 +51,7 @@ Voronoiview::Voronoiview(QWidget *parent)
     gridsel->setText("Grid");
     gridsel->setCheckable(true);
     gridsel->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    gridsel->setDisabled(true);
+    gridsel->setEnabled(true);
     gridsel->setAutoRaise(true);
 
 
@@ -62,7 +62,7 @@ Voronoiview::Voronoiview(QWidget *parent)
     drawleg->setText("Legend");
     drawleg->setCheckable(true);
     drawleg->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    drawleg->setDisabled(true);
+    drawleg->setEnabled(true);
 
 
     exportFile = new QToolButton();
@@ -72,7 +72,7 @@ Voronoiview::Voronoiview(QWidget *parent)
     exportFile->setText("XML/TXT");
 
     exportFile->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    exportFile->setDisabled(true);
+    exportFile->setEnabled(true);
 
     connect(exportFile, SIGNAL(clicked()), SLOT(exportDat()));
     connect(gridsel, SIGNAL(toggled(bool)), SLOT(toggleGrid()));
@@ -92,7 +92,7 @@ Voronoiview::Voronoiview(QWidget *parent)
 
     coloringmethod = new QComboBox(toolbar);
     coloringmethod->insertItems(0,methods);
-    coloringmethod->setDisabled(true);
+    coloringmethod->setEnabled(true);
     connect(coloringmethod,SIGNAL(currentIndexChanged(int)),this,SLOT(setcoloringMethod()));
 
 
@@ -134,98 +134,21 @@ Voronoiview::Voronoiview(QWidget *parent)
     QVBoxLayout *viewLayout = new QVBoxLayout;
     viewLayout->addWidget(sdown);
 
-    QWidget *centrum = new QWidget(this);
-    centrum->setLayout(viewLayout);
-    setCentralWidget(centrum);
+    QMainWindow *centrum = new QMainWindow(parent);
+    //centrum->setLayout(viewLayout);
+    centrum->setCentralWidget(sdown);
+    centrum->addToolBar(toolbar);
+    setWidget(centrum);
 
-    addToolBar(toolbar);
+    //addToolBar(toolbar);
     //selectionTree->hide();
 }
 
 
-void Voronoiview::FillFirst()
+void Voronoiview::FillFirst(core *c)
 {
-    cellandTree->clear();
-
-    //  QHash<int,Atom>::iterator it;
-
-    for(QHash<int,Atom>::iterator it = actuallayer->QHside.begin(); it != actuallayer->QHside.end();it++)
-    {
-        VT nvt;
-        nvt.atom = &it.value();
-        nvt.cell = new Vcell(view->linecolor,view->selectcolor,view->bgcolor,&(it.value()));
-        // Atom *atom1 = &it.value();
-        // Vcell *mcell = new Vcell(view->linecolor,view->selectcolor,view->bgcolor,&(it.value()));
-        nvt.cell->setFlags(QGraphicsItem::ItemIsSelectable);
-        nvt.cell->setData(0,(it->getNumber()));
-        nvt.cell->setData(1,view->bgcolor);
-        nvt.cell->setData(2,(it->getResname()));
-
-        cellandTree->communicator.insert(it->getNumber(),nvt);
-        // cellandTree->insertAtom(atom1);
-        // contenthash[it->getNumber()] = mcell;
-        //  numbers.push_back(it->getNumber());
-        QString itemname = (((it->getResname())));
-
-        nvt.item = new QTreeWidgetItem;
-        nvt.item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsSelectable);
-
-        nvt.item->setText(0,itemname);
-        nvt.item->setData(1,0,it->getNumber());
-        nvt.item->setData(2,0,it->getResNumber());
-        nvt.item->setData(3,0,it->getArea());
-        nvt.item->setData(4,0,it->getNeighbors());
-        nvt.item->setData(5,0,it->getThick());
-
-        for (int i =0 ; i < selectionTree->toplist.size(); i++)
-        {
-            QString mname = selectionTree->toplist[i]->data(0,0).toString();
-
-            if(mname == itemname)
-            {
-                selectionTree->toplist[i]->addChild(nvt.item);
-                //cellandTree->insertTreeItem(item);
-                // selectionTree->childlist[it->getNumber()]=item;
-                break;
-            }
-        }
-        QColor rcolor = Qt::white;
-        for(int ix = 0; ix < RCList.size(); ix++)
-        {
-
-            QString d = RCList[ix].first;
-            std::string c = d.toStdString();
-            std::string str((it.value().getResname().toStdString()));
-
-            if(c.compare(str)==0)
-            {
-                rcolor = (RCList[ix].second);
-                break;
-            }
-        }
-        nvt.CalcColors(rcolor,
-                       globalmaxarea,
-                       globalminarea,
-                       maxarea,
-                       minarea,
-                       globalmaxthick,
-                       globalminthick,
-                       maxthick,
-                       minthick,
-                       useglobalminarea,
-                       useglobalmaxarea,
-                       useglobalminthick,
-                       useglobalmaxthick);
-        cellandTree->communicator.insert(it->getNumber(),nvt);
-        //Mirror the voronoi diagram along the y-axis.
-        //nvt.cell->setTransform(QTransform().scale(1, -1));
-        view->scene()->addItem(nvt.cell);
-    }
-
     QRectF ff = view->scene()->sceneRect();
     view->scene()->setSceneRect(ff);
-    //view->numbers = contenthash.keys();
-    //  view->showLeg();
     selectionTree->setEnabled(true);
     view->setEnabled(true);
 }
@@ -290,24 +213,20 @@ void Voronoiview::UpdateView()
                         useglobalminthick,
                         useglobalmaxthick);
 
-        if(coloringMethod == 1)//residue
-        {
+        switch (coloringMethod) {
+        case 1:
             nvt->cell->setData(1,nvt->Residuecolor);
-        }
-
-        if(coloringMethod == 2)//area
-        {
+            break;
+        case 2:
             nvt->cell->setData(1,nvt->Areacolor);
-        }
-
-        if(coloringMethod == 3  && !nvt->cell->isSelected())//neighbours
-        {
-            nvt->cell->setData(1,nvt->NcColor);
-        }
-
-        if(coloringMethod == 4)//thickness
-        {
+            break;
+        case 3:
+            if (!nvt->cell->isSelected())
+                nvt->cell->setData(1,nvt->NcColor);
+            break;
+        case 4:
             nvt->cell->setData(1,nvt->Thickcolor);
+            break;
         }
 
         nvt->cell->changedat(nvt->atom);
@@ -329,6 +248,7 @@ void Voronoiview::UpdateTreeandView()
     QList<int> oldnumbers = cellandTree->communicator.keys();
     for (int j = 0 ; j < oldnumbers.size(); j++)
     {
+        // Remove lipids that will no longer be part of the layer
         if(!atomlistkeys.contains(oldnumbers[j]))
         {
             view->scene()->removeItem(cellandTree->communicator[oldnumbers[j]].cell);
@@ -345,22 +265,35 @@ void Voronoiview::UpdateTreeandView()
 
     }
 
+    view->SetColors(globalmaxarea,
+                    globalminarea,
+                    maxarea,
+                    minarea,
+                    globalmaxthick,
+                    globalminthick,
+                    maxthick,
+                    minthick,
+                    useglobalminarea,
+                    useglobalmaxarea,
+                    useglobalminthick,
+                    useglobalmaxthick);
+
     for (int i = 0; i < atomlistkeys.size(); i++)
     {
         VT nvt;
+        // Cell already exists. Just update cell.
         if(cellandTree->communicator.find(atomlistkeys[i]) != cellandTree->communicator.end())
         {
             nvt = cellandTree->communicator.find(atomlistkeys[i]).value();
             nvt.atom = &actuallayer->QHside.find(atomlistkeys[i]).value();
 
-            nvt.item->setData(2,0,nvt.atom->getResNumber());
-            nvt.item->setData(3,0,nvt.atom->getArea());
-            nvt.item->setData(4,0,nvt.atom->getNeighbors());
-            nvt.item->setData(5,0,nvt.atom->getThick());
+            nvt.item->setData(2, Qt::DisplayRole, nvt.atom->getResNumber());
+            nvt.item->setData(3, Qt::DisplayRole, nvt.atom->getArea());
+            nvt.item->setData(4, Qt::DisplayRole, nvt.atom->getNeighbors());
+            nvt.item->setData(5, Qt::DisplayRole, nvt.atom->getThick());
         }
-        else
+        else // Create new cell.
         {
-
             nvt.atom = &actuallayer->QHside.find(atomlistkeys[i]).value();
 
             /*Create CELL */
@@ -439,18 +372,7 @@ void Voronoiview::UpdateTreeandView()
                        useglobalminthick,
                        useglobalmaxthick);
 
-        view->SetColors(globalmaxarea,
-                        globalminarea,
-                        maxarea,
-                        minarea,
-                        globalmaxthick,
-                        globalminthick,
-                        maxthick,
-                        minthick,
-                        useglobalminarea,
-                        useglobalmaxarea,
-                        useglobalminthick,
-                        useglobalmaxthick);
+
         if(coloringMethod == 1)//residue
         {
             nvt.cell->setData(1,nvt.Residuecolor);
@@ -721,42 +643,14 @@ void Voronoiview::setColors()
 
 void Voronoiview::setcoloringMethod()
 {
-
     if(vp->isVisible())
         vp->coloringmethod = coloringmethod->currentIndex();
 
-    if(coloringmethod->currentIndex() == 0)
-    {
-        UpdateView();
-        selectionTree->setColors(coloringmethod->currentIndex());
-    }
-
     if(coloringmethod->currentIndex() == 1)//residue
-    {
         setCellColorsByType();
-        UpdateView();
-        selectionTree->setColors(coloringmethod->currentIndex());
-    }
 
-    if(coloringmethod->currentIndex() == 2)//area
-    {
-        // view->ACList.clear();
-        UpdateView();
-        selectionTree->setColors(coloringmethod->currentIndex());
-    }
-
-    if(coloringmethod->currentIndex() == 3)//neighbours
-    {
-        UpdateView();
-        selectionTree->setColors(coloringmethod->currentIndex());
-    }
-
-    if(coloringmethod->currentIndex() == 4)//thickness
-    {
-        //view->DCList.clear();
-        UpdateView();
-        selectionTree->setColors(coloringmethod->currentIndex());
-    }
+    UpdateView();
+    selectionTree->setColors(coloringmethod->currentIndex());
     selectionTree->moleculeTree->blockSignals(false);
 }
 
@@ -894,4 +788,16 @@ void Voronoiview::exportDat()
     getTreeSelections();
     exportingwidget->populate(&allitems,vcore->framemembrans.size(),currentframe,criterias,&numbers,vcore,side);
     exportingwidget->show();
+}
+
+
+unsigned int Voronoiview::getID()
+{
+    return memID;
+}
+
+
+void Voronoiview::set_core(core *c)
+{
+    this->vcore = c;
 }

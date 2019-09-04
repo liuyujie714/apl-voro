@@ -12,13 +12,20 @@ class MembraneHandlerWidget : public QWidget
     Q_OBJECT
 public:
     MembraneHandlerWidget(unsigned int memID);
-    QPushButton *voronoi_view_button,
-                *plot2d_button,
-                *averages_buttton;
+
 
 private:
     // An ID to reference the membrane data.
     unsigned int memID;
+    // Buttons
+    QToolButton *voronoi_view_button,
+                *plot2d_button,
+                *averages_button;
+
+    QLabel *membrane_name;
+
+
+    void connect_signals();
 
 private slots:
     void create_voronoi_view();

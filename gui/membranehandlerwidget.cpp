@@ -2,19 +2,46 @@
 
 MembraneHandlerWidget::MembraneHandlerWidget(unsigned int memID)
 {
+    // Set membrane ID
     this->memID = memID;
-    voronoi_view_button = new QPushButton("Voro");
-    plot2d_button = new QPushButton("2d");
-    averages_buttton = new QPushButton("Avg");
-    QBoxLayout *bl = new QBoxLayout(QBoxLayout::LeftToRight, this);
-    bl->addWidget(voronoi_view_button);
-    bl->addWidget(plot2d_button);
-    bl->addWidget(averages_buttton);
-    setLayout(bl);
 
+
+    // Setup widget label
+    // TODO: Membrane name will come from the project setup
+    membrane_name = new QLabel(this);
+    QString mem_ID_string;
+    membrane_name->setText(QString("Membrane ").append(mem_ID_string.setNum(memID)));
+
+    // Setup for buttons.
+    voronoi_view_button = new QToolButton(this);
+    voronoi_view_button->setIcon(QIcon(QPixmap(":img/voronoi.png")));
+    plot2d_button = new QToolButton(this);
+    plot2d_button->setIcon(QIcon(QPixmap(":img/graph_icn.png")));
+    averages_button = new QToolButton(this);
+    averages_button->setIcon(QIcon(QPixmap(":img/average.png")));
+
+    // put all UI elements in the right place
+    QBoxLayout *top_layout = new QBoxLayout(QBoxLayout::TopToBottom, this);
+
+    //QBoxLayout *buttons_layout = new QBoxLayout(QBoxLayout::LeftToRight, this);
+
+    QSplitter *buttons_splitter = new QSplitter(Qt::Horizontal);
+    buttons_splitter->addWidget(voronoi_view_button);
+    buttons_splitter->addWidget(plot2d_button);
+    buttons_splitter->addWidget(averages_button);
+
+    top_layout->addWidget(membrane_name);
+    top_layout->addWidget(buttons_splitter);
+
+    setLayout(top_layout);
+    connect_signals();
+}
+
+void MembraneHandlerWidget::connect_signals()
+{
     connect(voronoi_view_button, SIGNAL(clicked()), this, SLOT(create_voronoi_view()));
     connect(plot2d_button, SIGNAL(clicked()), this, SLOT(create_2d_view()));
-    connect(averages_buttton, SIGNAL(clicked()), this, SLOT(create_averages_view()));
+    connect(averages_button, SIGNAL(clicked()), this, SLOT(create_averages_view()));
 }
 
 void MembraneHandlerWidget::create_voronoi_view()

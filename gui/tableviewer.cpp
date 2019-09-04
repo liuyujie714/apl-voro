@@ -1,10 +1,10 @@
 #include "gui/tableviewer.h"
 #include <QtGui>
 
-Tableviewer::Tableviewer(QWidget *parent)
-    :QWidget(parent)
+Tableviewer::Tableviewer(unsigned int m, QWidget *parent)
+    :QDockWidget(parent)
 {
-
+    this->memID = m;
     avgareasmodeldown = new AverageAreasmodellDown();
     avgareamodelup = new AverageAreasmodellUp();
 
@@ -14,27 +14,18 @@ Tableviewer::Tableviewer(QWidget *parent)
     Downside = new QTableView(this);
     Downside->setSelectionBehavior(QAbstractItemView::SelectRows);
 
-
-
     tablesUp = new QTabWidget(this);
     tablesUp->addTab(Upside,"Upside");
     tablesUp->addTab(Downside,"Downside");
-
-
-
-    QVBoxLayout *layout = new QVBoxLayout(this);
-
-
-    layout->addWidget(tablesUp);
-
-    setLayout(layout);
-
-
+    setWidget(tablesUp);
 }
+
+
 void Tableviewer::clear()
 {
 
 }
+
 
 void Tableviewer::getSelections( std::vector<int> *upsideSelected ,std::vector<int> *downsideSelected)
 {
@@ -67,4 +58,15 @@ void Tableviewer::closeEvent(QCloseEvent *event)
 {
     emit closing();
     event->accept();
+}
+
+void Tableviewer::set_membrane(QHash<int, Membran> *m)
+{
+    this->avgareasmodeldown->mems = m;
+    this->avgareasmodeldown->mems = m;
+}
+
+unsigned int Tableviewer::get_mem_id()
+{
+    return this->memID;
 }

@@ -7,6 +7,7 @@
 #include <QColorDialog>
 #include <QMenu>
 #include <QPushButton>
+#include <QtWidgets>
 #include <qregexp.h>
 #include <qtoolbar.h>
 #include <qtoolbutton.h>
@@ -52,7 +53,7 @@ class QPolygon;
  \brief
 
 */
-class Plot2DWindow : public QMainWindow
+class Plot2DWindow : public QDockWidget
 {
     Q_OBJECT
 

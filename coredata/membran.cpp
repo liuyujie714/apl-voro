@@ -32,8 +32,6 @@ Membran::Membran()
 {
 
     upside = new Layer();
-
-
     downside = new Layer();
 
     maxX = 0;
@@ -50,27 +48,29 @@ void Membran::makeVoronoi(int &a, int mode, bool vdwcheck, double upright, doubl
 {
     double X = this->maxX;
     double Y = this->maxY;
+
     upside->graphit(a,X,Y,protein, vdwcheck, upright, downright);
     downside->graphit(a,X,Y,protein,vdwcheck, upright, downright);
-    protein.clear();
-    calcThickness(mode);
 
+    protein.clear();
+    calcThickness(mode, upside, downside);
 }
+
+
 Layer& Membran::getUP()
 {
     return *upside;
 }
+
+
 Layer& Membran::getDOWN()
 {
     return *downside;
 }
 
 
-
-void Membran::calcThickness(int mode)
+void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
 {
-
-
     upside->Minthick = 100000000;
     upside->Maxthick = 0;
     downside->Minthick = 100000000;
@@ -79,178 +79,167 @@ void Membran::calcThickness(int mode)
     QHash<int,Atom>::iterator itd;
     for(it = upside->QHside.begin(); it != upside->QHside.end(); it++)
     {
-           Atom *b= &it.value();
-           QPointF2D p(b->getX(),b->getY());
-           Triangle tri;
-           tri = downside->t->TriangleContainsPoint(p);
+        Atom *b= &it.value();
+        QPointF2D p(b->getX(),b->getY());
+        Triangle tri;
+        tri = downside->t->TriangleContainsPoint(p);
 
-           double f1,f2,f3;
-           if(!(tri.A.number < 0||tri.B.number <0||tri.C.number <0))
-           {
-               if(IsPointInTriangle(p,tri))
-               {
-                   double f1z =downside->QHside.find(tri.A.number)->getZ();
-                   double f2z =downside->QHside.find(tri.B.number)->getZ();
-                   double f3z =downside->QHside.find(tri.C.number)->getZ();
-
-
-                   if(mode ==1) //use Pandit
-                   {   double x1;
-                       double d1 = distanceEuclidean(p,tri.A);
-                       double d2 = distanceEuclidean(p,tri.B);
-                       double d3 = distanceEuclidean(p,tri.C);
-                       if (d1 <= d2)
-                       {
-                           if (d1 <= d3)
-                               {
-                               x1 = b->getZ()-f1z;
-                               x1 < 0? b->setThick(x1*-1) : b->setThick(x1);
-                              // d1 is smallest;
-                               }
-                             else
-                              {
-                               x1 = b->getZ()-f3z;
-                               x1 < 0? b->setThick(x1*-1) : b->setThick(x1);//d3 is smallest;
-                           }
-                       }
-                       else
-                       {
-                           if  (d2 <= d3)
-                             {
-                               x1 = b->getZ()-f2z;
-                               x1 < 0? b->setThick(x1*-1) : b->setThick(x1);// d2 is smallest
-                           }
-                           else
-                            {
-                               x1 = b->getZ()-f3z;
-                              x1 < 0? b->setThick(x1*-1) : b->setThick(x1);//  d3 smallest
-                           }
-                       }
-
-
-                   }
-                   else //use Lukat
-                   {
-                       double x1;
-                       x1= b->getZ()-f1z;
-                       x1 < 0? f1 = x1*-1 : f1 = x1;
-
-
-                       x1 = b->getZ()-f2z;
-                       x1 < 0 ? f2 = x1*-1: f2 = x1;
-
-                       x1 = b->getZ()-f3z;
-                       x1 < 0 ? f3 = x1*-1: f3 = x1;
-
-
-                       b->setThick(interpTriangle(b->getX(),b->getY(),tri.A.x(),tri.A.y(),f1,tri.B.x(),tri.B.y(),f2,tri.C.x(),tri.C.y(),f3));
-                   }
-
-               }
-           }
-       }
-        for(itd = downside->QHside.begin(); itd != downside->QHside.end(); itd++)
+        double f1,f2,f3;
+        if(!(tri.A.number < 0||tri.B.number <0||tri.C.number <0))
         {
-            Atom *b= &itd.value();
-            QPointF2D p(b->getX(),b->getY());
-            p.number = b->getNumber();
-            Triangle tri;
-            tri = upside->t->getTriangleCCW(p);
-            double f1,f2,f3;
-            if(!(tri.A.number < 0||tri.B.number <0||tri.C.number <0))
+            if(IsPointInTriangle(p,tri))
             {
-                if(IsPointInTriangle(p,tri))
-                {
-                   double f1z =upside->QHside.find(tri.A.number)->getZ();
-                    double f2z =upside->QHside.find(tri.B.number)->getZ();
-                    double f3z =upside->QHside.find(tri.C.number)->getZ();
-                    if(mode ==1) //use Pandit
-                    {
-                        double x1;
-                        double d1 = distanceEuclidean(p,tri.A);
-                        double d2 = distanceEuclidean(p,tri.B);
-                        double d3 = distanceEuclidean(p,tri.C);
-                        if(d1 <= d2)
-                            {
-                             if(d1 <= d3)
-                                 {
-                                  x1 = f1z-b->getZ();
-                                  x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;// d1 is smallest;
-                                  }
-                             else
-                                 {
-                                  x1 = f3z-b->getZ();
-                                  x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;//d3 is smallest;
-                                  }
-                            }
-                             else
-                                 {
-                                  if(d2 <= d3)
-                                     {
-                                       x1 = f2z-b->getZ();
-                                       x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;// d2 is smallest
-                                      }
-                                  else
-                                       {
-                                        x1 = f3z-b->getZ();
-                                        x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;//  d3 smallest
-                                        }
-                                 }
-                    }
-                    else //use Lukat
-                    {
-                        double x1;
-                        x1=f1z-b->getZ();
-                        x1 < 0? f1 = x1*-1 : f1 = x1;
-                        x1 = f2z-b->getZ();
-                        x1 < 0? f2 = x1*-1 : f2 = x1;
-                        x1 = f3z-b->getZ();
-                        x1 < 0? f3 = x1*-1 : f3 = x1;
-                        b->setThick(interpTriangle(b->getX(),b->getY(),tri.A.x(),tri.A.y(),f1,tri.B.x(),tri.B.y(),f2,tri.C.x(),tri.C.y(),f3));
-                    }
+                double f1z =downside->QHside.find(tri.A.number)->getZ();
+                double f2z =downside->QHside.find(tri.B.number)->getZ();
+                double f3z =downside->QHside.find(tri.C.number)->getZ();
 
+                if(mode ==1) //use Pandit
+                {
+                    double x1;
+                    double d1 = distanceEuclidean(p,tri.A);
+                    double d2 = distanceEuclidean(p,tri.B);
+                    double d3 = distanceEuclidean(p,tri.C);
+                    if (d1 <= d2)
+                    {
+                        if (d1 <= d3)
+                        {
+                            x1 = b->getZ()-f1z;
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);
+                            // d1 is smallest;
+                         }
+                         else
+                         {
+                            x1 = b->getZ()-f3z;
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);//d3 is smallest;
+                         }
+                    }
+                    else
+                    {
+
+                        if  (d2 <= d3)
+                        {
+                            x1 = b->getZ()-f2z;
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);// d2 is smallest
+                        }
+                        else
+                        {
+                            x1 = b->getZ()-f3z;
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);//  d3 smallest
+                        }
+                    }
+                }
+                else //use Lukat
+                {
+                    double x1;
+                    x1= b->getZ()-f1z;
+                    x1 < 0? f1 = x1*-1 : f1 = x1;
+
+                    x1 = b->getZ()-f2z;
+                    x1 < 0 ? f2 = x1*-1: f2 = x1;
+
+                    x1 = b->getZ()-f3z;
+                    x1 < 0 ? f3 = x1*-1: f3 = x1;
+
+                    b->setThick(interpTriangle(b->getX(),b->getY(),tri.A.x(),tri.A.y(),f1,tri.B.x(),tri.B.y(),f2,tri.C.x(),tri.C.y(),f3));
                 }
             }
-
         }
-
-
-
-for(it = downside->QHside.begin(); it != downside->QHside.end(); it++)
-{    double dist = it->getThick();
-    if(dist < downside->Minthick)
-        downside->Minthick=dist;
-    if(dist >downside->Maxthick)
-        downside->Maxthick=dist;
-
+    }
+    for(itd = downside->QHside.begin(); itd != downside->QHside.end(); itd++)
+    {
+        Atom *b= &itd.value();
+        QPointF2D p(b->getX(),b->getY());
+        p.number = b->getNumber();
+        Triangle tri;
+        tri = upside->t->getTriangleCCW(p);
+        double f1,f2,f3;
+        if(!(tri.A.number < 0||tri.B.number <0||tri.C.number <0))
+        {
+            if(IsPointInTriangle(p,tri))
+            {
+                double f1z =upside->QHside.find(tri.A.number)->getZ();
+                double f2z =upside->QHside.find(tri.B.number)->getZ();
+                double f3z =upside->QHside.find(tri.C.number)->getZ();
+                if(mode ==1) //use Pandit
+                {
+                    double x1;
+                    double d1 = distanceEuclidean(p,tri.A);
+                    double d2 = distanceEuclidean(p,tri.B);
+                    double d3 = distanceEuclidean(p,tri.C);
+                    if(d1 <= d2)
+                    {
+                        if(d1 <= d3)
+                        {
+                            x1 = f1z-b->getZ();
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;// d1 is smallest;
+                        }
+                        else
+                        {
+                            x1 = f3z-b->getZ();
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;//d3 is smallest;
+                        }
+                    }
+                    else
+                    {
+                        if(d2 <= d3)
+                        {
+                            x1 = f2z-b->getZ();
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;// d2 is smallest
+                        }
+                        else
+                        {
+                            x1 = f3z-b->getZ();
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;//  d3 smallest
+                        }
+                    }
+                }
+                else //use Lukat
+                {
+                    double x1;
+                    x1=f1z-b->getZ();
+                    x1 < 0? f1 = x1*-1 : f1 = x1;
+                    x1 = f2z-b->getZ();
+                    x1 < 0? f2 = x1*-1 : f2 = x1;
+                    x1 = f3z-b->getZ();
+                    x1 < 0? f3 = x1*-1 : f3 = x1;
+                    b->setThick(interpTriangle(b->getX(),b->getY(),tri.A.x(),tri.A.y(),f1,tri.B.x(),tri.B.y(),f2,tri.C.x(),tri.C.y(),f3));
+                }
+            }
+        }
+    }
+    for(it = downside->QHside.begin(); it != downside->QHside.end(); it++)
+    {
+        double dist = it->getThick();
+        if(dist < downside->Minthick)
+            downside->Minthick=dist;
+        if(dist >downside->Maxthick)
+            downside->Maxthick=dist;
+    }
+    for(it = upside->QHside.begin(); it != upside->QHside.end(); it++)
+    {
+        double dist = it->getThick();
+        if(dist < upside->Minthick)
+            upside->Minthick=dist;
+        if(dist >upside->Maxthick)
+            upside->Maxthick=dist;
+    }
 }
-for(it = upside->QHside.begin(); it != upside->QHside.end(); it++)
-{
-    double dist = it->getThick();
-      if(dist < upside->Minthick)
-          upside->Minthick=dist;
-      if(dist >upside->Maxthick)
-          upside->Maxthick=dist;
 
-}
 
-}
-
-int Membran::compare_doub(const void* a, const void* b)
-{
-    double* arg1 = (double*) a;
-    double* arg2 = (double*) b;
-    if( *arg1 < *arg2 ) return -1;
-    else if( *arg1 == *arg2 ) return 0;
-    else return 1;
-}
+//int Membran::compare_doub(const void* a, const void* b)
+//{
+//    double* arg1 = (double*) a;
+//    double* arg2 = (double*) b;
+//    if( *arg1 < *arg2 )
+//        return -1;
+//    else if( *arg1 == *arg2 )
+//        return 0;
+//    else
+//        return 1;
+//}
 
 void Membran::calculate3dplots()
 {
     upside->precalc3dplots(maxX,maxY);
     downside->precalc3dplots(maxX,maxY);
-
 }
-
-
-

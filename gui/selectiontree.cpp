@@ -76,38 +76,33 @@ void SelectionTree::makeParents(QStringList *Lipidlist, QStringList *chainnames)
     //toplist.push_back(top2);
     moleculeTree->addTopLevelItem(top2);
 
-     for(int i = 0 ; i < Lipidlist->size(); i++)
-     {
-         QString mname = (*Lipidlist)[i];
-       //  qDebug()<<"Lipid :"<< mname;
-         QTreeWidgetItem *top = new QTreeWidgetItem;
-         top->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
-         top->setCheckState(1, Qt::Unchecked);
-         top->setText(0, mname);
-         top->setBackground(0,Qt::white);
-         toplist.push_back(top);
-         top2->addChild(top);
+    for(int i = 0 ; i < Lipidlist->size(); i++)
+    {
+        QString mname = (*Lipidlist)[i];
+        //  qDebug()<<"Lipid :"<< mname;
+        QTreeWidgetItem *top = new QTreeWidgetItem;
+        top->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
+        top->setCheckState(1, Qt::Unchecked);
+        top->setText(0, mname);
+        top->setBackground(0,Qt::white);
+        toplist.push_back(top);
+        top2->addChild(top);
+    }
 
+    for(int i  = 0 ; i < chainnames->size() ; i++)
+    {
+        QString mname = (*chainnames)[i];;
 
-      }
-
-     for(int i  = 0 ; i < chainnames->size() ; i++)
-     {
-         QString mname = (*chainnames)[i];;
-
-         QTreeWidgetItem *top = new QTreeWidgetItem;
-         top->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
-         top->setCheckState(1, Qt::Unchecked);
-         top->setText(0, mname);
-         top->setBackground(0,Qt::white);
-         toplist.push_back(top);
-         top1->addChild(top);
-
-
-        }
-
-
+        QTreeWidgetItem *top = new QTreeWidgetItem;
+        top->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
+        top->setCheckState(1, Qt::Unchecked);
+        top->setText(0, mname);
+        top->setBackground(0,Qt::white);
+        toplist.push_back(top);
+        top1->addChild(top);
+    }
 }
+
 
 void SelectionTree::fillFirst(QHash<int,Atom> *atomlist)
 {  childlist.clear();

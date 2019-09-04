@@ -44,6 +44,7 @@ core::core()
     maxthickdown=0;
     framemembrans.clear();
     ALLupsideAnumbers.reserve(1);
+    // VDW radii in angstrom
     vdwradii.insert("H",1.1);
     vdwradii.insert("B",1.92);
     vdwradii.insert("C",1.70);
@@ -55,7 +56,8 @@ core::core()
     vdwradii.insert("I",1.98);
     vdwradii.insert("Na",2.27);
     vdwradii.insert("Ca",2.31);
-
+    sync_frames[0] = 0;
+    sync_frames[1] = 0;
 
 }
 
@@ -151,7 +153,10 @@ bool core::known(QString residuename)
     return false;
 }
 
-void core::makeWorkingSetTrr(std::vector<Atom> *atoms, double _maxX, double _maxY, double _maxZ)
+void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
+                             double _maxX,
+                             double _maxY,
+                             double _maxZ)
 {
 
     std::vector<Molecule> molecules;
@@ -278,17 +283,6 @@ void core::makeWorkingSet(std::vector<Atom> *atoms, double _maxX, double _maxY, 
 
     std::vector<Molecule> molecules;
 
-
-    double maxX = 0;
-    double maxY = 0;
-    double maxZ = 0;
-
-        maxX =_maxX;
-        maxY =_maxY;
-        maxZ =_maxZ;
-
-
-
     reader->getWorkingset(*atoms,molecules,vdwradii);
     Membran *mem = new Membran();
 
@@ -307,11 +301,9 @@ void core::makeWorkingSet(std::vector<Atom> *atoms, double _maxX, double _maxY, 
 
     }
 
-
-   mem->maxX=maxX;
-   mem->maxY=maxY;
-   mem->maxZ=maxZ;
-
+   mem->maxX=_maxX;
+   mem->maxY=_maxY;
+   mem->maxZ=_maxZ;
 
    fillLayers(*atoms,molecules,*mem);
 
@@ -321,10 +313,8 @@ void core::makeWorkingSet(std::vector<Atom> *atoms, double _maxX, double _maxY, 
        delete(reader);
 
    delete(mem);
-
-
-
 }
+
 
 bool core::getcontent()
 {
@@ -340,53 +330,48 @@ bool core::getcontent()
     return alpha;
 }
 
+
 void core::setGlobals()
 {
     double minareaUp,minareaDown,minthickUp,minthickDown;
     double maxareaUp,maxareaDown,maxthickUp,maxthickDown;
-    minareaUp= framemembrans[0].upside->Minarea;
-    minareaDown= framemembrans[0].downside->Minarea;
-    minthickUp= framemembrans[0].upside->Minthick;
-    minthickDown= framemembrans[0].downside->Minthick;
 
+    minareaUp= framemembrans[0].upside->Minarea;
+    minthickUp= framemembrans[0].upside->Minthick;
     maxareaUp= framemembrans[0].upside->Maxarea;
-    maxareaDown= framemembrans[0].downside->Maxarea;
     maxthickUp= framemembrans[0].upside->Maxthick;
-    maxthickDown= framemembrans[0].downside->Maxthick;
     QSet<int> setup = QSet<int>::fromList(framemembrans[0].upside->QHside.keys());
-     QSet<int> setdown = QSet<int>::fromList(framemembrans[0].downside->QHside.keys());
+
+    minareaDown= framemembrans[0].downside->Minarea;
+    minthickDown= framemembrans[0].downside->Minthick;
+    maxareaDown= framemembrans[0].downside->Maxarea;
+    maxthickDown= framemembrans[0].downside->Maxthick;
+    QSet<int> setdown = QSet<int>::fromList(framemembrans[0].downside->QHside.keys());
 
     for(int i = 0; i < framemembrans.size(); i++)
     {
 
         QSet<int>tset = QSet<int>::fromList(framemembrans[i].upside->QHside.keys());
         setup.unite(tset);
+        if(framemembrans[i].upside->Minarea < minareaUp)
+            minareaUp= framemembrans[i].upside->Minarea;
+        if(framemembrans[i].upside->Minthick < minthickUp)
+            minthickUp= framemembrans[i].upside->Minthick;
+        if(framemembrans[i].upside->Maxarea > maxareaUp)
+            maxareaUp = framemembrans[i].upside->Maxarea;
+        if(framemembrans[i].upside->Maxthick > maxthickUp)
+            maxthickUp= framemembrans[i].upside->Maxthick;
+
         QSet<int>tset2 = QSet<int>::fromList(framemembrans[i].downside->QHside.keys());
         setdown.unite(tset2);
-        if(framemembrans[i].upside->Minarea < minareaUp)
-           minareaUp= framemembrans[i].upside->Minarea;
-
         if(framemembrans[i].downside->Minarea < minareaDown)
-           minareaDown= framemembrans[i].downside->Minarea;
-
-        if(framemembrans[i].upside->Minthick < minthickUp)
-           minthickUp= framemembrans[i].upside->Minthick;
-
+            minareaDown= framemembrans[i].downside->Minarea;
         if(framemembrans[i].downside->Minthick < minthickDown)
-           minthickDown= framemembrans[i].downside->Minthick;
-
-        if(framemembrans[i].upside->Maxarea > maxareaUp)
-          { maxareaUp = framemembrans[i].upside->Maxarea;
-          }
-
+            minthickDown= framemembrans[i].downside->Minthick;
         if(framemembrans[i].downside->Maxarea > maxareaDown)
-           maxareaDown= framemembrans[i].downside->Maxarea;
-
-        if(framemembrans[i].upside->Maxthick > maxthickUp)
-           maxthickUp= framemembrans[i].upside->Maxthick;
-
+            maxareaDown= framemembrans[i].downside->Maxarea;
         if(framemembrans[i].downside->Maxthick > maxthickDown)
-           maxthickDown= framemembrans[i].downside->Maxthick;
+            maxthickDown= framemembrans[i].downside->Maxthick;
     }
 
     maxthickup = maxthickUp;
@@ -399,8 +384,9 @@ void core::setGlobals()
     minareadown=minareaDown;
     ALLupsideAnumbers = setup.toList();
     ALLdownsideAnumbers = setdown.toList();
-
 }
+
+
 void core::precalculate3dplots()
 {
 //#pragma omp parallel for
@@ -462,4 +448,17 @@ void core::setTrrLoadParameters(int firstFrame, int stride, int lastFrame)
     this->firstFrame = firstFrame;
     this->stride = stride;
     this->lastFrame = lastFrame;
+}
+
+
+unsigned int* core::get_sync_frames()
+{
+    return sync_frames;
+}
+
+
+void core::set_sync_frames(unsigned int frame1, unsigned int frame2)
+{
+    sync_frames[0] = frame1;
+    sync_frames[1] = frame2;
 }

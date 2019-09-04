@@ -21,7 +21,7 @@
  \brief
 
 */
-class Voronoiview :public QMainWindow
+class Voronoiview :public QDockWidget
 {
         Q_OBJECT
 
@@ -36,20 +36,21 @@ public:
 
  \param parent
 */
-    Voronoiview(QWidget *parent = 0);
+
+    Voronoiview(unsigned int memID, QWidget *parent = nullptr);
     FramePrinterWidget *exportingwidget;
     graphViewer *view; /**< TODO */ /*!< TODO */
     SelectionTree *selectionTree; /**< TODO */ /*!< TODO */
     TreeCellModell *cellandTree; /**< TODO */ /*!< TODO */
     CriterionWidget *critmaker; /**< TODO */ /*!< TODO */
     int side; /**< TODO */ /*!< TODO */
-   QList<QPair<QString,QColor> > RCList; /**< TODO */ /*!< TODO */
+    QList<QPair<QString,QColor> > RCList; /**< TODO */ /*!< TODO */
  //  QList<QPair<int,QColor> > ACList,NCList,DCList;
  //   QList<QPair<int,QColor> > NCList;
-   QToolBar *toolbar; /**< TODO */ /*!< TODO */
-   QToolButton *colorbutton, *imgexport, *gridsel, *drawleg, *exportFile; /**< TODO */ /*!< TODO */
-   QLabel *coloringlabel; /**< TODO */ /*!< TODO */
-   QComboBox *coloringmethod; /**< TODO */ /*!< TODO */
+    QToolBar *toolbar; /**< TODO */ /*!< TODO */
+    QToolButton *colorbutton, *imgexport, *gridsel, *drawleg, *exportFile; /**< TODO */ /*!< TODO */
+    QLabel *coloringlabel; /**< TODO */ /*!< TODO */
+    QComboBox *coloringmethod; /**< TODO */ /*!< TODO */
 
    QHash<QString,Critall > *criterias; /**< TODO */ /*!< TODO */
 
@@ -61,6 +62,7 @@ public:
    bool useglobalmaxarea; /**< TODO */ /*!< TODO */
    bool useglobalminthick; /**< TODO */ /*!< TODO */
    bool useglobalmaxthick; /**< TODO */ /*!< TODO */
+
    double maxarea; /**< TODO */ /*!< TODO */
    double minarea; /**< TODO */ /*!< TODO */
    double globalmaxarea; /**< TODO */ /*!< TODO */
@@ -69,8 +71,8 @@ public:
    double minthick; /**< TODO */ /*!< TODO */
    double globalmaxthick; /**< TODO */ /*!< TODO */
    double globalminthick; /**< TODO */ /*!< TODO */
+
    Layer *actuallayer; /**< TODO */ /*!< TODO */
-   core *vcore;
    int currentframe;
 
    /**
@@ -99,7 +101,7 @@ public:
     \brief
 
    */
-   void FillFirst();
+   void FillFirst(core *c);
    /**
     * @brief
     *
@@ -160,6 +162,10 @@ public:
     \param _globalminthick
    */
    void setValues(double _maxarea, double _minarea, double _globalmaxarea, double _globalminarea, double _maxthick, double _minthick, double _globalmaxthick, double _globalminthick);
+
+   void set_core(core *c);
+   unsigned int getID();
+
 public slots:
    /**
     * @brief
@@ -235,6 +241,7 @@ public slots:
    */
    void settingglobals(int minareabool,int maxareabool,int minthickbool,int maxthickbool);
 private:
+   unsigned int memID;
     /**
      * @brief
      *
@@ -246,6 +253,8 @@ private:
      \param event
     */
     void closeEvent(QCloseEvent *event);
+
+    core *vcore;
 
 private slots:
 

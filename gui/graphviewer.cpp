@@ -5,15 +5,12 @@
 #endif
 #include <qmath.h>
 #include "coredata/membran.h"
-#include "coredata/atom.h"
-#include "gui/graphicobjects/vcell.h"
 #include <omp.h>
 #include <QtAlgorithms>
 #include <algorithm>
 #include <QPair>
 #include <QGLWidget>
 #include <QDebug>
-#include "gui/datamodels/treecellmodell.h"
 
 
 graphViewer::graphViewer(QWidget *parent)
@@ -212,77 +209,59 @@ void graphViewer::toggleAntialiasing(bool checked)
 }
 
 
-
-
-
-
-
 void graphViewer::showgrid()
 {
-
-
     if(gridsel == 1)
     {
         if(lines.size()==0)
         {
-        QPen pen(Qt::lightGray);
-        QPointF topLeft = mapToScene (0, 0);
-                QPointF bottomRight = mapToScene (this->width(), this->height());
+            QPen grid_pen = QPen(QBrush(gridcolor), 0.3);
+            QPointF topLeft = mapToScene(0, 0);
+            QPointF bottomRight = mapToScene (this->width(), this->height());
 
+            QRectF rect = QRectF (topLeft, bottomRight);
+            const int gridSize = gridspace*10;
 
+            qreal left = qRound(rect.left()) - (qRound(rect.left()) % gridSize);
+            qreal top = qRound(rect.top()) - (qRound(rect.top()) % gridSize);
 
-        QRectF rect = QRectF (topLeft, bottomRight);
-
-
-        const int gridSize = gridspace*10;
-
-        qreal left = qRound(rect.left()) - (qRound(rect.left()) % gridSize);
-        qreal top = qRound(rect.top()) - (qRound(rect.top()) % gridSize);
-
-
-
-        for (qreal x = left; x < rect.right(); x += gridSize)
+            for (qreal x = left; x < rect.right(); x += gridSize)
             {
-                 QGraphicsLineItem *line = new QGraphicsLineItem(QLineF(x, rect.top(), x, rect.bottom()));
-                 line->setPen(gridcolor);
-                 scene()->addItem(line);
+                QGraphicsLineItem *line = new QGraphicsLineItem(
+                            QLineF(x, rect.top(), x, rect.bottom()));
+                line->setPen(grid_pen);
+                scene()->addItem(line);
                 lines.push_back(line);
-              }
-
-        for (qreal y = top; y > rect.bottom(); y -= gridSize)
-           {
-            QGraphicsLineItem *line = new QGraphicsLineItem(QLineF(rect.left(), y, rect.right(), y));
-           line->setPen(gridcolor);
-            scene()->addItem(line);
-            lines.push_back(line);
-           }
-
+            }
+            int i = 0;
+            for (qreal y = top; y < rect.bottom(); y += gridSize)
+            {
+                QGraphicsLineItem *line = new QGraphicsLineItem(
+                            QLineF(rect.left(), y, rect.right(), y));
+                line->setPen(grid_pen);
+                scene()->addItem(line);
+                lines.push_back(line);
+                i++;
+                if (i > 100)
+                    break;
+            }
         }
-
         else
         {
             for(int i = 0 ; i < lines.size(); i++)
-            {
                 lines[i]->show();
-
-            }
         }
-
-
-
-  }else
+    }
+    else
     {
         if(lines.size() != 0)
         {
             for(int i = 0 ; i < lines.size(); i++)
-            {
                 lines[i]->hide();
-
-            }
-
         }
     }
 }
+
 
 void graphViewer::updateGrid()
 {
@@ -305,119 +284,92 @@ void graphViewer::updateGrid()
 
 
 void graphViewer::showlegend(int method)
-  {
-
+{
     double minv = 0;
     double maxv = 0;
 
-   if(legendselect == 1)
+    if(legendselect)
     {
-       if(thelegendlist.size()==0)
-       {
-         QRectF rectangle = scene()->sceneRect();
-
-
-
-           if(method == 2)//area
-           {
-           maxv = maxarea;
-           minv =minarea;
-            }
-           if(method == 3)//neighbours
-             {
-              maxv =12;
-              minv = 3;
-              }
-           if(method == 4)//thickness
-           {
-            maxv = maxthick;
-            minv = minthick;
-             }
-
-         QString  bbound;
-
-         bbound.setNum(minv,'g',2);
-         QString abound;
-         abound.setNum(maxv,'g',2);
-
-
-
-
-        QPointF tl(rectangle.x()-20,rectangle.y());
-        QSize s(10,rectangle.height());
-        QRectF myrect = QRectF(tl,s);
-
-        QLinearGradient gradient = colorGradients.currentGradient();
-        gradient.setStart(myrect.bottomLeft());
-        gradient.setFinalStop(myrect.topLeft());
-/*
-   QPainterPath path;
-    path.addRect(myrect);
-
-    path.moveTo(myrect.topLeft().x(), myrect.topLeft().y());
-    path.lineTo(myrect.topLeft().x()-5,myrect.topLeft().y());
-    path.moveTo(myrect.bottomLeft().x(), myrect.bottomLeft().y());
-    path.lineTo(myrect.bottomLeft().x()-5,myrect.bottomLeft().y());
-    path.moveTo(myrect.bottomLeft().x(), myrect.topLeft().y()+myrect.height()/2);
-    path.lineTo(myrect.bottomLeft().x()-5, myrect.topLeft().y()+myrect.height()/2);
-
-*/
-
-   // painter->fillRect(myrect,gradient);
-     QGraphicsRectItem *thelegend = new QGraphicsRectItem(myrect);
-    thelegend->setPen(QPen(QBrush(Qt::black), 0.3));
-      thelegend->setBrush(gradient);
-      scene()->addItem(thelegend);
-      thelegendlist.push_back(thelegend);
-
-
- //  scene()->addPath(path);
-//    scene()->setFont(QFont("Arial", 6));
-    QGraphicsTextItem *t1 = new QGraphicsTextItem(abound);
-    //t1->setPos(myrect.x()-25,myrect.y()+15);
-    t1->setPos(myrect.x()-35,myrect.y()-10);
-
-    QGraphicsTextItem *t2 = new QGraphicsTextItem(bbound);
-    t2->setPos(myrect.x()-35,myrect.bottom()-15);
-
-    scene()->addItem(t1);
-    scene()->addItem(t2);
-    labellist.push_back(t1);
-    labellist.push_back(t2);
-
-      }
-       else
+        if(thelegendlist.size()==0)
         {
-           for(int i = 0 ; i < thelegendlist.size(); i++)
-           {
-               thelegendlist[i]->hide();
-               labellist[i]->hide();
+            QRectF rectangle = scene()->sceneRect();
+
+            switch (method) {
+            case 2: // area
+                maxv = maxarea;
+                minv = minarea;
+                break;
+            case 3: // neighbours
+                maxv = 12;
+                minv = 3;
+                break;
+            case 4: // thickness
+                maxv = maxthick;
+                minv = minthick;
+                break;
+            }
+
+            QString bbound;
+
+            bbound.setNum(minv,'g',2);
+            QString abound;
+            abound.setNum(maxv,'g',2);
+
+            QPointF tl(rectangle.x()-20,rectangle.y());
+            QSize s(10,rectangle.height());
+            QRectF myrect = QRectF(tl,s);
+
+            QLinearGradient gradient = colorGradients.currentGradient();
+            gradient.setStart(myrect.bottomLeft());
+            gradient.setFinalStop(myrect.topLeft());
+
+            QGraphicsRectItem *thelegend = new QGraphicsRectItem(myrect);
+            thelegend->setPen(QPen(QBrush(Qt::black), 0.3));
+            thelegend->setBrush(gradient);
+            scene()->addItem(thelegend);
+            thelegendlist.push_back(thelegend);
+
+//            scene()->addPath(path);
+//            scene()->setFont(QFont("Arial", 6));
+
+            QGraphicsTextItem *t1 = new QGraphicsTextItem(abound);
+            t1->setPos(myrect.x()-35,myrect.y()-10);
+
+            QGraphicsTextItem *t2 = new QGraphicsTextItem(bbound);
+            t2->setPos(myrect.x()-35,myrect.bottom()-15);
+
+            scene()->addItem(t1);
+            scene()->addItem(t2);
+            labellist.push_back(t1);
+            labellist.push_back(t2);
+
+        }
+        else
+        {
+            for(int i = 0 ; i < thelegendlist.size(); i++)
+            {
+                thelegendlist[i]->hide();
+                labellist[i]->hide();
                 labellist[i+1]->hide();
 
-               delete thelegendlist[i];
-               delete labellist[i];
+                delete thelegendlist[i];
+                delete labellist[i];
                 delete labellist[i+1];
-
-           }
-           thelegendlist.clear();
-           labellist.clear();
-           showlegend(method);
-
-           }
-
+            }
+            thelegendlist.clear();
+            labellist.clear();
+            showlegend(method);
+        }
     }
-   else
-   {
-       for(int i = 0 ; i < thelegendlist.size(); i++)
-       {
-           thelegendlist[i]->hide();
-           labellist[i]->hide();
+    else
+    {
+        for(int i = 0 ; i < thelegendlist.size(); i++)
+        {
+            thelegendlist[i]->hide();
+            labellist[i]->hide();
             labellist[i+1]->hide();
-
-       }
-
-
-   }
+        }
+    }
 }
 
 
@@ -521,6 +473,7 @@ bool graphViewer::clear()
 
 }
 
+
 void  graphViewer::SetColors(double globalmaxarea,
                              double globalminarea,
                              double _maxarea,
@@ -534,41 +487,23 @@ void  graphViewer::SetColors(double globalmaxarea,
                              bool useglobminThick,
                              bool useglobmaxThick)
 {
-
     if(useglobmaxArea)
-    {
         maxarea = globalmaxarea;
-    }
     else
-    {
         maxarea = _maxarea;
-    }
+
     if(useglobminArea)
-    {
         minarea = globalminarea;
-    }
-     else
-    {
-      minarea = _minarea;
-    }
+    else
+        minarea = _minarea;
 
     if(useglobmaxThick)
-    {
         maxthick = globalmaxthick;
-    }
     else
-    {
         maxthick = _maxthick;
-    }
+
     if(useglobminThick)
-    {
         minthick = globalminthick;
-    }
-     else
-    {
-      minthick = _minthick;
-    }
-
+    else
+        minthick = _minthick;
 }
-
-

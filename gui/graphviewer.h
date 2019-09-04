@@ -51,7 +51,14 @@ public:
       int actualframenum; /*!< TODO */
       int gridsel; /*!< TODO */
       int gridspace; /*!< TODO */
-      double minarea, minthick,maxarea,maxthick,globalminarea, globalminthick,globalmaxarea ,globalmaxthick;  /*!< TODO */
+      double minarea,
+             minthick,
+             maxarea,
+             maxthick,
+             globalminarea,
+             globalminthick,
+             globalmaxarea,
+             globalmaxthick;  /*!< TODO */
 
       int useglobalminthick, useglobalmaxthick, useglobalminarea, useglobalmaxarea;/*!< TODO */
 

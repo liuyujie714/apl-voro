@@ -116,7 +116,14 @@ public:
     const char *pathline;   /*!< TODO */
     char* trrpath;   /*!< TODO */
     int thickmode;   /*!< TODO */
-    double maxthickup,minthickup,maxareaup,minareaup,maxthickdown,minthickdown,maxareadown,minareadown;   /*!< TODO */
+    double maxthickup,
+           minthickup,
+           maxareaup,
+           minareaup,
+           maxthickdown,
+           minthickdown,
+           maxareadown,
+           minareadown;   /*!< TODO */
     std::string gracepath;   /*!< TODO */
 
     /*!
@@ -141,7 +148,10 @@ public:
      \param maxY
      \param maxZ
     */
-    void makeWorkingSet(std::vector<Atom> *atomnames, double maxX, double maxY, double maxZ);
+    void makeWorkingSet(std::vector<Atom> *atomnames,
+                        double maxX,
+                        double maxY,
+                        double maxZ);
 
     /*!
      \brief
@@ -193,7 +203,12 @@ public:
                               int stride,
                               int lastFrame);
 
+    unsigned int* get_sync_frames();
+    void set_sync_frames(unsigned int frame1,
+                         unsigned int frame2);
 
+private:
+    unsigned int sync_frames[2];
 };
 
 #endif

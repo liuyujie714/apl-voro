@@ -389,17 +389,17 @@ bool Plottingexporter::plotArea(QList<int> nums)
                      {
                          if(checkallMol->isChecked())
                            {
-                              numbers = mycore->framemembrans[i].upside->QHside.keys();
+                              numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
                            }
                          int div = numbers.size();
                          double myarea =0;
                          double time = 0;
                          for (int j = 0 ; j < div; j++)
                          {
-                           if(mycore->framemembrans[i].upside->QHside.find(numbers[j]) != mycore->framemembrans[i].upside->QHside.end())
+                           if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
                              {
-                              myarea += mycore->framemembrans[i].upside->QHside[numbers[j]].getArea();
-                              time = mycore->framemembrans[i].upside->QHside[numbers[j]].getTime();
+                              myarea += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getArea();
+                              time = mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getTime();
                              }
                          }
                          double val = myarea/div;
@@ -410,17 +410,17 @@ bool Plottingexporter::plotArea(QList<int> nums)
                      {
                          if(checkallMol->isChecked())
                            {
-                              numbers = mycore->framemembrans[i].downside->QHside.keys();
+                              numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
                            }
                          int div = numbers.size();
                          double myarea =0;
                          double time = 0;
                          for (int j = 0 ; j < div; j++)
                          {
-                             if(mycore->framemembrans[i].downside->QHside.find(numbers[j]) != mycore->framemembrans[i].downside->QHside.end())
+                             if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
                                {
-                             myarea += mycore->framemembrans[i].downside->QHside[numbers[j]].getArea();
-                             time = mycore->framemembrans[i].downside->QHside[numbers[j]].getTime();
+                             myarea += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getArea();
+                             time = mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getTime();
                              }
                          }
                          out <<time<<"   "<<myarea/div<<"\n";
@@ -452,15 +452,15 @@ bool Plottingexporter::plotArea(QList<int> nums)
 
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].upside->QHside.keys();
+                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
                   }
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].upside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].upside->QHside.end())
+                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
                       {
                     QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getX();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getArea();
+                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
+                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getArea();
                    XAREA.push_back(pair);
                     }
                 }
@@ -470,15 +470,15 @@ bool Plottingexporter::plotArea(QList<int> nums)
 
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].downside->QHside.keys();
+                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
                   }
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].downside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].downside->QHside.end())
+                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
                       {
                     QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getX();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getArea();
+                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
+                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getArea();
                    XAREA.push_back(pair);
                     }
                 }
@@ -518,15 +518,15 @@ bool Plottingexporter::plotArea(QList<int> nums)
                                             tr("gracefiles (*.xvg)"));
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].upside->QHside.keys();
+                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
                   }
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
                     QPair<double, double> pair;
-                    if(mycore->framemembrans[beginframe->currentIndex()].upside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].upside->QHside.end())
+                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
                       {
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getY();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getArea();
+                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
+                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getArea();
                    YAREA.push_back(pair);
                     }
                 }
@@ -541,15 +541,15 @@ bool Plottingexporter::plotArea(QList<int> nums)
                                             tr("gracefiles (*.xvg)"));
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].downside->QHside.keys();
+                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
                   }
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].downside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].downside->QHside.end())
+                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
                       {
                     QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getY();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getArea();
+                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
+                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getArea();
                    YAREA.push_back(pair);
                     }
                 }
@@ -602,16 +602,16 @@ bool Plottingexporter::plotArea(QList<int> nums)
                 out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].upside->QHside.keys();
+                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
                   }
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].upside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].upside->QHside.end())
+                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
                       {
 
-                   double x = mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getX();
-                   double y= mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getY();
-                   double area = mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getArea();
+                   double x = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
+                   double y= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
+                   double area = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getArea();
 
                    out<<x<<"   "<<y<<"   "<<area<<"\n";
                     }
@@ -644,15 +644,15 @@ bool Plottingexporter::plotArea(QList<int> nums)
                 out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].downside->QHside.keys();
+                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
                   }
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].downside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].downside->QHside.end())
+                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
                       {
-                  double X= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getX();
-                  double Y= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getY();
-                   double area= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getArea();
+                  double X= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
+                  double Y= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
+                   double area= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getArea();
                     out<<X<<"   "<<Y<<"   "<<area<<"\n";
                     }
                 }
@@ -685,16 +685,16 @@ bool Plottingexporter::plotArea(QList<int> nums)
             {
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[i].upside->QHside.keys();
+                     numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
                   }
                 int div = numbers.size();
                 double myarea =0;
                 double time = 0;
                 for (int j = 0 ; j < div; j++)
-                { if(mycore->framemembrans[i].upside->QHside.find(numbers[j]) != mycore->framemembrans[i].upside->QHside.end())
+                { if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
                     {
-                    myarea += mycore->framemembrans[i].upside->QHside[numbers[j]].getArea();
-                    time = mycore->framemembrans[i].upside->QHside[numbers[j]].getTime();
+                    myarea += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getArea();
+                    time = mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getTime();
                     }
                 }
                 out <<time<<"   "<<myarea/div<<"\n";
@@ -705,17 +705,17 @@ bool Plottingexporter::plotArea(QList<int> nums)
             {
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[i].downside->QHside.keys();
+                     numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
                   }
                 int div = numbers.size();
                 double myarea =0;
                 double time = 0;
                 for (int j = 0 ; j < div; j++)
                 {
-                    if(mycore->framemembrans[i].downside->QHside.find(numbers[j]) != mycore->framemembrans[i].downside->QHside.end())
+                    if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
                       {
-                    myarea += mycore->framemembrans[i].downside->QHside[numbers[j]].getArea();
-                    time = mycore->framemembrans[i].downside->QHside[numbers[j]].getTime();
+                    myarea += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getArea();
+                    time = mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getTime();
                     }
                 }
                 out <<time <<"   "<<myarea/div<<"\n";
@@ -758,16 +758,16 @@ bool Plottingexporter::plotThick(QList<int> nums)
                      {
                          if(checkallMol->isChecked())
                            {
-                              numbers = mycore->framemembrans[i].upside->QHside.keys();
+                              numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
                            }
                          int div = numbers.size();
                          double mythick =0;
                          double time = 0;
                          for (int j = 0 ; j < div; j++)
-                         { if(mycore->framemembrans[i].upside->QHside.find(numbers[j]) != mycore->framemembrans[i].upside->QHside.end())
+                         { if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
                              {
-                             mythick += mycore->framemembrans[i].upside->QHside[numbers[j]].getThick();
-                             time = mycore->framemembrans[i].upside->QHside[numbers[j]].getTime();
+                             mythick += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getThick();
+                             time = mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getTime();
                              }
                          }
                          out <<time<<"   "<<mythick/div<<"\n";
@@ -777,17 +777,17 @@ bool Plottingexporter::plotThick(QList<int> nums)
                      {
                          if(checkallMol->isChecked())
                            {
-                              numbers = mycore->framemembrans[i].downside->QHside.keys();
+                              numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
                            }
                          int div = numbers.size();
                          double mythick =0;
                          double time = 0;
                          for (int j = 0 ; j < div; j++)
                          {
-                             if(mycore->framemembrans[i].downside->QHside.find(numbers[j]) != mycore->framemembrans[i].downside->QHside.end())
+                             if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
                                {
-                             mythick += mycore->framemembrans[i].downside->QHside[numbers[j]].getThick();
-                             time = mycore->framemembrans[i].downside->QHside[numbers[j]].getTime();
+                             mythick += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getThick();
+                             time = mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getTime();
                              }
                          }
                          out <<time<<"   "<<mythick/div<<"\n";
@@ -829,16 +829,16 @@ bool Plottingexporter::plotThick(QList<int> nums)
             {
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].upside->QHside.keys();
+                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
                   }
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].upside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].upside->QHside.end())
+                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
                       {
 
                     QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getX();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getThick();
+                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
+                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getThick();
                    XTHICK.push_back(pair);
                     }
                 }
@@ -847,16 +847,16 @@ bool Plottingexporter::plotThick(QList<int> nums)
             {
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].downside->QHside.keys();
+                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
                   }
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].downside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].downside->QHside.end())
+                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
                       {
 
                     QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getX();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getThick();
+                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
+                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getThick();
                    XTHICK.push_back(pair);
                     }
                 }
@@ -895,16 +895,16 @@ bool Plottingexporter::plotThick(QList<int> nums)
 
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].upside->QHside.keys();
+                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
                   }
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].upside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].upside->QHside.end())
+                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
                       {
 
                     QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getY();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getThick();
+                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
+                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getThick();
                    THICK.push_back(pair);
                     }
                 }
@@ -913,15 +913,15 @@ bool Plottingexporter::plotThick(QList<int> nums)
             {
                 if(checkallMol->isChecked())
                   {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].downside->QHside.keys();
+                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
                   }
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].downside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].downside->QHside.end())
+                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
                       {
                     QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getY();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getThick();
+                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
+                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getThick();
                    THICK.push_back(pair);
                     }
                 }
@@ -973,17 +973,17 @@ bool Plottingexporter::plotThick(QList<int> nums)
 
                          if(checkallMol->isChecked())
                            {
-                              numbers = mycore->framemembrans[beginframe->currentIndex()].upside->QHside.keys();
+                              numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
                            }
                          for (int i = 0 ;i < numbers.size(); i++)
                          {
 
-                             if(mycore->framemembrans[beginframe->currentIndex()].upside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].upside->QHside.end())
+                             if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
                                {
 
-                            double x = mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getX();
-                            double y= mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getY();
-                            double area = mycore->framemembrans[beginframe->currentIndex()].upside->QHside[numbers[i]].getThick();
+                            double x = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
+                            double y= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
+                            double area = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getThick();
 
                             out<<x<<"   "<<y<<"   "<<area<<"\n";
                              }
@@ -1011,15 +1011,15 @@ bool Plottingexporter::plotThick(QList<int> nums)
                          out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
                          if(checkallMol->isChecked())
                            {
-                              numbers = mycore->framemembrans[beginframe->currentIndex()].downside->QHside.keys();
+                              numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
                            }
                          for (int i = 0 ;i < numbers.size(); i++)
                          {
-                             if(mycore->framemembrans[beginframe->currentIndex()].downside->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].downside->QHside.end())
+                             if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
                                {
-                           double X= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getX();
-                           double Y= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getY();
-                            double area= mycore->framemembrans[beginframe->currentIndex()].downside->QHside[numbers[i]].getThick();
+                           double X= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
+                           double Y= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
+                            double area= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getThick();
                              out<<X<<"   "<<Y<<"   "<<area<<"\n";
                              }
                          }
@@ -1052,16 +1052,16 @@ bool Plottingexporter::plotThick(QList<int> nums)
                       {
                           if(checkallMol->isChecked())
                             {
-                               numbers = mycore->framemembrans[i].upside->QHside.keys();
+                               numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
                             }
                           int div = numbers.size();
                           double myarea =0;
                           double time = 0;
                           for (int j = 0 ; j < div; j++)
-                          { if(mycore->framemembrans[i].upside->QHside.find(numbers[j]) != mycore->framemembrans[i].upside->QHside.end())
+                          { if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
                               {
-                              myarea += mycore->framemembrans[i].upside->QHside[numbers[j]].getThick();
-                              time = mycore->framemembrans[i].upside->QHside[numbers[j]].getTime();
+                              myarea += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getThick();
+                              time = mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getTime();
                               }
                           }
                           out <<time <<"   "<<myarea/div<<"\n";
@@ -1071,17 +1071,17 @@ bool Plottingexporter::plotThick(QList<int> nums)
                       {
                           if(checkallMol->isChecked())
                             {
-                               numbers = mycore->framemembrans[i].downside->QHside.keys();
+                               numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
                             }
                           int div = numbers.size();
                           double myarea =0;
                           double time = 0;
                           for (int j = 0 ; j < div; j++)
                           {
-                              if(mycore->framemembrans[i].downside->QHside.find(numbers[j]) != mycore->framemembrans[i].downside->QHside.end())
+                              if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
                                 {
-                              myarea += mycore->framemembrans[i].downside->QHside[numbers[j]].getThick();
-                              time = mycore->framemembrans[i].downside->QHside[numbers[j]].getTime();
+                              myarea += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getThick();
+                              time = mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getTime();
                               }
                           }
                           out <<time<<"   "<<myarea/div<<"\n";

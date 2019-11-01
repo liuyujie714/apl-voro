@@ -224,3 +224,6 @@ INSTALLS += manpage
 
 }
 
+DISTFILES += \
+    img/scale_markings.png
+

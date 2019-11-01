@@ -35,12 +35,12 @@ private:
     map<string,string> switch_map;
 };
 
-CLParser::CLParser(int argc_, char * argv_[],bool switches_on_)
+
+CLParser::CLParser(int argc_, char *argv_[], bool switches_on)
 {
     argc=argc_;
     argv.resize(argc);
     copy(argv_,argv_+argc,argv.begin());
-    switches_on=switches_on_;
 
     //map the switches to the actual
     //arguments if necessary
@@ -55,10 +55,11 @@ CLParser::CLParser(int argc_, char * argv_[],bool switches_on_)
             if (it1==argv.end()) break;
             //if (it2==argv.end()) break;
 
-            if ((*it1)[0]=='-'){
-                 switch_map[*it1]="";
+            if ((*it1)[0]=='-')
+            {
+                switch_map[*it1]="";
                 if (it2!=argv.end())
-                 switch_map[*it1]=*(it2);
+                    switch_map[*it1]=*(it2);
             }
 
             it1++;
@@ -66,6 +67,7 @@ CLParser::CLParser(int argc_, char * argv_[],bool switches_on_)
         }
     }
 }
+
 
 string CLParser::get_arg(int i)
 {
@@ -75,20 +77,18 @@ string CLParser::get_arg(int i)
     return "";
 }
 
+
 string CLParser::get_arg(string s)
 {
-    if (!switches_on) return "";
+    if (!switches_on)
+        return "";
 
-    if (switch_map.find(s)!=switch_map.end()){
+    if (switch_map.find(s)!=switch_map.end())
         return switch_map[s];
-       }
-    else
-      {
-       return "not given";
-       }
 
-
+    return "not given";
 }
+
 
 void CLParser::print_help()
 {
@@ -137,204 +137,174 @@ void CLParser::print_help()
 
 int main(int argc, char *argv[])
 {
-
-
     QApplication a(argc, argv);
     //opengl shall be here
     a.setAttribute(Qt::AA_DontCreateNativeWidgetSiblings);
     a.setQuitOnLastWindowClosed(true);
-     std::vector<Atom> atomlist;
+    std::vector<Atom> atomlist;
     core *mycore = new core;
-    QStringList areaplot_lipids,thickplot_lipids,protein_groups;
+    QStringList areaplot_lipids,thickplot_lipids, protein_groups;
     QStringList args = a.arguments();
     QString pdb = "NONE";
     QString xtc = "NONE";
     QString index = "NONE";
     QString conf = "NONE";
-    QString selectionindex ="NONE";
-    QString areaplots  ="Area";
-    QString thickplots ="Thick";
-    QString framefile ="NONE";
-    QString framefileselect ="NONE";
+    QString selectionindex = "NONE";
+    QString areaplots  = "Area";
+    QString thickplots = "Thick";
+    QString framefile = "NONE";
+    QString framefileselect = "NONE";
     float vdw = -1.0;
-    bool gui = 1;
-    double box_x,box_y,box_z;
-    box_x=0.0;
-    box_y=0.0;
-    box_z=0.0;
+    bool gui = true;
+    double box_x, box_y, box_z;
+    box_x = 0.0;
+    box_y = 0.0;
+    box_z = 0.0;
     int pbc = 20;
     int mode = 1;
     int from = -1;
     int till = -1;
     bool xtc_mode = 0;
-    bool printframes= false;
-    bool printframes_select= false;
-    QFile pdbfile, xtcfile,conffile,indexfile,selectionindexfile;
+    bool printframes = false;
+    bool printframes_select = false;
+    QFile pdbfile, xtcfile, conffile, indexfile, selectionindexfile;
 
     /*PARSING CMD LINE OPTIONS*/
     if (args.count() >= 2)
     {
-        CLParser cmd_line(argc,argv,true);
-        string temp;
+        CLParser cmd_line(argc, argv, true);
+        string argument;
 
-        temp=cmd_line.get_arg("-help");
-        if (temp!="not given")
+        argument = cmd_line.get_arg("-help");
+        if (argument != "not given")
         {
-
             cmd_line.print_help();
             exit(1);
-
         }
-        temp=cmd_line.get_arg("-h");
-        if (temp!="not given")
+        argument = cmd_line.get_arg("-h");
+        if (argument != "not given")
         {
-
             cmd_line.print_help();
             exit(1);
-
         }
 
-        temp=cmd_line.get_arg("-g");
-
-        if (temp!="not given" && temp!="")
+        argument = cmd_line.get_arg("-g");
+        if (argument != "not given" && argument!="")
         {
             QString useUI;
-            useUI = QString::fromStdString(temp);
+            useUI = QString::fromStdString(argument);
             useUI = useUI.simplified();
             useUI.replace(" ","");
-            if(useUI =="false"||useUI =="0")
-               gui = 0;
-
+            if(useUI == "false" || useUI == "0")
+               gui = false;
         }
 
-        temp=cmd_line.get_arg("-f");
-        if (temp!="not given"&& temp!="")
+        argument = cmd_line.get_arg("-f");
+        if (argument != "not given" && argument != "")
+            pdb = QString::fromStdString(argument);
+
+        argument = cmd_line.get_arg("-c");
+        if (argument != "not given" && argument != "")
+            conf = QString::fromStdString(argument);
+
+        argument = cmd_line.get_arg("-x");
+        if (argument != "not given" && argument != "")
+            xtc = QString::fromStdString(argument);
+
+        argument = cmd_line.get_arg("-i");
+        if (argument != "not given" && argument != "")
+           index = QString::fromStdString(argument);
+
+        argument = cmd_line.get_arg("-si");
+        if (argument != "not given" && argument != "")
+           selectionindex = QString::fromStdString(argument);
+
+        argument = cmd_line.get_arg("-pbc");
+        if (argument != "not given" && argument != "")
         {
-            pdb = QString::fromStdString(temp);
-
+            QString pbcstring;
+            pbcstring = QString::fromStdString(argument);
+            pbc = pbcstring.toInt();
         }
 
-        temp=cmd_line.get_arg("-c");
-        if (temp!="not given" && temp!="")
+        argument = cmd_line.get_arg("-box");
+        if (argument != "not given" && argument != "")
         {
-            conf = QString::fromStdString(temp);
-        }
-        temp=cmd_line.get_arg("-x");
-        if (temp!="not given" && temp!="")
-        {
-            xtc =QString::fromStdString(temp);
-
-        }
-        temp=cmd_line.get_arg("-i");
-        if (temp!="not given" && temp!="")
-        {
-           index = QString::fromStdString(temp);
+            QString boxstring;
+            boxstring = QString::fromStdString(argument);
+            QStringList trunc = boxstring.split(QRegExp("\\s+"));
+            box_x = trunc[0].toDouble();
+            box_y = trunc[1].toDouble();
+            box_z = trunc[2].toDouble();
         }
 
-        temp=cmd_line.get_arg("-si");
-        if (temp!="not given" && temp!="")
+        argument = cmd_line.get_arg("-vdw");
+        if (argument != "not given" && argument != "")
         {
-           selectionindex = QString::fromStdString(temp);
+            QString vdwstring;
+            vdwstring = QString::fromStdString(argument);
+            vdw = vdwstring.toFloat();
         }
 
-        temp=cmd_line.get_arg("-pbc");
-        if (temp!="not given" && temp!="")
-        {  QString pbcstring;
-           pbcstring = QString::fromStdString(temp);
-           pbc = pbcstring.toInt();
-
-        }
-        temp=cmd_line.get_arg("-box");
-        if (temp!="not given" && temp!="")
-        {  QString boxstring;
-           boxstring = QString::fromStdString(temp);
-           QStringList trunc = boxstring.split(QRegExp("\\s+"));
-           box_x=trunc[0].toFloat();
-           box_y=trunc[1].toFloat();
-           box_z=trunc[2].toFloat();
-        }
-        temp=cmd_line.get_arg("-vdw");
-        if (temp!="not given" && temp!="")
-        {  QString vdwstring;
-           vdwstring = QString::fromStdString(temp);
-           vdw = vdwstring.toFloat();
-        }
-        temp=cmd_line.get_arg("-mode");
-        if (temp!="not given" && temp!="")
+        argument = cmd_line.get_arg("-mode");
+        if (argument != "not given" && argument != "")
         {
-          QString modestring;
-          modestring = QString::fromStdString(temp);
-          mode = modestring.toInt();
-
+            QString modestring;
+            modestring = QString::fromStdString(argument);
+            mode = modestring.toInt();
         }
-        temp=cmd_line.get_arg("-oa");
-        if (temp!="not given" && temp!="")
+
+        argument=cmd_line.get_arg("-oa");
+        if (argument!="not given" && argument!="")
         {
-            areaplots=QString::fromStdString(temp);
+            areaplots = QString::fromStdString(argument);
             areaplots = areaplots.simplified();
-            areaplots.replace(" ","");
+            areaplots.replace(" ", "");
             areaplots += "_";
         }
-        temp=cmd_line.get_arg("-ot");
-        if (temp!="not given" && temp!="")
-        {
 
-           thickplots=QString::fromStdString(temp);
-           thickplots = thickplots.simplified();
-           thickplots.replace(" ","");
-           thickplots += "_";
-        }
-        temp=cmd_line.get_arg("-of");
-        if (temp!="not given" && temp!="")
+        argument=cmd_line.get_arg("-ot");
+        if (argument != "not given" && argument != "")
         {
-           printframes = true;
-           framefile=QString::fromStdString(temp);
-           framefile = framefile.simplified();
-           framefile.replace(" ","");
-           framefile += "_";
+            thickplots = QString::fromStdString(argument);
+            thickplots = thickplots.simplified();
+            thickplots.replace(" ", "");
+            thickplots += "_";
         }
-        temp=cmd_line.get_arg("-ofs");
-        if (temp!="not given" && temp!="")
+
+        argument=cmd_line.get_arg("-of");
+        if (argument != "not given" && argument != "")
+        {
+            printframes = true;
+            framefile = QString::fromStdString(argument);
+            framefile = framefile.simplified();
+            framefile.replace(" ", "");
+            framefile += "_";
+        }
+
+        argument=cmd_line.get_arg("-ofs");
+        if (argument != "not given" && argument != "")
         {
            printframes_select = true;
-           framefileselect=QString::fromStdString(temp);
+           framefileselect = QString::fromStdString(argument);
            framefileselect = framefileselect.simplified();
-           framefileselect.replace(" ","");
+           framefileselect.replace(" ", "");
            framefileselect += "_";
         }
-        temp=cmd_line.get_arg("-from");
-        if (temp!="not given" && temp!="")
-        {
+        argument=cmd_line.get_arg("-from");
+        if (argument != "not given" && argument != "")
+           from=QString::fromStdString(argument).toInt();
 
-           from=QString::fromStdString(temp).toInt();
-
-        }
-        temp=cmd_line.get_arg("-till");
-        if (temp!="not given" && temp!="")
-        {
-
-           till=QString::fromStdString(temp).toInt();
-
-        }
-
-
-
-
+        argument=cmd_line.get_arg("-till");
+        if (argument!="not given" && argument!="")
+           till=QString::fromStdString(argument).toInt();
     }
 
-
         /*END PARSING CMD LINE OPTIONS*/
-
-
         /*WITHOUT UI*/
-
-
 
         if(!gui)
         {
-
-
-
             if((pdb == "NONE" || conf == "NONE") )
             {
                 printf("Error: Running without GUI requires option -f and option -c\n");
@@ -552,12 +522,12 @@ int main(int argc, char *argv[])
                           {
                           if(lipid == "select")
                             {
-                              up_result.push_back(mycore->framemembrans[j].upside->getAreaForIndexList(mycore->selectionIndex[j]));
-                              down_result.push_back(mycore->framemembrans[j].downside->getAreaForIndexList(mycore->selectionIndex[j]));
+                              up_result.push_back(mycore->framemembrans[j].leaflets["upside"]->getAreaForIndexList(mycore->selectionIndex[j]));
+                              down_result.push_back(mycore->framemembrans[j].leaflets["downside"]->getAreaForIndexList(mycore->selectionIndex[j]));
                              }
                           else{
-                          up_result.push_back(mycore->framemembrans[j].upside->getAreaForResidue(lipid));
-                          down_result.push_back(mycore->framemembrans[j].downside->getAreaForResidue(lipid));
+                          up_result.push_back(mycore->framemembrans[j].leaflets["upside"]->getAreaForResidue(lipid));
+                          down_result.push_back(mycore->framemembrans[j].leaflets["downside"]->getAreaForResidue(lipid));
                            }
                           }
                       file_name = xprint->setPath(areaplots,lipid,"upper_layer");
@@ -584,13 +554,13 @@ int main(int argc, char *argv[])
                           {
                           if(lipid == "select")
                             {
-                            up_result.push_back(mycore->framemembrans[j].upside->getThickForIndexList(mycore->selectionIndex[j]));
-                            down_result.push_back(mycore->framemembrans[j].downside->getThickForIndexList(mycore->selectionIndex[j]));
+                            up_result.push_back(mycore->framemembrans[j].leaflets["upside"]->getThickForIndexList(mycore->selectionIndex[j]));
+                            down_result.push_back(mycore->framemembrans[j].leaflets["downside"]->getThickForIndexList(mycore->selectionIndex[j]));
                             }
                             else
                             {
-                             up_result.push_back(mycore->framemembrans[j].upside->getThickForResidue(lipid));
-                             down_result.push_back(mycore->framemembrans[j].downside->getThickForResidue(lipid));
+                             up_result.push_back(mycore->framemembrans[j].leaflets["upside"]->getThickForResidue(lipid));
+                             down_result.push_back(mycore->framemembrans[j].leaflets["downside"]->getThickForResidue(lipid));
                             }
                          }
 
@@ -631,7 +601,7 @@ int main(int argc, char *argv[])
 
 
 
-                                                 for(it = mycore->framemembrans[l].upside->QHside.begin(); it != mycore->framemembrans[l].upside->QHside.end(); it++)
+                                                 for(it = mycore->framemembrans[l].leaflets["upside"]->QHside.begin(); it != mycore->framemembrans[l].leaflets["upside"]->QHside.end(); it++)
                                                    {
                                                     out <<it.value().getNumber()<<"  "<<it.value().getName()<<"  "<<it.value().getResname()<<"  "<<it.value().getResNumber()<<"  "<<it.value().getX() <<"  "<<it.value().getY() <<"  "<<it.value().getZ() <<"  "<<it.value().getTime()<<"  "<<it.value().getArea()<<"  "<<it.value().getThick()<<"\n";
                                                    }
@@ -663,7 +633,7 @@ int main(int argc, char *argv[])
 
 
 
-                              for(it = mycore->framemembrans[l].downside->QHside.begin(); it != mycore->framemembrans[l].downside->QHside.end(); it++)
+                              for(it = mycore->framemembrans[l].leaflets["downside"]->QHside.begin(); it != mycore->framemembrans[l].leaflets["downside"]->QHside.end(); it++)
                                    {
                                     out2 <<it.value().getNumber()<<"  "<<it.value().getName()<<"  "<<it.value().getResname()<<"  "<<it.value().getResNumber()<<"  "<<it.value().getX() <<"  "<<it.value().getY() <<"  "<<it.value().getZ() <<"  "<<it.value().getTime()<<"  "<<it.value().getArea()<<"  "<<it.value().getThick()<<"\n";
                                    }
@@ -700,7 +670,7 @@ int main(int argc, char *argv[])
 
 
 
-                                                    for(it = mycore->framemembrans[l].upside->QHside.begin(); it != mycore->framemembrans[l].upside->QHside.end(); it++)
+                                                    for(it = mycore->framemembrans[l].leaflets["upside"]->QHside.begin(); it != mycore->framemembrans[l].leaflets["upside"]->QHside.end(); it++)
                                                     {
                                                         if(mycore->selectionIndex[l].contains(it.value().getNumber()))
                                                        out <<it.value().getNumber()<<"  "<<it.value().getName()<<"  "<<it.value().getResname()<<"  "<<it.value().getResNumber()<<"  "<<it.value().getX() <<"  "<<it.value().getY() <<"  "<<it.value().getZ() <<"  "<<it.value().getTime()<<"  "<<it.value().getArea()<<"  "<<it.value().getThick()<<"\n";
@@ -731,7 +701,7 @@ int main(int argc, char *argv[])
                              {
                               out2 <<"#Framenumber"<<" "<<l<<"\n";
 
-                               for(it = mycore->framemembrans[l].downside->QHside.begin(); it != mycore->framemembrans[l].downside->QHside.end(); it++)
+                               for(it = mycore->framemembrans[l].leaflets["downside"]->QHside.begin(); it != mycore->framemembrans[l].leaflets["downside"]->QHside.end(); it++)
                                   {
                                       if(mycore->selectionIndex[l].contains(it.value().getNumber()))
                                      out2 <<it.value().getNumber()<<"  "<<it.value().getName()<<"  "<<it.value().getResname()<<"  "<<it.value().getResNumber()<<"  "<<it.value().getX() <<"  "<<it.value().getY() <<"  "<<it.value().getZ() <<"  "<<it.value().getTime()<<"  "<<it.value().getArea()<<"  "<<it.value().getThick()<<"\n";

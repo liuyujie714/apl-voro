@@ -25,130 +25,48 @@
 #include "molecule.h"
 #include "layer.h"
 #include <QDataStream>
+#include <cmath>
 
 
-
-
-/*!
- \brief
-
-*/
 class Membran
 {
 public:
 
-/*!
- \brief
-
-*/
     Membran();
 
-    /*!
-     \brief
-
-     \param stream
-     \param c
-     \return QDataStream &operator
-    */
     friend QDataStream &operator<<(QDataStream &stream, const Membran &c)
     {
-
-        stream << *(c.upside) << *(c.downside)<<c.maxX<<c.maxY<<c.maxZ;
+        stream << *(c.leaflets["upside"]) << *(c.leaflets["downside"])<<c.maxX<<c.maxY<<c.maxZ;
         return stream;
     }
 
-    /*!
-     \brief
-
-     \param stream
-     \param c
-     \return QDataStream &operator >>
-    */
     friend QDataStream &operator>>(QDataStream &stream,Membran &c)
     {
-
-
-        stream >> *(c.upside) >> *(c.downside)>>c.maxX>>c.maxY>>c.maxZ;
-
+        stream >> *(c.leaflets["upside"]) >> *(c.leaflets["downside"])>>c.maxX>>c.maxY>>c.maxZ;
         return stream;
-
     }
 
-    /*!
-     \brief
-
-     \param alist
-     \param a
-    */
     void addSites(std::vector<Atom> alist, int &a);
 
-    /*!
-     \brief
-
-     \param a
-     \param mode
-     \param vdwcheck
-     \param upright
-     \param downright
-    */
     void makeVoronoi(int &a,int mode, bool vdwcheck, double upright, double downright);
 
-
-    /*!
-     \brief
-
-     \param mode
-    */
     void calcThickness(int mode, Layer *upside, Layer *downside);
 
-    /*!
-     \brief
+    void calcLayerThickness(int mode, Layer *layer_1, Layer *layer_2, bool up);
 
-     \param a
-     \param b
-     \return int
-    */
-//    int compare_doub(const void* a, const void* b);
-
-    /*!
-     \brief
-
-     \param a
-     \param b
-     \return double
-    */
     double BinPolygonsOfA(Atom *a, Atom *b);
 
-    /*!
-     \brief
-
-    */
     void calculate3dplots();
 
-    /*!
-     \brief
-
-     \return Layer
-    */
     Layer& getUP();
 
-
-    /*!
-     \brief
-
-     \return Layer
-    */
     Layer& getDOWN();
 
-
-    Layer *upside ; /*!< TODO */
-    Layer *downside; /*!< TODO */
     QHash<QString, Layer*> leaflets;
     QHash<QString, QHash<int, Atom> >protein;  /*!< TODO */
     double maxX,maxY,maxZ; /*!< TODO */
+
     int framenr;  /*!< TODO */
     double time;  /*!< TODO */
-
-
 };
 #endif

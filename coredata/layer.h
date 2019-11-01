@@ -53,7 +53,6 @@ public:
     */
     friend QDataStream &operator<<(QDataStream &stream, const Layer &c)
     {
-
          stream << c.QHside;
          stream << c.Minarea;
          stream << c.Minthick;
@@ -73,8 +72,6 @@ public:
     */
     friend QDataStream &operator>>(QDataStream &stream,Layer &c)
     {
-
-
         stream >> c.QHside;
         stream >> c.Minarea;
         stream >> c.Minthick;
@@ -83,37 +80,18 @@ public:
         stream >> c.minimumx >> c.minimumy >> c.maximumx >> c.maximumy;
 
         return stream;
-
     }
 
 
     QHash<int,Atom> QHside; /*!< key = Atom number (int) and value = Atom */
-
-
     double minimumx, minimumy, maximumx, maximumy,MinZ,MaxZ;  /*!< The minimum and maximum x/y/z coordinates of all atoms present in the QHside. */
-
-
     int offset;  /*!< The periodic boundary offset used to creatre periodic images of atoms. */
-
-
     double Minarea,Maxarea;  /*!< The smallest and highest calculated projected area of all atoms present in QHside */
-
-
     double Minthick,Maxthick; /*!< The smallest and highest interpolated local thickness of all atoms present in QHside */
-
-
     double **thickplot;  /*!< Array of doubles holding the data used to display a 3D plot of the layer. */
-
-
     double **Areaplot; /*!< Array of doubles holding the data used to display a 3D plot of the layer.*/
-
-
     int framenr; /*!< the Framenumber of this layer. */
-
-
     bool side;  /*!< Indicator for the side of this layer */
-
-
     QVector< QPair<int, int> > doubles; /*!< Helper field to close Voronoi cells of atoms on the periodic image boundary. */
 
 

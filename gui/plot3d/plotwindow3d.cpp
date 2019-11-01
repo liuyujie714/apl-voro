@@ -136,8 +136,8 @@ void Plotwindow3D::settheFunction()
     double maxz =0;
     if(sidechooser->currentIndex()==0)
     {
-       layer = mycore->framemembrans[actualframe].upside;
-      QList<int> numbersX = mycore->framemembrans[actualframe].upside->QHside.keys();
+       layer = mycore->framemembrans[actualframe].leaflets["upside"];
+      QList<int> numbersX = mycore->framemembrans[actualframe].leaflets["upside"]->QHside.keys();
       for (int i = 0 ; i < numbersX.size(); i++ )
       {
 
@@ -145,8 +145,8 @@ void Plotwindow3D::settheFunction()
       }
     }else
          {
-          layer = mycore->framemembrans[actualframe].downside;
-         QList<int> numbersX = mycore->framemembrans[actualframe].downside->QHside.keys();
+          layer = mycore->framemembrans[actualframe].leaflets["downside"];
+         QList<int> numbersX = mycore->framemembrans[actualframe].leaflets["downside"]->QHside.keys();
           for (int i = 0 ; i < numbersX.size(); i++ )
           {
 

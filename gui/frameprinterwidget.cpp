@@ -168,14 +168,14 @@ else
                               out <<"#Framenumber"<<" "<<l<<"\n";
                               if(side == 0)//upside
                               {
-                               for(it = vcore->framemembrans[l].upside->QHside.begin(); it != vcore->framemembrans[l].upside->QHside.end(); it++)
+                               for(it = vcore->framemembrans[l].leaflets["upside"]->QHside.begin(); it != vcore->framemembrans[l].leaflets["upside"]->QHside.end(); it++)
                                  {
                                   out <<it.value().getNumber()<<"  "<<it.value().getName()<<"  "<<it.value().getResname()<<"  "<<it.value().getResNumber()<<"  "<<it.value().getX() <<"  "<<it.value().getY() <<"  "<<it.value().getZ() <<"  "<<it.value().getTime()<<"  "<<it.value().getArea()<<"  "<<it.value().getThick()<<"\n";
                                  }
                               }
                               if(side == 1)//downside
                               {
-                               for(it = vcore->framemembrans[l].downside->QHside.begin(); it != vcore->framemembrans[l].downside->QHside.end(); it++)
+                               for(it = vcore->framemembrans[l].leaflets["downside"]->QHside.begin(); it != vcore->framemembrans[l].leaflets["downside"]->QHside.end(); it++)
                                   {
                                   out <<it.value().getNumber()<<"  "<<it.value().getName()<<"  "<<it.value().getResname()<<"  "<<it.value().getResNumber()<<"  "<<it.value().getX() <<"  "<<it.value().getY() <<"  "<<it.value().getZ() <<"  "<<it.value().getTime()<<"  "<<it.value().getArea()<<"  "<<it.value().getThick()<<"\n";
                                   }
@@ -191,16 +191,16 @@ else
                                if(side == 0)//upside
                                {
                                    for(int j = 0; j < current->size();j++){
-                                       it =vcore->framemembrans[l].upside->QHside.find(current->at(j));
-                                    if(it!=vcore->framemembrans[l].upside->QHside.end())
+                                       it =vcore->framemembrans[l].leaflets["upside"]->QHside.find(current->at(j));
+                                    if(it!=vcore->framemembrans[l].leaflets["upside"]->QHside.end())
                                      out <<it.value().getNumber()<<"  "<<it.value().getName()<<"  "<<it.value().getResname()<<"  "<<it.value().getResNumber()<<"  "<<it.value().getX() <<"  "<<it.value().getY() <<"  "<<it.value().getZ() <<"  "<<it.value().getTime()<<"  "<<it.value().getArea()<<"  "<<it.value().getThick()<<"\n";
                                   }
                                }
                                if(side == 1)//downside
                                {
                                    for(int j = 0; j < current->size();j++){
-                                       it =vcore->framemembrans[l].downside->QHside.find(current->at(j));
-                                       if(it!=vcore->framemembrans[l].downside->QHside.end())
+                                       it =vcore->framemembrans[l].leaflets["downside"]->QHside.find(current->at(j));
+                                       if(it!=vcore->framemembrans[l].leaflets["downside"]->QHside.end())
                                         out <<it.value().getNumber()<<"  "<<it.value().getName()<<"  "<<it.value().getResname()<<"  "<<it.value().getResNumber()<<"  "<<it.value().getX() <<"  "<<it.value().getY() <<"  "<<it.value().getZ() <<"  "<<it.value().getTime()<<"  "<<it.value().getArea()<<"  "<<it.value().getThick()<<"\n";
                                      }
                                }
@@ -216,7 +216,7 @@ else
                                    out <<"#Framenumber"<<" "<<l<<"\n";
                                    if(side == 0)//upside
                                    {
-                                    for(it = vcore->framemembrans[l].upside->QHside.begin(); it != vcore->framemembrans[l].upside->QHside.end(); it++)
+                                    for(it = vcore->framemembrans[l].leaflets["upside"]->QHside.begin(); it != vcore->framemembrans[l].leaflets["upside"]->QHside.end(); it++)
                                        {
                                          if(selected_criterion.and_or)
                                          {
@@ -232,7 +232,7 @@ else
                                    }
                                    if(side == 1)//downside
                                    {
-                                    for(it = vcore->framemembrans[l].downside->QHside.begin(); it != vcore->framemembrans[l].downside->QHside.end(); it++)
+                                    for(it = vcore->framemembrans[l].leaflets["downside"]->QHside.begin(); it != vcore->framemembrans[l].leaflets["downside"]->QHside.end(); it++)
                                        {
                                          if(selected_criterion.and_or)
                                          {
@@ -289,14 +289,14 @@ else
                {
                    xmlw.writeStartElement("Frame");
                    xmlw.writeAttribute("NR",QString::number(l));
-                   xmlw.writeAttribute("Time",QString::number(vcore->framemembrans[l].upside->QHside.begin().value().getTime()));
+                   xmlw.writeAttribute("Time",QString::number(vcore->framemembrans[l].leaflets["upside"]->QHside.begin().value().getTime()));
 
 
                   if(side == 0)//upside
                   {
                       xmlw.writeAttribute("Side",QString("UpperLayer"));
 
-                   for(it = vcore->framemembrans[l].upside->QHside.begin(); it != vcore->framemembrans[l].upside->QHside.end(); it++)
+                   for(it = vcore->framemembrans[l].leaflets["upside"]->QHside.begin(); it != vcore->framemembrans[l].leaflets["upside"]->QHside.end(); it++)
                      {
                        xmlw.writeStartElement("Atom");
                        xmlw.writeAttribute("Number",QString::number((it.value().getNumber())));
@@ -315,7 +315,7 @@ else
                   if(side == 1)//downside
                   {
                       xmlw.writeAttribute("Side",QString("LowerLayer"));
-                   for(it = vcore->framemembrans[l].downside->QHside.begin(); it != vcore->framemembrans[l].downside->QHside.end(); it++)
+                   for(it = vcore->framemembrans[l].leaflets["downside"]->QHside.begin(); it != vcore->framemembrans[l].leaflets["downside"]->QHside.end(); it++)
                       {
                        xmlw.writeStartElement("Atom");
                        xmlw.writeAttribute("Number",QString::number((it.value().getNumber())));
@@ -340,15 +340,15 @@ else
                   {
                      xmlw.writeStartElement("Frame");
                       xmlw.writeAttribute("NR",QString::number(l));
-                     xmlw.writeAttribute("Time",QString::number(vcore->framemembrans[l].upside->QHside.begin().value().getTime()));
+                     xmlw.writeAttribute("Time",QString::number(vcore->framemembrans[l].leaflets["upside"]->QHside.begin().value().getTime()));
 
                       if(side == 0)//upside
                       {
                           xmlw.writeAttribute("Side",QString("UpperLayer"));
                            for(int j = 0; j < current->size();j++)
                            {
-                               it =vcore->framemembrans[l].upside->QHside.find(current->at(j));
-                            if(it!=vcore->framemembrans[l].upside->QHside.end())
+                               it =vcore->framemembrans[l].leaflets["upside"]->QHside.find(current->at(j));
+                            if(it!=vcore->framemembrans[l].leaflets["upside"]->QHside.end())
                                {
                                 xmlw.writeStartElement("Atom");
                                 xmlw.writeAttribute("Number",QString::number((it.value().getNumber())));
@@ -370,8 +370,8 @@ else
                           xmlw.writeAttribute("Side",QString("LowerLayer"));
                           for(int j = 0; j < current->size();j++)
                           {
-                              it =vcore->framemembrans[l].downside->QHside.find(current->at(j));
-                           if(it!=vcore->framemembrans[l].downside->QHside.end())
+                              it =vcore->framemembrans[l].leaflets["downside"]->QHside.find(current->at(j));
+                           if(it!=vcore->framemembrans[l].leaflets["downside"]->QHside.end())
                               {
                                xmlw.writeStartElement("Atom");
                                xmlw.writeAttribute("Number",QString::number((it.value().getNumber())));
@@ -400,12 +400,12 @@ else
                   {
                       xmlw.writeStartElement("Frame");
                       xmlw.writeAttribute("NR",QString::number(l));
-                      xmlw.writeAttribute("Time",QString::number(vcore->framemembrans[l].upside->QHside.begin().value().getTime()));
+                      xmlw.writeAttribute("Time",QString::number(vcore->framemembrans[l].leaflets["upside"]->QHside.begin().value().getTime()));
 
                       if(side == 0)//upside
                          {
                           xmlw.writeAttribute("Side",QString("UpperLayer"));
-                          for(it = vcore->framemembrans[l].upside->QHside.begin(); it != vcore->framemembrans[l].upside->QHside.end(); it++)
+                          for(it = vcore->framemembrans[l].leaflets["upside"]->QHside.begin(); it != vcore->framemembrans[l].leaflets["upside"]->QHside.end(); it++)
                              {
                                if(selected_criterion.and_or)
                                {
@@ -447,7 +447,7 @@ else
                       if(side == 1)//downside
                          {
                           xmlw.writeAttribute("Side",QString("LowerLayer"));
-                          for(it = vcore->framemembrans[l].downside->QHside.begin(); it != vcore->framemembrans[l].downside->QHside.end(); it++)
+                          for(it = vcore->framemembrans[l].leaflets["downside"]->QHside.begin(); it != vcore->framemembrans[l].leaflets["downside"]->QHside.end(); it++)
                              {
                                if(selected_criterion.and_or)
                                {

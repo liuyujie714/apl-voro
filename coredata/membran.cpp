@@ -30,18 +30,14 @@
 
 Membran::Membran()
 {
-
-    upside = new Layer();
-    downside = new Layer();
+    leaflets["upside"] = new Layer();
+    leaflets["downside"] = new Layer();
 
     maxX = 0;
     maxY = 0;
     framenr =0;
     time = 0;
-
 }
-
-
 
 
 void Membran::makeVoronoi(int &a, int mode, bool vdwcheck, double upright, double downright)
@@ -49,28 +45,30 @@ void Membran::makeVoronoi(int &a, int mode, bool vdwcheck, double upright, doubl
     double X = this->maxX;
     double Y = this->maxY;
 
-    upside->graphit(a,X,Y,protein, vdwcheck, upright, downright);
-    downside->graphit(a,X,Y,protein,vdwcheck, upright, downright);
+    leaflets["upside"]->graphit(a,X,Y,protein, vdwcheck, upright, downright);
+    leaflets["downside"]->graphit(a,X,Y,protein,vdwcheck, upright, downright);
 
     protein.clear();
-    calcThickness(mode, upside, downside);
+    calcThickness(mode, leaflets["upside"], leaflets["downside"]);
 }
 
 
 Layer& Membran::getUP()
 {
-    return *upside;
+    return *leaflets["upside"];
 }
 
 
 Layer& Membran::getDOWN()
 {
-    return *downside;
+    return *leaflets["downside"];
 }
 
 
 void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
-{
+{    
+//    Membran::calcLayerThickness(mode, upside, downside, true);
+//    Membran::calcLayerThickness(mode, downside, upside, false);
     upside->Minthick = 100000000;
     upside->Maxthick = 0;
     downside->Minthick = 100000000;
@@ -83,8 +81,8 @@ void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
         QPointF2D p(b->getX(),b->getY());
         Triangle tri;
         tri = downside->t->TriangleContainsPoint(p);
-
         double f1,f2,f3;
+
         if(!(tri.A.number < 0||tri.B.number <0||tri.C.number <0))
         {
             if(IsPointInTriangle(p,tri))
@@ -105,26 +103,24 @@ void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
                         {
                             x1 = b->getZ()-f1z;
                             x1 < 0? b->setThick(x1*-1) : b->setThick(x1);
-                            // d1 is smallest;
-                         }
-                         else
-                         {
-                            x1 = b->getZ()-f3z;
-                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);//d3 is smallest;
-                         }
-                    }
-                    else
-                    {
-
-                        if  (d2 <= d3)
-                        {
-                            x1 = b->getZ()-f2z;
-                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);// d2 is smallest
                         }
                         else
                         {
                             x1 = b->getZ()-f3z;
-                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);//  d3 smallest
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1); //d3 is smallest;
+                        }
+                    }
+                    else
+                    {
+                        if  (d2 <= d3)
+                        {
+                            x1 = b->getZ()-f2z;
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1); // d2 is smallest
+                        }
+                        else
+                        {
+                            x1 = b->getZ()-f3z;
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1); //  d3 smallest
                         }
                     }
                 }
@@ -133,13 +129,10 @@ void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
                     double x1;
                     x1= b->getZ()-f1z;
                     x1 < 0? f1 = x1*-1 : f1 = x1;
-
                     x1 = b->getZ()-f2z;
                     x1 < 0 ? f2 = x1*-1: f2 = x1;
-
                     x1 = b->getZ()-f3z;
                     x1 < 0 ? f3 = x1*-1: f3 = x1;
-
                     b->setThick(interpTriangle(b->getX(),b->getY(),tri.A.x(),tri.A.y(),f1,tri.B.x(),tri.B.y(),f2,tri.C.x(),tri.C.y(),f3));
                 }
             }
@@ -171,12 +164,12 @@ void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
                         if(d1 <= d3)
                         {
                             x1 = f1z-b->getZ();
-                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;// d1 is smallest;
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1); // d1 is smallest;
                         }
                         else
                         {
                             x1 = f3z-b->getZ();
-                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;//d3 is smallest;
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1); //d3 is smallest;
                         }
                     }
                     else
@@ -184,12 +177,12 @@ void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
                         if(d2 <= d3)
                         {
                             x1 = f2z-b->getZ();
-                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;// d2 is smallest
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1); // d2 is smallest
                         }
                         else
                         {
                             x1 = f3z-b->getZ();
-                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1);;//  d3 smallest
+                            x1 < 0? b->setThick(x1*-1) : b->setThick(x1); //  d3 smallest
                         }
                     }
                 }
@@ -207,6 +200,7 @@ void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
             }
         }
     }
+
     for(it = downside->QHside.begin(); it != downside->QHside.end(); it++)
     {
         double dist = it->getThick();
@@ -226,20 +220,85 @@ void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
 }
 
 
-//int Membran::compare_doub(const void* a, const void* b)
-//{
-//    double* arg1 = (double*) a;
-//    double* arg2 = (double*) b;
-//    if( *arg1 < *arg2 )
-//        return -1;
-//    else if( *arg1 == *arg2 )
-//        return 0;
-//    else
-//        return 1;
-//}
+void Membran::calcLayerThickness(int mode, Layer *layer_1, Layer *layer_2, bool up)
+{
+    layer_1->Minthick = 100000000;
+    layer_1->Maxthick = 0;
+    for(QHash<int,Atom>::iterator it = layer_1->QHside.begin(); it != layer_1->QHside.end(); it++)
+    {
+        Atom *b= &it.value();
+        QPointF2D p(b->getX(),b->getY());
+        Triangle tri;
+        if (up)
+            tri = layer_2->t->TriangleContainsPoint(p);
+        else
+        {
+            p.number = b->getNumber();
+            tri = layer_1->t->getTriangleCCW(p);
+        }
+
+        if(!(tri.A.number < 0||tri.B.number <0||tri.C.number <0))
+        {
+            if(IsPointInTriangle(p,tri))
+            {
+                double f1z = layer_2->QHside.find(tri.A.number)->getZ();
+                double f2z = layer_2->QHside.find(tri.B.number)->getZ();
+                double f3z = layer_2->QHside.find(tri.C.number)->getZ();
+                if(mode ==1) //use Pandit
+                {
+                    double d1 = distanceEuclidean(p,tri.A);
+                    double d2 = distanceEuclidean(p,tri.B);
+                    double d3 = distanceEuclidean(p,tri.C);
+                    if (d1 <= d2)
+                    {
+                        if (d1 <= d3) // d1 is smallest
+                            b->setThick(abs(b->getZ() - f1z));
+                        else
+                            b->setThick(abs(b->getZ() - f3z));
+                    }
+                    else
+                    {
+                        if (d2 <= d3)
+                            b->setThick(abs(b->getZ()-f2z));
+                        else // d3 smallest
+                            b->setThick(abs(b->getZ()-f3z));
+                    }
+                }
+                else //use Lukat
+                {
+                    double f1,f2,f3;
+                    f1 = abs(b->getZ() - f1z);
+                    f2 = abs(b->getZ() - f2z);
+                    f3 = abs(b->getZ() - f3z);
+
+                    b->setThick(interpTriangle(b->getX(),
+                                               b->getY(),
+                                               tri.A.x(),
+                                               tri.A.y(),
+                                               f1,
+                                               tri.B.x(),
+                                               tri.B.y(),
+                                               f2,
+                                               tri.C.x(),
+                                               tri.C.y(),
+                                               f3));
+                }
+            }
+        }
+    }
+    for(QHash<int,Atom>::iterator it = layer_1->QHside.begin(); it != layer_1->QHside.end(); it++)
+    {
+        double dist = it->getThick();
+        if(dist < layer_1->Minthick)
+            layer_1->Minthick=dist;
+        if(dist > layer_1->Maxthick)
+            layer_1->Maxthick=dist;
+    }
+}
+
 
 void Membran::calculate3dplots()
 {
-    upside->precalc3dplots(maxX,maxY);
-    downside->precalc3dplots(maxX,maxY);
+    leaflets["upside"]->precalc3dplots(int(maxX), int(maxY));
+    leaflets["downside"]->precalc3dplots(int(maxX), int(maxY));
 }

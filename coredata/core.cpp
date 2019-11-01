@@ -32,16 +32,10 @@
 
 core::core()
 {
+    leaflet_names.push_back("upside");
+    leaflet_names.push_back("downside");
     offset = 0;
     reader = new Pdbreader();
-    maxthickup=0;
-    maxareaup = 0;
-    minareaup=0;
-    minthickup=0;
-    minthickdown=0;
-    minareadown=0;
-    maxareadown=0;
-    maxthickdown=0;
     framemembrans.clear();
     ALLupsideAnumbers.reserve(1);
     // VDW radii in angstrom
@@ -58,12 +52,15 @@ core::core()
     vdwradii.insert("Ca",2.31);
     sync_frames[0] = 0;
     sync_frames[1] = 0;
-
+    firstFrame = 0;
+    stride = 1;
+    lastFrame = -1;
 }
+
 
 void core::clear()
 {
-    if(reader == NULL)
+    if(reader == nullptr)
         delete(reader);
     reader = new Pdbreader();
     framemembrans.clear();
@@ -71,23 +68,16 @@ void core::clear()
 
     mlist.clear();
     mlist.resize(0);
-    Upresidues.clear();
-    Downresidues.clear();
-    maxthickup=0;
-    maxareaup = 0;
-    minareaup=0;
-    minthickup=0;
-    minthickdown=0;
-    minareadown=0;
-    maxareadown=0;
-    maxthickdown=0;
-
+    for (int i = 0; i < leaflet_names.length(); i++)
+        residues[leaflet_names[i]].clear();
 }
+
 
 void core::setPath(QString fullpath)
 {
     reader->setPath(fullpath);
 }
+
 
 void core::setPathTrr(QString Path)
 {
@@ -96,102 +86,72 @@ void core::setPathTrr(QString Path)
     strcpy(trrpath ,tpath.c_str() );
 }
 
+
 void core::getAtoms()
 {
+    QSet<QString> stringset, stringlip;
 
-
-   QSet<QString> stringset,stringset2;
-   QSet<QString> stringlip,stringlip2;
-   QSet<QString> chain;
-   QStringList chain_name;
-
-
-   QHash<int, Atom> ::iterator it, it2;
-
-    for (it = framemembrans[0].upside->QHside.begin(); it!=  framemembrans[0].upside->QHside.end(); it++)
+    for (int i = 0; i < leaflet_names.length(); i++)
     {
-
-        QString newname((it.value().getResname()));        
-        stringset.insert(newname);
-        if(!it.value().isProt())
-            stringlip.insert(newname);
-
+         for (QHash<int, Atom> ::iterator it =
+              framemembrans[0].leaflets[leaflet_names[i]]->QHside.begin();
+              it!=  framemembrans[0].leaflets[leaflet_names[i]]->QHside.end();
+              it++)
+         {
+             QString newname((it.value().getResname()));
+             stringset.insert(newname);
+             if(!it.value().isProt())
+                 stringlip.insert(newname);
+         }
+         residues[leaflet_names[i]] = stringset.toList();
+         lipids[leaflet_names[i]] = stringlip.toList();
     }
-
-
-    for (it2 = framemembrans[0].downside->QHside.begin(); it2!=  framemembrans[0].downside->QHside.end(); it2++)
-    {
-
-        QString newname((it2.value().getResname()));
-         stringset2.insert(newname);
-         if(!it2.value().isProt())
-             stringlip2.insert(newname);
-
-    }
-
-
-  peptidenames = protein.keys();
-
-
-   // Downresidues.assign(stringset2.begin(),stringset2.end());
-  //  stringset2.clear();
-    Downresidues = stringset2.toList();
-    Upresidues = stringset.toList();
-    UpLipids = stringlip.toList();
-     DownLipids = stringlip2.toList();
-   // stringset.clear();
+    peptidenames = protein.keys();
 }
+
 
 bool core::known(QString residuename)
 {
     for(unsigned int i = 0; i<mlist.size();i++)
-       {
-
+    {
         if(residuename.compare(mlist[i].molname)==0)
            return true;
-       }
+    }
     return false;
 }
+
 
 void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
                              double _maxX,
                              double _maxY,
                              double _maxZ)
 {
-
     std::vector<Molecule> molecules;
 
+    double maxX = 0;
+    double maxY = 0;
+    double maxZ = 0;
 
-   double maxX = 0;
-   double maxY = 0;
-   double maxZ = 0;
+    maxX =_maxX;
+    maxY =_maxY;
+    maxZ =_maxZ;
+    Membran *framemem = new Membran();
 
-        maxX =_maxX;
-        maxY =_maxY;
-        maxZ =_maxZ;
- Membran *framemem = new Membran();
+    reader->getWorkingset(*atoms,molecules,vdwradii);
+    if(peptides.size()>0)
+    {
+        QHash<QString, QList<int> > :: iterator it;
+        int id = 100000;
 
-   reader->getWorkingset(*atoms,molecules,vdwradii);
-   if(peptides.size()>0)
-   {
-    QHash<QString, QList<int> > :: iterator it;
-    int id = 100000;
-
-    for(it=peptides.begin(); it != peptides.end(); it++)
-    {     id ++;
-          QHash<int,Atom>atomlist;
-          reader->getIndexedProtein(it.key(), it.value(), atomlist, vdwradii);
-          framemem->protein.insert(it.key(),atomlist);
-          protein.insert(it.key(),atomlist);
-
-
-
-
-    }
-
-
+        for(it=peptides.begin(); it != peptides.end(); it++)
+        {
+            id ++;
+            QHash<int,Atom>atomlist;
+            reader->getIndexedProtein(it.key(), it.value(), atomlist, vdwradii);
+            framemem->protein.insert(it.key(),atomlist);
+            protein.insert(it.key(),atomlist);
+        }
    }
-
 
    framemem->maxX=maxX;
    framemem->maxY=maxY;
@@ -199,23 +159,15 @@ void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
 
    fillLayers(*atoms,molecules,*framemem);
 
-
-
-
    Xdrreader *trrread = new Xdrreader(trrpath, firstFrame, stride, lastFrame);
-
 
    framemembrans.insert(0,*framemem);
    trrread->read(&framemembrans,&molecules,&framemem->protein);
 
    delete(framemem);
    delete(reader);
-   reader = NULL;
+   reader = nullptr;
    delete(trrread);
-
-
-
-
 }
 
 
@@ -254,7 +206,7 @@ void core::fillLayers(std::vector<Atom> &atoms,std::vector<Molecule> &molecules,
 
                          //  mem.downside->side.push_back(a);
                            ///Try MAP
-                           mem.downside->QHside[a.getNumber()]=a;
+                           mem.leaflets["downside"]->QHside[a.getNumber()]=a;
                            //downsideAnumbers.push_back(a.getNumber());
 
                        }
@@ -267,7 +219,7 @@ void core::fillLayers(std::vector<Atom> &atoms,std::vector<Molecule> &molecules,
 
                      //   mem.upside->side.push_back(a);
                         ///Try MAP
-                        mem.upside->QHside[a.getNumber()]=a;
+                        mem.leaflets["upside"]->QHside[a.getNumber()]=a;
                         //upsideAnumbers.push_back(a.getNumber());
                     }
                 }
@@ -309,7 +261,7 @@ void core::makeWorkingSet(std::vector<Atom> *atoms, double _maxX, double _maxY, 
 
    framemembrans.insert(0,*mem);//push_back(*mem);
 
-   if(reader == NULL)
+   if(reader == nullptr)
        delete(reader);
 
    delete(mem);
@@ -333,57 +285,39 @@ bool core::getcontent()
 
 void core::setGlobals()
 {
-    double minareaUp,minareaDown,minthickUp,minthickDown;
-    double maxareaUp,maxareaDown,maxthickUp,maxthickDown;
-
-    minareaUp= framemembrans[0].upside->Minarea;
-    minthickUp= framemembrans[0].upside->Minthick;
-    maxareaUp= framemembrans[0].upside->Maxarea;
-    maxthickUp= framemembrans[0].upside->Maxthick;
-    QSet<int> setup = QSet<int>::fromList(framemembrans[0].upside->QHside.keys());
-
-    minareaDown= framemembrans[0].downside->Minarea;
-    minthickDown= framemembrans[0].downside->Minthick;
-    maxareaDown= framemembrans[0].downside->Maxarea;
-    maxthickDown= framemembrans[0].downside->Maxthick;
-    QSet<int> setdown = QSet<int>::fromList(framemembrans[0].downside->QHside.keys());
-
-    for(int i = 0; i < framemembrans.size(); i++)
-    {
-
-        QSet<int>tset = QSet<int>::fromList(framemembrans[i].upside->QHside.keys());
-        setup.unite(tset);
-        if(framemembrans[i].upside->Minarea < minareaUp)
-            minareaUp= framemembrans[i].upside->Minarea;
-        if(framemembrans[i].upside->Minthick < minthickUp)
-            minthickUp= framemembrans[i].upside->Minthick;
-        if(framemembrans[i].upside->Maxarea > maxareaUp)
-            maxareaUp = framemembrans[i].upside->Maxarea;
-        if(framemembrans[i].upside->Maxthick > maxthickUp)
-            maxthickUp= framemembrans[i].upside->Maxthick;
-
-        QSet<int>tset2 = QSet<int>::fromList(framemembrans[i].downside->QHside.keys());
-        setdown.unite(tset2);
-        if(framemembrans[i].downside->Minarea < minareaDown)
-            minareaDown= framemembrans[i].downside->Minarea;
-        if(framemembrans[i].downside->Minthick < minthickDown)
-            minthickDown= framemembrans[i].downside->Minthick;
-        if(framemembrans[i].downside->Maxarea > maxareaDown)
-            maxareaDown= framemembrans[i].downside->Maxarea;
-        if(framemembrans[i].downside->Maxthick > maxthickDown)
-            maxthickDown= framemembrans[i].downside->Maxthick;
-    }
-
-    maxthickup = maxthickUp;
-    minthickup = minthickUp;
-    maxareaup=maxareaUp;
-    minareaup=minareaUp;
-    maxthickdown=maxthickDown;
-    minthickdown=minthickDown;
-    maxareadown=maxareaDown;
-    minareadown=minareaDown;
+    core::set_leaflet_globals("upside");
+    core::set_leaflet_globals("downside");
+    QSet<int> setup = QSet<int>::fromList(framemembrans[0].leaflets["upside"]->QHside.keys());
+    QSet<int> setdown = QSet<int>::fromList(framemembrans[0].leaflets["downside"]->QHside.keys());
     ALLupsideAnumbers = setup.toList();
     ALLdownsideAnumbers = setdown.toList();
+}
+
+
+void core::set_leaflet_globals(QString leaflet_name)
+{
+    double min_area = framemembrans[0].leaflets[leaflet_name]->Minarea;
+    double max_area = framemembrans[0].leaflets[leaflet_name]->Maxarea;
+    double min_thickness = framemembrans[0].leaflets[leaflet_name]->Minthick;
+    double max_thickness = framemembrans[0].leaflets[leaflet_name]->Maxthick;
+    QSet<int> setup = QSet<int>::fromList(framemembrans[0].leaflets[leaflet_name]->QHside.keys());
+    for(int i = 0; i < framemembrans.size(); i++)
+    {
+        QSet<int>tset = QSet<int>::fromList(framemembrans[i].leaflets[leaflet_name]->QHside.keys());
+        setup.unite(tset);
+        if(framemembrans[i].leaflets[leaflet_name]->Minarea < min_area)
+            min_area = framemembrans[i].leaflets[leaflet_name]->Minarea;
+        if(framemembrans[i].leaflets[leaflet_name]->Minthick < min_thickness)
+            min_thickness = framemembrans[i].leaflets[leaflet_name]->Minthick;
+        if(framemembrans[i].leaflets[leaflet_name]->Maxarea > max_area)
+            max_area = framemembrans[i].leaflets[leaflet_name]->Maxarea;
+        if(framemembrans[i].leaflets[leaflet_name]->Maxthick > max_thickness)
+            max_thickness = framemembrans[i].leaflets[leaflet_name]->Maxthick;
+    }
+    this->max_thickness[leaflet_name] = max_thickness;
+    this->min_thickness[leaflet_name] = min_thickness;
+    this->max_area[leaflet_name] = max_area;
+    this->min_area[leaflet_name] = min_area;
 }
 
 
@@ -398,50 +332,27 @@ void core::precalculate3dplots()
 
 void core::setPreselection()
 {
-
 #pragma omp parallel for
     for(int i = 0 ; i < framemembrans.size();i++ )
     {   QHash<int, Atom>::iterator it;
         QHash<int, Atom>::iterator it2;
         QList<int> il = selectionIndex[i];
-        for(it = framemembrans[i].upside->QHside.begin(); it!=framemembrans[i].upside->QHside.end();it++)
+        for(it = framemembrans[i].leaflets["upside"]->QHside.begin(); it!=framemembrans[i].leaflets["upside"]->QHside.end();it++)
            {
              it.value().setpreselect(false);
             if(il.contains(it.value().getNumber()))
                it.value().setpreselect(true);
            }
-        for(it2 = framemembrans[i].downside->QHside.begin(); it2!=framemembrans[i].downside->QHside.end();it2++)
+        for(it2 = framemembrans[i].leaflets["downside"]->QHside.begin(); it2!=framemembrans[i].leaflets["downside"]->QHside.end();it2++)
            {
              it2.value().setpreselect(false);
             if(il.contains(it2.value().getNumber()))
                it2.value().setpreselect(true);
            }
-        /*
-        for(int j = 0; j< il.size();j++)
-        {
-            int num =il[j];
-            it=framemembrans[i].upside->QHside.find(num);
-            it2=framemembrans[i].downside->QHside.find(num);
-            if(it != framemembrans[i].upside->QHside.end())
-               {
-                framemembrans[i].upside->QHside[num].preselect = true;
-            }else
-            {
-               framemembrans[i].upside->QHside[num].preselect = true;
-            }
-            if(it2 != framemembrans[i].downside->QHside.end())
-               {
-                framemembrans[i].downside->QHside[num].preselect = true;
-            }else
-            {
-                framemembrans[i].downside->QHside[num].preselect = false;
-            }
-
-        }
-        */
     }
 
 }
+
 
 void core::setTrrLoadParameters(int firstFrame, int stride, int lastFrame)
 {
@@ -461,4 +372,10 @@ void core::set_sync_frames(unsigned int frame1, unsigned int frame2)
 {
     sync_frames[0] = frame1;
     sync_frames[1] = frame2;
+}
+
+
+QStringList core::get_leaflet_names()
+{
+    return leaflet_names;
 }

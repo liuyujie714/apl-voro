@@ -20,7 +20,9 @@ private:
     // Buttons
     QToolButton *voronoi_view_button,
                 *plot2d_button,
-                *averages_button;
+                *averages_button,
+                *properties_button,
+                *graph3d_button;
 
     QLabel *membrane_name;
 

@@ -20,6 +20,11 @@ MembraneHandlerWidget::MembraneHandlerWidget(unsigned int memID)
     averages_button = new QToolButton(this);
     averages_button->setIcon(QIcon(QPixmap(":img/average.png")));
 
+    properties_button = new QToolButton(this);
+    properties_button->setText("prop");
+    graph3d_button = new QToolButton(this);
+    graph3d_button->setText("3d");
+
     // put all UI elements in the right place
     QBoxLayout *top_layout = new QBoxLayout(QBoxLayout::TopToBottom, this);
 

@@ -119,12 +119,13 @@ public:
       void updatelegend(int method);
 
 
-      QColor linecolor,bgcolor,selectcolor,gridcolor;/*!< TODO */
+    QColor linecolor, bgcolor, selectcolor, gridcolor;/*!< TODO */
 
-      QList<int> numbers; /*!< TODO */
-      QList <QColor> colorlist;  /*!< TODO */
-     QList< QGraphicsRectItem *> thelegendlist;/*!< TODO */
-     QList< QGraphicsTextItem *>labellist; /*!< TODO */
+    QList<int> numbers; /*!< TODO */
+    QList <QColor> colorlist;  /*!< TODO */
+    QList< QGraphicsRectItem *> thelegendlist;/*!< TODO */
+    QGraphicsRectItem *legend;
+    QList< QGraphicsTextItem *>labellist; /*!< TODO */
 
       /*!
        \brief

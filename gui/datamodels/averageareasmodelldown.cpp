@@ -40,9 +40,9 @@ QVariant AverageAreasmodellDown::data(const QModelIndex& index, int role) const
 
 
 
-            if((*mems)[j].downside->QHside.find((*numbers)[i]) != (*mems)[j].downside->QHside.end())
+            if((*mems)[j].leaflets["downside"]->QHside.find((*numbers)[i]) != (*mems)[j].leaflets["downside"]->QHside.end())
             {
-            Atom *a =  &(*mems)[j].downside->QHside[(*numbers)[i]];
+            Atom *a =  &(*mems)[j].leaflets["downside"]->QHside[(*numbers)[i]];
 
             QString str(a->getResname());
             if(str.compare(actualRes)==0)
@@ -67,9 +67,9 @@ QVariant AverageAreasmodellDown::data(const QModelIndex& index, int role) const
 
 
 
-            if((*mems)[j].downside->QHside.find((*numbers)[i]) != (*mems)[j].downside->QHside.end())
+            if((*mems)[j].leaflets["downside"]->QHside.find((*numbers)[i]) != (*mems)[j].leaflets["downside"]->QHside.end())
             {
-            Atom *a =  &(*mems)[j].downside->QHside[(*numbers)[i]];
+            Atom *a =  &(*mems)[j].leaflets["downside"]->QHside[(*numbers)[i]];
 
             QString str(a->getResname());
             if(str.compare(actualRes)==0)
@@ -91,9 +91,9 @@ QVariant AverageAreasmodellDown::data(const QModelIndex& index, int role) const
         for(int i = 0 ; i < numbers->size(); i++)
         {
 
-            if((*mems)[j].downside->QHside.find((*numbers)[i]) != (*mems)[j].downside->QHside.end())
+            if((*mems)[j].leaflets["downside"]->QHside.find((*numbers)[i]) != (*mems)[j].leaflets["downside"]->QHside.end())
             {
-            Atom *a =  &(*mems)[j].downside->QHside[(*numbers)[i]];
+            Atom *a =  &(*mems)[j].leaflets["downside"]->QHside[(*numbers)[i]];
 
             QString str(a->getResname());
             if(str.compare(actualRes)==0)

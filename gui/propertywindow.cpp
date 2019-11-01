@@ -49,8 +49,8 @@ void PropertyWindow::updatedat(Membran *mem, QList<int> upsidenumbers, QList<int
     allupmodell->clear();
     allDownmodell->clear();
 
-    allupmodell->mem = &(mem->upside->QHside);
-    allDownmodell->mem = &(mem->downside->QHside);
+    allupmodell->mem = &(mem->leaflets["upside"]->QHside);
+    allDownmodell->mem = &(mem->leaflets["downside"]->QHside);
 
 
     proxyUModel = new QSortFilterProxyModel;
@@ -69,14 +69,14 @@ void PropertyWindow::updatedat(Membran *mem, QList<int> upsidenumbers, QList<int
 
 
     selectUpmodell->clear();
-    selectUpmodell->mem = &(mem->upside->QHside);
+    selectUpmodell->mem = &(mem->leaflets["upside"]->QHside);
     selectUpmodell->selection = upsidenumbers;
     selectUpmodell->call();
     selectedMol->Upperselected->setModel(selectUpmodell);
 
 
     selectDownmodell->clear();
-    selectDownmodell->mem = &(mem->downside->QHside);
+    selectDownmodell->mem = &(mem->leaflets["downside"]->QHside);
     selectDownmodell->selection = downsidenumbers;
     selectDownmodell->call();
     selectedMol->Downselected->setModel(selectDownmodell);

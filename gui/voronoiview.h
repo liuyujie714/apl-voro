@@ -26,18 +26,9 @@ class Voronoiview :public QDockWidget
         Q_OBJECT
 
 public:
-/**
- * @brief
- *
- * @param parent
- */
-/*!
- \brief
 
- \param parent
-*/
+    Voronoiview(unsigned int memID, core *core, QWidget *parent = nullptr);
 
-    Voronoiview(unsigned int memID, QWidget *parent = nullptr);
     FramePrinterWidget *exportingwidget;
     graphViewer *view; /**< TODO */ /*!< TODO */
     SelectionTree *selectionTree; /**< TODO */ /*!< TODO */
@@ -45,329 +36,117 @@ public:
     CriterionWidget *critmaker; /**< TODO */ /*!< TODO */
     int side; /**< TODO */ /*!< TODO */
     QList<QPair<QString,QColor> > RCList; /**< TODO */ /*!< TODO */
- //  QList<QPair<int,QColor> > ACList,NCList,DCList;
- //   QList<QPair<int,QColor> > NCList;
     QToolBar *toolbar; /**< TODO */ /*!< TODO */
     QToolButton *colorbutton, *imgexport, *gridsel, *drawleg, *exportFile; /**< TODO */ /*!< TODO */
     QLabel *coloringlabel; /**< TODO */ /*!< TODO */
     QComboBox *coloringmethod; /**< TODO */ /*!< TODO */
+    QComboBox *leaflet_selection;
 
-   QHash<QString,Critall > *criterias; /**< TODO */ /*!< TODO */
+    QHash<QString, Critall> *criterias; /**< TODO */ /*!< TODO */
 
-   viewPreferences *vp; /**< TODO */ /*!< TODO */
-   Legend *leg; /**< TODO */ /*!< TODO */
-   QList<int> numbers; /**< TODO */ /*!< TODO */
-   bool needrecolor; /**< TODO */ /*!< TODO */
-   bool useglobalminarea; /**< TODO */ /*!< TODO */
-   bool useglobalmaxarea; /**< TODO */ /*!< TODO */
-   bool useglobalminthick; /**< TODO */ /*!< TODO */
-   bool useglobalmaxthick; /**< TODO */ /*!< TODO */
+    viewPreferences *vp; /**< TODO */ /*!< TODO */
+    Legend *leg; /**< TODO */ /*!< TODO */
+    QList<int> numbers; /**< TODO */ /*!< TODO */
+    bool needrecolor; /**< TODO */ /*!< TODO */
+    bool useglobalminarea; /**< TODO */ /*!< TODO */
+    bool useglobalmaxarea; /**< TODO */ /*!< TODO */
+    bool useglobalminthick; /**< TODO */ /*!< TODO */
+    bool useglobalmaxthick; /**< TODO */ /*!< TODO */
 
-   double maxarea; /**< TODO */ /*!< TODO */
-   double minarea; /**< TODO */ /*!< TODO */
-   double globalmaxarea; /**< TODO */ /*!< TODO */
-   double globalminarea; /**< TODO */ /*!< TODO */
-   double maxthick; /**< TODO */ /*!< TODO */
-   double minthick; /**< TODO */ /*!< TODO */
-   double globalmaxthick; /**< TODO */ /*!< TODO */
-   double globalminthick; /**< TODO */ /*!< TODO */
+    double maxarea; /**< TODO */ /*!< TODO */
+    double minarea; /**< TODO */ /*!< TODO */
+    double globalmaxarea; /**< TODO */ /*!< TODO */
+    double globalminarea; /**< TODO */ /*!< TODO */
+    double maxthick; /**< TODO */ /*!< TODO */
+    double minthick; /**< TODO */ /*!< TODO */
+    double globalmaxthick; /**< TODO */ /*!< TODO */
+    double globalminthick; /**< TODO */ /*!< TODO */
+    Layer *actuallayer; /**< TODO */ /*!< TODO */
+    int currentframe;
 
-   Layer *actuallayer; /**< TODO */ /*!< TODO */
-   int currentframe;
 
-   /**
-    * @brief
-    *
-    */
-   /*!
-    \brief
+    void setCellColorsByType();
 
-   */
-   void setCellColorsByType();
-   /**
-    * @brief
-    *
-    */
-   /*!
-    \brief
+    void getTreeSelections();
 
-   */
-   void getTreeSelections();
-   /**
-    * @brief
-    *
-    */
-   /*!
-    \brief
+    void FillFirst(core *c);
 
-   */
-   void FillFirst(core *c);
-   /**
-    * @brief
-    *
-    */
-   /*!
-    \brief
+    void UpdateTreeandView();
 
-   */
-   void UpdateTreeandView();
-   /**
-    * @brief
-    *
-    * @param nums
-    */
-   /*!
-    \brief
+    void getSelectedNumbers(QList<int> &nums);
 
-    \param nums
-   */
-   void getSelectedNumbers(QList<int> &nums);
+    void SelectmatchCriterion_List(QList<Criterion> critlist, bool and_or);
 
-   /**
-    * @brief
-    *
-    * @param critlist
-    * @param and_or
-    */
-   /*!
-    \brief
+    void setValues(double _maxarea,
+                   double _minarea,
+                   double _globalmaxarea,
+                   double _globalminarea,
+                   double _maxthick,
+                   double _minthick,
+                   double _globalmaxthick,
+                   double _globalminthick);
 
-    \param critlist
-    \param and_or
-   */
-   void SelectmatchCriterion_List(QList<Criterion> critlist, bool and_or);
+    void set_core(core *c);
+    unsigned int getID();
 
-   /**
-    * @brief
-    *
-    * @param _maxarea
-    * @param _minarea
-    * @param _globalmaxarea
-    * @param _globalminarea
-    * @param _maxthick
-    * @param _minthick
-    * @param _globalmaxthick
-    * @param _globalminthick
-    */
-   /*!
-    \brief
-
-    \param _maxarea
-    \param _minarea
-    \param _globalmaxarea
-    \param _globalminarea
-    \param _maxthick
-    \param _minthick
-    \param _globalmaxthick
-    \param _globalminthick
-   */
-   void setValues(double _maxarea, double _minarea, double _globalmaxarea, double _globalminarea, double _maxthick, double _minthick, double _globalmaxthick, double _globalminthick);
-
-   void set_core(core *c);
-   unsigned int getID();
+    void set_leaflet_names(QStringList leaflet_names);
 
 public slots:
-   /**
-    * @brief
-    *
-    * @param a
-    */
-   /*!
-    \brief
 
-    \param a
-   */
-   void addCriteria(QString a);
-   /**
-    * @brief
-    *
-    */
-   /*!
-    \brief
+    void addCriteria(QString a);
 
-   */
-   void showCriteriamaker();
-   /**
-    * @brief
-    *
-    */
-   /*!
-    \brief
+    void showCriteriamaker();
 
-   */
-   void selectCriteria();
-   /**
-    * @brief
-    *
-    */
-   /*!
-    \brief
+    void selectCriteria();
 
-   */
-   void setcoloringMethod();
-   /**
-    * @brief
-    *
-    */
-   /*!
-    \brief
+    void setcoloringMethod();
 
-   */
-   void UpdateView();
-   /**
-    * @brief
-    *
-    */
-   /*!
-    \brief
+    void set_leaflet();
 
-   */
-   void showlegend();
-   /**
-    * @brief
-    *
-    * @param minareabool
-    * @param maxareabool
-    * @param minthickbool
-    * @param maxthickbool
-    */
-   /*!
-    \brief
+    void UpdateView();
 
-    \param minareabool
-    \param maxareabool
-    \param minthickbool
-    \param maxthickbool
-   */
-   void settingglobals(int minareabool,int maxareabool,int minthickbool,int maxthickbool);
+    void showlegend();
+
+    void settingglobals(int minareabool,
+                        int maxareabool,
+                        int minthickbool,
+                        int maxthickbool);
+
 private:
-   unsigned int memID;
-    /**
-     * @brief
-     *
-     * @param event
-     */
-    /*!
-     \brief
 
-     \param event
-    */
+    unsigned int memID;
+
     void closeEvent(QCloseEvent *event);
 
     core *vcore;
 
+    QString active_leaflet;
+
 private slots:
 
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void setCheck();
-    /**
-     * @brief
-     *
-     * @param item
-     */
-    /*!
-     \brief
 
-     \param item
-    */
     void TreeSelectionsUpdate(QTreeWidgetItem *item);
 
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void setViewSelect();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
 
-    */
     void exportImage();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
 
-    */
     void setColors();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
 
-    */
     void toggleGrid();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
 
-    */
     void setItemcolor();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
 
-    */
     void exportDat();
 
+signals:
 
- signals:
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void needredraw();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
 
-    */
     void closing();
-    /**
-     * @brief
-     *
-     * @param int
-     */
-    /*!
-     \brief
 
-     \param int
-    */
     void critcreate(int);
-
-
-
 };
 
 #endif // VORONOIVIEW_H

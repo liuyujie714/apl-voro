@@ -47,55 +47,35 @@ void  VT::CalcColors(QColor rescolor,
     double maxareaintern,maxthickintern;
     double minareaintern,minthickintern;
 
-    if(useglobmaxArea)
-    {
+    if (useglobmaxArea)
         maxareaintern = globalmaxarea;
-    }
     else
-    {
         maxareaintern = maxarea;
-    }
-    if(useglobminArea)
-    {
+
+    if (useglobminArea)
         minareaintern = globalminarea;
-    }
      else
-    {
-      minareaintern = minarea;
-    }
+        minareaintern = minarea;
 
-    if(useglobmaxThick)
-    {
+    if (useglobmaxThick)
         maxthickintern = globalmaxthick;
-    }
     else
-    {
         maxthickintern = maxthick;
-    }
-    if(useglobminThick)
-    {
+
+    if (useglobminThick)
         minthickintern = globalminthick;
-    }
-     else
-    {
-      minthickintern = minthick;
-    }
+    else
+        minthickintern = minthick;
 
-  // Areacolor = Qt::green;
-   if(atom->isProt())
-      {
-       Areacolor= Qt::white;
-   }
-   else{
-       Areacolor = ColorGradients::colorAtValue(atomarea, minareaintern, maxareaintern);
-     }
+    if(atom->isProt())
+        Areacolor= Qt::white;
+    else
+        Areacolor = ColorGradients::colorAtValue(atomarea, minareaintern, maxareaintern);
 
-  Thickcolor = ColorGradients::colorAtValue(atomthick, minthickintern, maxthickintern);
+    Thickcolor = ColorGradients::colorAtValue(atomthick, minthickintern, maxthickintern);
 
-  if (atom->isProt())
-      NcColor= Qt::white;
-  else {
-      NcColor = ColorGradients::colorAtValue(atomneighbors, 3, 10);
-  }
-
+    if (atom->isProt())
+        NcColor= Qt::white;
+    else
+        NcColor = ColorGradients::colorAtValue(atomneighbors, 3, 10);
 }

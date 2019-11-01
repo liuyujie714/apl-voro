@@ -493,7 +493,7 @@ void Plot2DWindowCrit::setCriteriaData(int side)
     minxBottom = 0;
     maxXBottom = mems->size();
     minyleft = 0;
-    maxyleft = (*mems)[0].upside->QHside.size() + 100;
+    maxyleft = (*mems)[0].leaflets["upside"]->QHside.size() + 100;
     minyright = 0;
     maxyright = 100;
     setAxis();
@@ -536,16 +536,16 @@ void Plot2DWindowCrit::setCriteriaData(int side)
 
             if (side == 1)
             {
-            (*mems)[j].upside->matchCriterion_List(it.value().critlist, nums, it.value().and_or);
-            full = (*mems)[j].upside->QHside.size();
+            (*mems)[j].leaflets["upside"]->matchCriterion_List(it.value().critlist, nums, it.value().and_or);
+            full = (*mems)[j].leaflets["upside"]->QHside.size();
             G= nums.size();
             val = G/full;
 
             }
             else
             {
-             (*mems)[j].downside->matchCriterion_List(it.value().critlist, nums, it.value().and_or);
-            full = (*mems)[j].downside->QHside.size();
+             (*mems)[j].leaflets["downside"]->matchCriterion_List(it.value().critlist, nums, it.value().and_or);
+            full = (*mems)[j].leaflets["downside"]->QHside.size();
             G= nums.size();
             val = G/full;
             }

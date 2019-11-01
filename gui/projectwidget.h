@@ -5,182 +5,55 @@
 #include <QtWidgets>
 #endif
 #include "coredata/core.h"
+#include "treeviewer.h"
+#include "projectwizardpage.hpp"
 #include <limits>
 
 
-/**
- * @brief
- *
- */
-/*!
- \brief
-
-*/
-class Projectwindow : public QWidget
+class Projectwindow : public QWizard
 {
     Q_OBJECT
 public:
-/**
- * @brief
- *
- * @param parent
- */
-/*!
- \brief
+    Projectwindow(QWidget *parent = nullptr);
+    QLabel *Pdblabel, *Indexlabel,*TrrLabel;
+    QLineEdit *trrPath,*IndexPath ,*pdbPath;
+    QDoubleSpinBox *XVal,*YVal,*ZVal;
+    QSpinBox *offset, *first_frame_sb, *stride_sb, *lastFrame_sb;
+    QCheckBox *Cryst;
+    QComboBox *thickalg;
+    QPushButton *browsePdb, *browseTrr, *browseIndex, *okay, *abort;
+    bool valid;
+    core *mycore;
 
- \param parent
-*/
-    Projectwindow(QWidget *parent = 0);
-    QLabel *Pdblabel, *Indexlabel,*TrrLabel; /**< TODO */ /*!< TODO */
-    QLineEdit *trrPath,*IndexPath ,*pdbPath; /**< TODO */ /*!< TODO */
-    QDoubleSpinBox *XVal,*YVal,*ZVal; /**< TODO */ /*!< TODO */
-    QSpinBox *offset, *first_frame_sb, *stride_sb, *lastFrame_sb; /**< TODO */ /*!< TODO */
-    QCheckBox *Cryst; /**< TODO */ /*!< TODO */
-    QComboBox *thickalg; /**< TODO */ /*!< TODO */
-    QPushButton *browsePdb, *browseTrr,*browseIndex,*okay,*abort; /**< TODO */ /*!< TODO */
-    bool valid; /**< TODO */ /*!< TODO */
-    core *mycore; /**< TODO */ /*!< TODO */
 private:
-    QString pdb,xtc,index; /**< TODO */ /*!< TODO */
-    QString path; /**< TODO */ /*!< TODO */
-    int off, modus, firstFrame, stride, lastFrame; /**< TODO */ /*!< TODO */
-    double BoxX,BoxY,BoxZ,crystX,crystY,crystZ; /**< TODO */ /*!< TODO */
+    enum {project_setup_id, protein_selection_id, lipid_selection_id};
+    Treeviewer *molecule_tree;
+    QString pdb,xtc,index;
+    QString path;
+    int off, modus, firstFrame, stride, lastFrame;
+    double BoxX, BoxY, BoxZ, crystX, crystY, crystZ;
+
+    ProjectWizardPage *project_setup_page;
+
+    void connections_setup();
 
 private slots:
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void LoadTrr();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void LoadFile();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void LoadIndex();
-    /**
-     * @brief
-     *
-     * @param a
-     */
-    /*!
-     \brief
-
-     \param a
-    */
     void setModeValue(int a);
-    /**
-     * @brief
-     *
-     * @param a
-     */
-    /*!
-     \brief
-
-     \param a
-    */
     void setOffsetValue(int a);
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void projectcreatorClose();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void startover();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void setXVal();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void setYVal();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void setZVal();
-    /**
-     * @brief
-     *
-     * @param a
-     */
-    /*!
-     \brief
-
-     \param a
-    */
     void setCryst(bool a);
-
     void setFirstFrame(int firstFrame);
     void setStride(int stride);
     void setLastFrame(int lastFrame);
-signals:
-    /**
-     * @brief
-     *
-     * @param pdb
-     * @param xtc
-     * @param index
-     * @param pbcoffset
-     * @param modus
-     * @param x
-     * @param y
-     * @param z
-     */
-    /*!
-     \brief
 
-     \param pdb
-     \param xtc
-     \param index
-     \param pbcoffset
-     \param modus
-     \param x
-     \param y
-     \param z
-    */
+signals:
     void done(QString pdb,
               QString xtc,
               QString index,
@@ -192,7 +65,5 @@ signals:
               int firstFrame,
               int stride,
               int lastFrame);
-
 };
-
 #endif // PROJECTWINDOW_H

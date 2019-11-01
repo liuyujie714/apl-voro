@@ -46,11 +46,8 @@ Pdbreader::Pdbreader(QString pathline)
 bool Pdbreader::getBox(double &maxX, double &maxY, double &maxZ)
 {
     std::string line = "x";
-     QFile file(path);
-    //std::ifstream datei(path.c_str());
-    //datei.close();
-   // datei.open(path);
-    //std::cout<<path;
+    QFile file(path);
+
     char maxXchars[9];
     char maxYchars[9];
     char maxZchars[9];
@@ -58,45 +55,28 @@ bool Pdbreader::getBox(double &maxX, double &maxY, double &maxZ)
         return false;
 
     QTextStream in(&file);
-    while (!in.atEnd()) {
-
+    while (!in.atEnd())
+    {
         QString newline = in.readLine();
         std::string line = newline.toStdString();
-     //   std::cout<<line<<"\n";
-
+        if (line.find("CRYST1") !=std::string::npos)
         {
-         if (line.find("CRYST1") !=std::string::npos)
-         {
-             size_t length;
-
-
-             length= line.copy(maxXchars,8,8);
-
-             maxXchars[length]='\0';
-
-             maxX = atof(maxXchars)/10.0;
-
-             length= line.copy(maxYchars,8,17);
-
-             maxYchars[length]='\0';
-
-             maxY = atof(maxYchars)/10.0;
-
-             length= line.copy(maxZchars,8,27);
-
-             maxZchars[length]='\0';
-
-             maxZ = atof(maxZchars)/10.0;
-             break;
-
-         }
-
+            size_t length;
+            length= line.copy(maxXchars,8,8);
+            maxXchars[length]='\0';
+            maxX = atof(maxXchars)/10.0;
+            length= line.copy(maxYchars,8,17);
+            maxYchars[length]='\0';
+            maxY = atof(maxYchars)/10.0;
+            length= line.copy(maxZchars,8,26);
+            maxZchars[length]='\0';
+            maxZ = atof(maxZchars)/10.0;
+            break;
         }
     }
-    //datei.close();
     return true;
-return true;
 }
+
 
 void Pdbreader::setPath(QString pathline)
 {

@@ -34,7 +34,7 @@ public:
  \param parent
 */
     void updatedat(Membran *mem, QList<int> upsidenumbers, QList<int> downsidenumbers);
-    PropertyWindow(QWidget *parent = 0);
+    PropertyWindow(QWidget *parent = nullptr);
     QTabWidget *tables; /**< TODO */ /*!< TODO */
     selectedprops *selectedMol; /**< TODO */ /*!< TODO */
     AllProperties *allMol; /**< TODO */ /*!< TODO */

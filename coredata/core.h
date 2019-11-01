@@ -63,8 +63,9 @@ public:
     friend QDataStream &operator<<(QDataStream &stream, const core &c)
     {
 
-        stream << c.framemembrans<<c.ALLupsideAnumbers<<c.ALLdownsideAnumbers<<c.Upresidues<<c.Downresidues;
-        stream << c.maxthickup<<c.minthickup<<c.maxareaup<<c.minareaup<<c.maxthickdown<<c.minthickdown<<c.maxareadown<<c.minareadown;
+        stream << c.framemembrans<<c.ALLupsideAnumbers<<c.ALLdownsideAnumbers<<c.residues["upside"]<<c.residues["downside"];
+        stream << c.max_thickness["upside"] << c.min_thickness["upside"] << c.max_area["upside"] << c.min_area["upside"]
+                << c.max_thickness["downside"] << c.min_thickness["downside"] << c.max_area["downside"] << c.min_area["downside"];
         return stream;
     }
 
@@ -77,16 +78,14 @@ public:
     */
     friend QDataStream &operator>>(QDataStream &stream,core &c)
     {
-
-
-
-        stream  >> c.framemembrans>>c.ALLupsideAnumbers>>c.ALLdownsideAnumbers>>c.Upresidues>>c.Downresidues;
-        stream >> c.maxthickup>>c.minthickup>>c.maxareaup>>c.minareaup>>c.maxthickdown>>c.minthickdown>>c.maxareadown>>c.minareadown;
-
+        stream  >> c.framemembrans>>c.ALLupsideAnumbers>>c.ALLdownsideAnumbers>>c.residues["upside"]>>c.residues["downside"];
+        stream >> c.max_thickness["upside"] >> c.min_thickness["upside"] >> c.max_area["upside"] >> c.min_area["upside"]
+                >> c.max_thickness["downside"] >> c.min_thickness["downside"] >> c.max_area["downside"] >> c.min_area["downside"];
 
         return stream;
-
     }
+
+
     int offset;  /*!< The pbc offset used for the calculation of the  Delaunay triangulation */
     Pdbreader *reader; /*!< The PDB Reading class */
     int vdwcheck;  /*!< Indicator if van der Waals radii are used */
@@ -98,10 +97,15 @@ public:
     QList<int> ALLdownsideAnumbers;   /*!< TODO */
     QStringList Upresidues;   /*!< TODO */
     QStringList Downresidues;   /*!< TODO */
+
+    QHash<QString, QStringList> residues;
+
     QStringList UpLipids;   /*!< TODO */
     QStringList DownLipids;   /*!< TODO */
+
+    QHash<QString, QStringList> lipids;
+
     QStringList peptidenames;   /*!< TODO */
-   // QHash<QString,QStringList> Chainnames;
     QHash<QString,QList<int> > peptides;   /*!< TODO */
     QHash<QString, QHash<int, Atom> >protein;   /*!< TODO */
     QHash<QString, double> vdwradii;   /*!< TODO */
@@ -116,14 +120,10 @@ public:
     const char *pathline;   /*!< TODO */
     char* trrpath;   /*!< TODO */
     int thickmode;   /*!< TODO */
-    double maxthickup,
-           minthickup,
-           maxareaup,
-           minareaup,
-           maxthickdown,
-           minthickdown,
-           maxareadown,
-           minareadown;   /*!< TODO */
+    QHash<QString, double> max_thickness,
+                           min_thickness,
+                           max_area,
+                           min_area; /*!< TODO */
     std::string gracepath;   /*!< TODO */
 
     /*!
@@ -184,6 +184,7 @@ public:
 
     */
     void setGlobals();
+    void set_leaflet_globals(QString leaflet_name);
 
     /*!
      \brief
@@ -207,8 +208,11 @@ public:
     void set_sync_frames(unsigned int frame1,
                          unsigned int frame2);
 
+    QStringList get_leaflet_names();
+
 private:
     unsigned int sync_frames[2];
+    QStringList leaflet_names;
 };
 
 #endif

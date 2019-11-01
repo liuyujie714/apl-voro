@@ -110,24 +110,15 @@ return ccw(x, e->Org2d(), e->Dest2d());
 
 Triangle Triangulation::TriangleContainsPoint(const QPointF2D& x)
 {
-
     Triangle t;
-   Edge *e = Locate(x);
-   if(e->Org2d()!=x)
-       e->Sym();
+    Edge *e = Locate(x);
+    if(e->Org2d()!=x)
+        e->Sym();
     t = e->Left();
-   if(IsPointInTriangle(x,t))
-   {
-       return e->Left();
-   }
-   else
-   {
-         return e->Right();
-
-
-   }
-
-   return t;
+    if(IsPointInTriangle(x,t))
+        return e->Left();
+    else
+        return e->Right();
 }
 
 QVector<QPointF2D>& Triangulation::getTriangleCCW_nonVirtual(const QPointF2D& x, QVector<QPointF2D> &points)
@@ -306,16 +297,16 @@ Edge* Triangulation::Locate(const QPointF2D& x)
     while (TRUE)
     {
         if (x == e->Org2d()|| x == e->Dest2d())
-              return e;
+            return e;
         else if (RightOf(x, e))
-                 e = e->Sym();
+            e = e->Sym();
         else if (!RightOf(x, e->Onext()))
-                  e = e->Onext();
-         else if (!RightOf(x, e->Dprev()))
-                  e = e->Dprev();
-    else
-    return e;
-   }
+            e = e->Onext();
+        else if (!RightOf(x, e->Dprev()))
+            e = e->Dprev();
+        else
+            return e;
+    }
 }
 
 

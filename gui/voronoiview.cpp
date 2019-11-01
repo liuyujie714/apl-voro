@@ -1,7 +1,7 @@
 #include "voronoiview.h"
 
 
-Voronoiview::Voronoiview(unsigned int memID, QWidget *parent)
+Voronoiview::Voronoiview(unsigned int memID, core *core, QWidget *parent)
     : QDockWidget(parent)
 {
     this->memID = memID;
@@ -11,6 +11,8 @@ Voronoiview::Voronoiview(unsigned int memID, QWidget *parent)
     useglobalmaxarea  = 0;
     needrecolor = 0;
     exportingwidget = new FramePrinterWidget;
+    vcore = core;
+    active_leaflet = "upside";
 
     setContextMenuPolicy(Qt::NoContextMenu);
     cellandTree = new TreeCellModell;
@@ -18,9 +20,6 @@ Voronoiview::Voronoiview(unsigned int memID, QWidget *parent)
     view->setEnabled(false);
 
     view->treeCell = cellandTree;
-
-    //view->RCList = &RCList;
-    //view->NCList = NCList;
 
     toolbar = new QToolBar(this);
 
@@ -93,8 +92,18 @@ Voronoiview::Voronoiview(unsigned int memID, QWidget *parent)
     coloringmethod = new QComboBox(toolbar);
     coloringmethod->insertItems(0,methods);
     coloringmethod->setEnabled(true);
-    connect(coloringmethod,SIGNAL(currentIndexChanged(int)),this,SLOT(setcoloringMethod()));
+    connect(coloringmethod,
+            SIGNAL(currentIndexChanged(int)),
+            this,
+            SLOT(setcoloringMethod()));
 
+    leaflet_selection = new QComboBox(toolbar);
+    leaflet_selection->insertItems(0, vcore->get_leaflet_names());
+    leaflet_selection->setEnabled(true);
+    connect(leaflet_selection,
+            SIGNAL(currentIndexChanged(int)),
+            this,
+            SLOT(set_leaflet()));
 
     toolbar->addWidget(coloringmethod);
     toolbar->addWidget(imgexport);
@@ -102,6 +111,7 @@ Voronoiview::Voronoiview(unsigned int memID, QWidget *parent)
     toolbar->addWidget(gridsel);
     toolbar->addWidget(drawleg);
     toolbar->addWidget(exportFile);
+    toolbar->addWidget(leaflet_selection);
 
 
     vp = new viewPreferences(*view,coloringmethod->currentIndex(),this);
@@ -135,13 +145,9 @@ Voronoiview::Voronoiview(unsigned int memID, QWidget *parent)
     viewLayout->addWidget(sdown);
 
     QMainWindow *centrum = new QMainWindow(parent);
-    //centrum->setLayout(viewLayout);
     centrum->setCentralWidget(sdown);
     centrum->addToolBar(toolbar);
     setWidget(centrum);
-
-    //addToolBar(toolbar);
-    //selectionTree->hide();
 }
 
 
@@ -241,6 +247,20 @@ void Voronoiview::UpdateTreeandView()
 {
     view->scene()->blockSignals(true);
     selectionTree->moleculeTree->blockSignals(true);
+
+    getTreeSelections();
+    int actualframenum = view->actualframenum;
+    setValues(vcore->framemembrans[actualframenum].leaflets[active_leaflet]->Maxarea,
+              vcore->framemembrans[actualframenum].leaflets[active_leaflet]->Minarea,
+              vcore->max_area[active_leaflet],
+              vcore->min_area[active_leaflet],
+              vcore->framemembrans[actualframenum].leaflets[active_leaflet]->Maxthick,
+              vcore->framemembrans[actualframenum].leaflets[active_leaflet]->Minthick,
+              vcore->max_thickness[active_leaflet],
+              vcore->min_thickness[active_leaflet]);
+
+    actuallayer = vcore->framemembrans[actualframenum].leaflets[active_leaflet];
+
     int coloringMethod = coloringmethod->currentIndex();
 
     QList<int>atomlistkeys = actuallayer->QHside.keys();
@@ -256,13 +276,10 @@ void Voronoiview::UpdateTreeandView()
             QTreeWidgetItem *item = cellandTree->communicator[oldnumbers[j]].item;
             QTreeWidgetItem *parent = item->parent();
             if (parent != nullptr)
-            {
                 parent->removeChild(item);
-            }
             delete cellandTree->communicator.find(oldnumbers[j]).value().item;
             cellandTree->deleteEntry(oldnumbers[j]);
         }
-
     }
 
     view->SetColors(globalmaxarea,
@@ -346,11 +363,9 @@ void Voronoiview::UpdateTreeandView()
 
         for(int ix = 0; ix < RCList.size(); ix++)
         {
-
             QString d = RCList[ix].first;
             std::string c = d.toStdString();
             std::string str((nvt.atom->getResname().toStdString()));
-
 
             if(c.compare(str)==0)
             {
@@ -372,32 +387,25 @@ void Voronoiview::UpdateTreeandView()
                        useglobalminthick,
                        useglobalmaxthick);
 
-
-        if(coloringMethod == 1)//residue
+        switch (coloringMethod)
         {
-            nvt.cell->setData(1,nvt.Residuecolor);
-        }
-
-        if(coloringMethod == 2)//area
-        {
-            nvt.cell->setData(1,nvt.Areacolor);
-            nvt.item->setBackground(0,nvt.Areacolor);
-            // cellandTree->communicator[atomlistkeys[i]].Calccolor = mycolor;
-        }
-        if(coloringMethod == 3  && !nvt.cell->isSelected())//neighbours
-        {
-             nvt.cell->setData(1,nvt.NcColor);
-        }
-        if(coloringMethod == 4)//thickness
-        {
-            nvt.cell->setData(1,nvt.Thickcolor);
-            //nvt.item->setBackground(0,cellandTree->communicator[atomlistkeys[i]].Thickcolor);
+        case 1: //residue
+            nvt.cell->setData(1, nvt.Residuecolor);
+            break;
+        case 2: //area
+            nvt.cell->setData(1, nvt.Areacolor);
+            nvt.item->setBackground(0, nvt.Areacolor);
+            break;
+        case 3: //neighbours
+            nvt.cell->setData(1, nvt.NcColor);
+            break;
+        case 4: //thickness
+            nvt.cell->setData(1, nvt.Thickcolor);
+            break;
         }
 
         cellandTree->communicator.insert(nvt.atom->getNumber(),nvt);
         nvt.cell->changedat(nvt.atom);
-        //selectionTree->moleculeTree->repaint();
-        //  mcell->update();
     }
     selectCriteria();
     view->scene()->blockSignals(false);
@@ -409,19 +417,14 @@ void Voronoiview::UpdateTreeandView()
 void Voronoiview::setCheck()
 {
     view->scene()->blockSignals(true);
-    QHash<int,VT>::Iterator it;
-    for(it = cellandTree->communicator.begin(); it != cellandTree->communicator.end(); it++)
+    for(QHash<int,VT>::Iterator it = cellandTree->communicator.begin();
+        it != cellandTree->communicator.end(); it++)
     {
         if(it->item->isSelected())
-        {
             it->cell->setSelected(true);
-        }
         else
-        {
             it->cell->setSelected(false);
-        }
     }
-
     view->scene()->blockSignals(false);
 }
 
@@ -440,7 +443,6 @@ void Voronoiview::TreeSelectionsUpdate(QTreeWidgetItem *item)
                 item->child(i)->setSelected(true);
                 int num = item->child(i)->data(1,0).toInt();
                 cellandTree->communicator[num].cell->setSelected(true);
-                //view2->setselect(item->child(i)->data(1,0).toInt());
             }
         }
         else if(item->checkState(1)==Qt::Unchecked )
@@ -688,8 +690,7 @@ void Voronoiview::settingglobals(int minareabool,
 
 void Voronoiview::showlegend()
 {
-    bool checked =drawleg->isChecked();
-    view->legendselect=checked;
+    view->legendselect = drawleg->isChecked();
     if(coloringmethod->currentIndex() < 2)
         view->legendselect=false;
 
@@ -786,7 +787,13 @@ void Voronoiview::exportDat()
         allitems.append(selectionTree->criteriaselection->itemText(i));
     }
     getTreeSelections();
-    exportingwidget->populate(&allitems,vcore->framemembrans.size(),currentframe,criterias,&numbers,vcore,side);
+    exportingwidget->populate(&allitems,
+                              vcore->framemembrans.size(),
+                              currentframe,
+                              criterias,
+                              &numbers,
+                              vcore,
+                              side);
     exportingwidget->show();
 }
 
@@ -800,4 +807,21 @@ unsigned int Voronoiview::getID()
 void Voronoiview::set_core(core *c)
 {
     this->vcore = c;
+}
+
+void Voronoiview::set_leaflet_names(QStringList leaflet_names)
+{
+    leaflet_selection->insertItems(0, leaflet_names);
+    leaflet_selection->setEnabled(true);
+}
+
+
+void Voronoiview::set_leaflet()
+{
+    active_leaflet = leaflet_selection->currentText();
+    view->clear();
+    selectionTree->clear();
+    cellandTree->clear();
+    selectionTree->makeParents(&vcore->lipids[active_leaflet], &vcore->peptidenames);
+    UpdateTreeandView();
 }

@@ -91,7 +91,7 @@ void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
 
         //Only load frame if it is within the specified range and account for stride
         if (currentFrame >= firstFrame
-                && (currentFrame - firstFrame) % stride == 0)
+                && ((currentFrame - firstFrame) % stride) == 0)
         {
             Membran mem;
             nframes ++;
@@ -200,8 +200,8 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
             for (int k = 0 ; k < frame.molecules[i].included.size();k++)
             {
                 int number = frame.molecules[i].included[k];
-                frame.mem.upside->QHside.insert(number,mol.list[number]);
-                frame.mem.upside->QHside[number].setSide(1);
+                frame.mem.leaflets["upside"]->QHside.insert(number,mol.list[number]);
+                frame.mem.leaflets["upside"]->QHside[number].setSide(1);
             }
 
         }
@@ -209,14 +209,14 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
         {
             for (int k = 0 ; k < frame.molecules[i].included.size();k++)
             {
-                frame.mem.downside->QHside[frame.molecules[i].included[k]] = mol.getAtom(frame.molecules[i].included[k]);
-                frame.mem.downside->QHside[frame.molecules[i].included[k]].setSide(0);
+                frame.mem.leaflets["downside"]->QHside[frame.molecules[i].included[k]] = mol.getAtom(frame.molecules[i].included[k]);
+                frame.mem.leaflets["downside"]->QHside[frame.molecules[i].included[k]].setSide(0);
             }
         }
     }
 
-    frame.mem.upside->framenr = frame.nr;
-    frame.mem.downside->framenr = frame.nr;
+    frame.mem.leaflets["upside"]->framenr = frame.nr;
+    frame.mem.leaflets["downside"]->framenr = frame.nr;
     frame.mem.time = double(time);
     // qDebug()<<frame.nr;
     out.insert(frame.nr,frame.mem);

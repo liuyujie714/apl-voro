@@ -3,6 +3,7 @@
 
 #include <QtWidgets>
 #include "io/pdb/pdbreader.h"
+#include "data/constants.hpp"
 
 class ProjectWizardPage : public QWizardPage
 {
@@ -10,6 +11,7 @@ class ProjectWizardPage : public QWizardPage
 public:
     ProjectWizardPage(QWidget *parent);
     bool isComplete() const override;
+    int nextId() const override;
 
 private:
     void ui_setup();
@@ -26,8 +28,6 @@ private:
 private slots:
     void load(int type);
     void set_cryst();
-//    void something();
-
 };
 
 #endif // PROJECTWIZARDPAGE_HPP

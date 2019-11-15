@@ -1,6 +1,7 @@
 SOURCES += gui/CustomRubberBand.cpp \
     $$PWD/membranehandlerwidget.cpp \
     $$PWD/projectwizardpage.cpp \
+    $$PWD/wizardtreewidget.cpp \
            gui/propertywindow.cpp \
            gui/allproperties.cpp \
            gui/selectedprops.cpp \
@@ -26,6 +27,7 @@ SOURCES += gui/CustomRubberBand.cpp \
 HEADERS += gui/CustomRubberBand.h \
     $$PWD/membranehandlerwidget.hpp \
     $$PWD/projectwizardpage.hpp \
+    $$PWD/wizardtreewidget.hpp \
            gui/propertywindow.h \
            gui/allproperties.h \
            gui/selectedprops.h \

@@ -40,13 +40,13 @@ Membran::Membran()
 }
 
 
-void Membran::makeVoronoi(int &a, int mode, bool vdwcheck, double upright, double downright)
+void Membran::makeVoronoi(int a, int mode, bool vdwcheck, double upright, double downright)
 {
     double X = this->maxX;
     double Y = this->maxY;
 
-    leaflets["upside"]->graphit(a,X,Y,protein, vdwcheck, upright, downright);
-    leaflets["downside"]->graphit(a,X,Y,protein,vdwcheck, upright, downright);
+    leaflets["upside"]->graphit(a, X, Y, protein, vdwcheck, upright, downright);
+    leaflets["downside"]->graphit(a, X, Y, protein,vdwcheck, upright, downright);
 
     protein.clear();
     calcThickness(mode, leaflets["upside"], leaflets["downside"]);

@@ -48,7 +48,7 @@ public:
 
     void addSites(std::vector<Atom> alist, int &a);
 
-    void makeVoronoi(int &a,int mode, bool vdwcheck, double upright, double downright);
+    void makeVoronoi(int a,int mode, bool vdwcheck, double upright, double downright);
 
     void calcThickness(int mode, Layer *upside, Layer *downside);
 

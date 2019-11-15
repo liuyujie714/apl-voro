@@ -24,25 +24,16 @@
 controllerWidget::controllerWidget(QWidget *parent)
     :QFrame (parent)
 {
-
-   setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
-   setLineWidth(3);
-   setMidLineWidth(3);
-
-   setMaximumHeight(80);
-   setMinimumHeight(80);
-
-
-
+    setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
+    setLineWidth(3);
+    setMidLineWidth(3);
+    setMaximumHeight(80);
+    setMinimumHeight(80);
     maxframes = 0;
-
     time = 5001;
 
     timer = new QTimer(this);
-
     connect(timer, SIGNAL(timeout()), this, SLOT(SliderUpdate()));
-
-
 
     frameSlider = new QSlider;
     frameSlider->setFocusPolicy(Qt::StrongFocus);
@@ -54,9 +45,6 @@ controllerWidget::controllerWidget(QWidget *parent)
     frameSlider->setTickInterval(1);
     frameSlider->setDisabled(true);
 
-
-
-
     framechooser = new QSpinBox;
     framechooser->setFocusPolicy(Qt::StrongFocus);
     framechooser->setMinimum(0);
@@ -64,16 +52,14 @@ controllerWidget::controllerWidget(QWidget *parent)
     framechooser->setDisabled(true);
 
     play = new QToolButton(this);
-    play->setIconSize(QSize(30,30));
-    play->setFixedSize(32,32);
+    play->setIconSize(QSize(30, 30));
+    play->setFixedSize(32, 32);
 
     play->setObjectName(QString::fromUtf8("play"));
     play->setIcon(QIcon(QPixmap(":img/play.png")));
     play->setFocusPolicy(Qt::StrongFocus);
     play->setStyleSheet("QToolButton { border: none }");
     play->setDisabled(true);
-
-   // play->setText("Play");
 
     pause = new QToolButton(this);
     pause->setIconSize(QSize(30,30));
@@ -82,11 +68,8 @@ controllerWidget::controllerWidget(QWidget *parent)
     pause->setDisabled(true);
     pause->setStyleSheet("QToolButton { border: none }");
 
-
     pause->setObjectName(QString::fromUtf8("pause"));
     pause->setIcon(QIcon(QPixmap(":img/pause.png")));
-
-   // pause->setText("Pause");
 
     speedSlider = new QSlider;
     speedSlider->setOrientation(Qt::Horizontal);
@@ -96,24 +79,18 @@ controllerWidget::controllerWidget(QWidget *parent)
     speedSlider->setTickInterval(100);
     speedSlider->setValue(2000);
 
-
     QGridLayout *controllerLayout = new QGridLayout(this);
-    controllerLayout->addWidget(play,0,0);//,Qt::AlignLeft);
-    controllerLayout->addWidget(pause,0,1);
-    controllerLayout->addWidget(frameSlider,0,2,1,4,0);//,Qt::AlignCenter);
-    controllerLayout->addWidget(framechooser,0,6);//,Qt::AlignRight);
-    controllerLayout->addWidget(speedSlider,1,3,1,2,0);
+    controllerLayout->addWidget(play, 0, 0);
+    controllerLayout->addWidget(pause, 0, 1);
+    controllerLayout->addWidget(frameSlider, 0, 2, 1, 4, nullptr);
+    controllerLayout->addWidget(framechooser,0,6);
+    controllerLayout->addWidget(speedSlider, 1, 3, 1, 2, nullptr);
     setLayout(controllerLayout);
 
     connect(frameSlider,SIGNAL(valueChanged(int)),this,SLOT(setChooser()));
-
     connect(framechooser,SIGNAL(valueChanged(int)),this,SLOT(setScene()));
-
     connect(play,SIGNAL(clicked()),this,SLOT(startSlider()));
-
     connect(pause,SIGNAL(clicked()),this,SLOT(stopSlider()));
-
-
 }
 
 
@@ -143,36 +120,29 @@ void controllerWidget::setScene()
     frameSlider->blockSignals(false);
 
 }
+
+
 void controllerWidget::startSlider()
 {
-
         timer->start(time-speedSlider->value());
-
-
 }
+
+
 void controllerWidget::stopSlider()
 {
     timer->stop();
 
 }
 
+
 void controllerWidget::SliderUpdate()
 {
-
     if(frameSlider->value()==maxframes)
-    {
         timer->stop();
 
-    }
     else
     {
-
-     frameSlider->setValue(frameSlider->value()+1);
-
-
-    timer->start(time-speedSlider->value());
-
+        frameSlider->setValue(frameSlider->value()+1);
+        timer->start(time-speedSlider->value());
     }
-
-
 }

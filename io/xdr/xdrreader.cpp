@@ -12,6 +12,8 @@ Xdrreader::Xdrreader(char* pathline, int firstFrame, int stride, int lastFrame)
     this->stride = stride;
     this->lastFrame = lastFrame;
 }
+
+
 double Xdrreader::Round(double Zahl, int Stellen)
 {
     double v[] = { 1, 10, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8 };
@@ -22,9 +24,6 @@ double Xdrreader::Round(double Zahl, int Stellen)
 
 void Xdrreader::read(QHash<int, Membran> *_tlist, std::vector<Molecule> *_molecules, QHash< QString, QHash< int, Atom> > *_protein)
 {
-
-
-
     //tlist =_tlist;
     molecules = _molecules;
     protein = _protein;

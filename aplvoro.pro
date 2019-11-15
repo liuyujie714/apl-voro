@@ -7,6 +7,7 @@
 
 
 include(coredata/core.pri)
+include(data/data.pri)
 include(geom/geom.pri)
 include(io/pdb/io_pdb.pri)
 include(io/xml/io_xml.pri)
@@ -37,6 +38,7 @@ QMAKE_CC = gcc-4.7
 QMAKE_CXX = g++-4.7
 }
 SOURCES += main.cpp \
+    commandlineparser.cpp
 
 
 
@@ -226,4 +228,7 @@ INSTALLS += manpage
 
 DISTFILES += \
     img/scale_markings.png
+
+HEADERS += \
+    commandlineparser.hpp
 

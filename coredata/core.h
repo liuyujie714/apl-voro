@@ -22,14 +22,16 @@
 
 #ifndef CORE_H
 #define CORE_H
-#include "atom.h"
-#include "io/pdb/pdbreader.h"
-#include "molecule.h"
-#include "membran.h"
 #include <QDataStream>
 #include <QVector>
 #include <QProgressBar>
-
+#include <QFile>
+#include "atom.h"
+#include "io/pdb/pdbreader.h"
+#include "io/ndx/index_parser.hpp"
+#include "molecule.h"
+#include "membran.h"
+#include "data/setup_parameters.hpp"
 
 
 /*!
@@ -39,43 +41,18 @@
 class core
 {
 public:
-
-
-/*!
- \brief Constructor
-
-*/
     core();
-
-    /*!
-     \brief All datafields wil be cleared and/or deleted.
-
-    */
+    core(setup_parameters setup_params);
     void clear();
 
-    /*!
-     \brief
-
-     \param stream
-     \param c
-     \return QDataStream &operator
-    */
     friend QDataStream &operator<<(QDataStream &stream, const core &c)
     {
-
         stream << c.framemembrans<<c.ALLupsideAnumbers<<c.ALLdownsideAnumbers<<c.residues["upside"]<<c.residues["downside"];
         stream << c.max_thickness["upside"] << c.min_thickness["upside"] << c.max_area["upside"] << c.min_area["upside"]
                 << c.max_thickness["downside"] << c.min_thickness["downside"] << c.max_area["downside"] << c.min_area["downside"];
         return stream;
     }
 
-    /*!
-     \brief
-
-     \param stream
-     \param c
-     \return QDataStream &operator >>
-    */
     friend QDataStream &operator>>(QDataStream &stream,core &c)
     {
         stream  >> c.framemembrans>>c.ALLupsideAnumbers>>c.ALLdownsideAnumbers>>c.residues["upside"]>>c.residues["downside"];
@@ -86,29 +63,28 @@ public:
     }
 
 
-    int offset;  /*!< The pbc offset used for the calculation of the  Delaunay triangulation */
-    Pdbreader *reader; /*!< The PDB Reading class */
+    Pdbreader *reader;  /*!< The PDB Reading class */
     int vdwcheck;  /*!< Indicator if van der Waals radii are used */
     double uprighttpm, downrighttpm;   /*!< Absolute values if not vdwcheck */
     QHash<int,Membran> framemembrans;   /*!< Absolute values if not vdwcheck */
     QHash<int,QList<int> > selectionIndex;
-    std::vector<Molecule> mlist;   /*!< TODO */
-    QList<int> ALLupsideAnumbers;   /*!< TODO */
-    QList<int> ALLdownsideAnumbers;   /*!< TODO */
-    QStringList Upresidues;   /*!< TODO */
-    QStringList Downresidues;   /*!< TODO */
+    std::vector<Molecule> mlist;
+    QList<int> ALLupsideAnumbers;
+    QList<int> ALLdownsideAnumbers;
+    QStringList Upresidues;
+    QStringList Downresidues;
 
     QHash<QString, QStringList> residues;
 
-    QStringList UpLipids;   /*!< TODO */
-    QStringList DownLipids;   /*!< TODO */
+    QStringList UpLipids;
+    QStringList DownLipids;
 
     QHash<QString, QStringList> lipids;
 
-    QStringList peptidenames;   /*!< TODO */
-    QHash<QString,QList<int> > peptides;   /*!< TODO */
-    QHash<QString, QHash<int, Atom> >protein;   /*!< TODO */
-    QHash<QString, double> vdwradii;   /*!< TODO */
+    QStringList peptidenames;
+    QHash<QString,QList<int> > peptides;
+    QHash<QString, QHash<int, Atom> >protein;
+    QHash<QString, double> vdwradii;
     int firstFrame, stride, lastFrame;
     /*!
      \brief Depecated
@@ -117,92 +93,34 @@ public:
     void precalculate3dplots();
     void setPreselection();
 
-    const char *pathline;   /*!< TODO */
-    char* trrpath;   /*!< TODO */
-    int thickmode;   /*!< TODO */
+    const char *pathline;
+    char* trrpath;
+    int thickmode;
     QHash<QString, double> max_thickness,
                            min_thickness,
                            max_area,
-                           min_area; /*!< TODO */
-    std::string gracepath;   /*!< TODO */
-
-    /*!
-     \brief
-
-    */
+                           min_area;
+    std::string gracepath;
     void getAtoms();
-
-    /*!
-     \brief
-
-     \param residuename
-     \return bool
-    */
     bool known(QString residuename);
-
-    /*!
-     \brief
-
-     \param atomnames
-     \param maxX
-     \param maxY
-     \param maxZ
-    */
     void makeWorkingSet(std::vector<Atom> *atomnames,
                         double maxX,
                         double maxY,
                         double maxZ);
-
-    /*!
-     \brief
-
-     \param atoms
-     \param molecules
-     \param mem
-    */
-    void fillLayers(std::vector<Atom> &atoms,std::vector<Molecule> &molecules, Membran &mem);
-
-    /*!
-     \brief
-
-     \param atomnames
-     \param _maxX
-     \param _maxY
-     \param _maxZ
-    */
+    void fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem);
     void makeWorkingSetTrr(std::vector<Atom> *atomnames, double _maxX, double _maxY, double _maxZ);
-
-    /*!
-     \brief
-
-     \return bool
-    */
     bool getcontent( );
-
-    /*!
-     \brief
-
-    */
     void setGlobals();
     void set_leaflet_globals(QString leaflet_name);
 
-    /*!
-     \brief
 
-     \param fullpath
-    */
-    void setPath(QString fullpath);
-
-    /*!
-     \brief
-
-     \param Path
-    */
+    int offset;  /*!< The pbc offset used for the calculation of the  Delaunay triangulation */
     void setPathTrr(QString Path);
-
+    void setPath(QString fullpath);
     void setTrrLoadParameters(int firstFrame,
                               int stride,
                               int lastFrame);
+
 
     unsigned int* get_sync_frames();
     void set_sync_frames(unsigned int frame1,

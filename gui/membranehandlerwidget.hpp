@@ -33,11 +33,13 @@ private slots:
     void create_voronoi_view();
     void create_2d_view();
     void create_averages_view();
+    void create_properties_view();
 
 signals:
     void signal_voronoi_view(unsigned int memID);
     void signal_2d_view(unsigned int memID);
     void signal_averages_view(unsigned int memID);
+    void signal_properties_view(unsigned int memID);
 };
 
 #endif // MEMBRANEHANDLERWIDGET_HPP

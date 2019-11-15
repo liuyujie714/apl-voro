@@ -28,6 +28,19 @@ bool ProjectWizardPage::isComplete() const
 }
 
 
+int ProjectWizardPage::nextId() const
+{
+    /* This function determines which wizard page is next, depending
+     * on the information provided. If the user selects an index file,
+     * the next page will be the protein selection page. Otherwise the
+     * next page will be the lipid selection page.
+     */
+    if (index_path->text().isEmpty())
+        return lipid_selection;
+    return protein_selection;
+}
+
+
 void ProjectWizardPage::ui_setup()
 {
     /* Build the ui.
@@ -116,12 +129,18 @@ void ProjectWizardPage::ui_setup()
     base_param_vlayout->addWidget(new QLabel("Files:"));
     QGridLayout *file_select_grid = new QGridLayout();
     model_path = new QLineEdit(this);
+    model_path->setReadOnly(true);
+    model_path->setClearButtonEnabled(true);
     model_file_explorer_button = new QPushButton(this);
     model_file_explorer_button->setText("Model");
     index_path = new QLineEdit(this);
+    index_path->setReadOnly(true);
+    index_path->setClearButtonEnabled(true);
     index_file_explorer_button = new QPushButton(this);
     index_file_explorer_button->setText("Index");
     trajectory_path = new QLineEdit(this);
+    trajectory_path->setReadOnly(true);
+    trajectory_path->setClearButtonEnabled(true);
     trajectory_file_explorer_button = new QPushButton(this);
     trajectory_file_explorer_button->setText("Trajectory");
     file_select_grid->addWidget(model_path, 0, 0);
@@ -136,10 +155,25 @@ void ProjectWizardPage::ui_setup()
     base_param_vlayout->addWidget(file_select_frame);
     setLayout(base_param_vlayout);
 
-    registerField("cryst_x", x_spin_box, "value", SIGNAL(value_changed()));
-    registerField("cryst_y", y_spin_box, "value", SIGNAL(value_changed()));
-    registerField("cryst_z", z_spin_box, "value", SIGNAL(value_changed()));
+    /* QLineEdit boxes come with an integrated clear button.
+     * This button is disabled when QLineEdit is set to read only.
+     * The following code is a dirty hack to enable the clear button.
+     * But it might not be compatible with future versions of Qt.
+     */
+    QAction *clear_action;
+    clear_action = model_path->findChild<QAction*>();
+    if (clear_action)
+        clear_action->setEnabled(true);
+    clear_action = index_path->findChild<QAction*>();
+    if (clear_action)
+        clear_action->setEnabled(true);
+    clear_action = trajectory_path->findChild<QAction*>();
+    if (clear_action)
+        clear_action->setEnabled(true);
 
+    registerField("cryst_x", x_spin_box, "value");
+    registerField("cryst_y", y_spin_box, "value");
+    registerField("cryst_z", z_spin_box, "value");
     registerField("pbc_cutoff", cutoff_spin_box);
     registerField("thickness_algo", thickness_algorithm);
     registerField("first_frame", start_frame_spin_box);
@@ -147,7 +181,7 @@ void ProjectWizardPage::ui_setup()
     registerField("stride", stride_spin_box);
     registerField("model_path", model_path);
     registerField("trajectory_path", trajectory_path);
-    registerField("protein_index_path", index_path);
+    registerField("index_path", index_path);
 }
 
 
@@ -246,17 +280,3 @@ void ProjectWizardPage::set_cryst()
         }
     }
 }
-
-
-//void ProjectWizardPage::something()
-//{
-//    if (cryst1_check_box->checkState() == Qt::Checked)
-//    {
-//        Pdbreader *reader = new Pdbreader(model_path->text());
-//        double x_cryst, y_cryst, z_cryst;
-//        reader->getBox(x_cryst, y_cryst, z_cryst);
-//        x_spin_box->setValue(x_cryst);
-//        y_spin_box->setValue(y_cryst);
-//        z_spin_box->setValue(z_cryst);
-//    }
-//}

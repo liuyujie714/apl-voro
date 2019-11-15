@@ -1,10 +1,9 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include <QtGui>
-#if QT_VERSION >= 0x050000
+
 #include <QtWidgets>
-#endif
+
 #include <QDataStream>
 #include <QDesktopServices>
 #include <iostream>
@@ -30,7 +29,7 @@
 #include "gui/customtree.h"
 #include "gui/voronoiview.h"
 #include "gui/controllerwidget.h"
-
+#include "data/setup_parameters.hpp"
 
 #include "io/xml/writesavexml.h"
 #include "gui/indextree.h"
@@ -56,122 +55,72 @@ public:
     MainWindow();
 
     void addcore(core &c);
-    void display_fromTerminal(std::vector<Atom> &atomlist,float box_x,float box_y,float box_z, int val);
-    QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> > d_curvesAreaUPSIDE,d_curvesThickUPSIDE, d_curvesNBUPSIDE,d_curvesSumAreaUPSIDE,d_curvesAreaDOWNSIDE,d_curvesThickDOWNSIDE, d_curvesNBDOWNSIDE,d_curvesSumAreaDOWNSIDE; /*!< TODO */
-    int choose;  /*!< TODO */
-    QHash<QString,Critall > upcriterias; /*!< TODO */
-    QHash<QString,Critall > downcriterias;  /*!< TODO */
+
+    QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*>>
+        d_curvesAreaUPSIDE,
+        d_curvesThickUPSIDE,
+        d_curvesNBUPSIDE,
+        d_curvesSumAreaUPSIDE,
+        d_curvesAreaDOWNSIDE,
+        d_curvesThickDOWNSIDE,
+        d_curvesNBDOWNSIDE,
+        d_curvesSumAreaDOWNSIDE;
+    QHash<QString, Critall> upcriterias;
+    QHash<QString, Critall> downcriterias;
 
 
-public slots:
-
-    void startover(unsigned int memID);
-
-private slots:
-
-    void show_voronoi_view(unsigned int memID);
-    void show_averages_table(unsigned int memID);
-    void show_2d_plot();
-    void read_selection_file();
-    void aboutdialog();
-    void setupProject();
-    void projectcreated(QString pdb,
-                        QString xtc,
-                        QString index,
-                        int off,
-                        int modus,
-                        double x,
-                        double y,
-                        double z,
-                        int firstFrame,
-                        int stride,
-                        int lastFrame);
-    void setPWSelection(int a);
-    void addPlot(int x, unsigned int memID);
-    void toggleAntialiasing();
-    void getSites();
-    void showtable();
-    void selectionMade();
-    void LoadSaved();
-    void SaveitAs();
-    void showProperties(bool checked);
-    void showActualFrameProps();
-    void showSelectedFrameProps();
-    void showManual();
-    void tableclosed();
-    void propertiesclosed();
-    void setColoringMethod();
-    void show_2D_plottingWindow(bool a);
-    void update2dplottingwindow(int side);
-    void showPlot3dWindow(bool a, unsigned int memID);
-    void plot3dclosed();
-    void plot2dclosed();
-    void updatePlot3dWindow(int a);
-    void downvoroclosed();
-    void  updatecrit(int side);
-    void setProteinoptions(int vdw, double upright, double downright);
 
 
 private:
-    void populateScene(QHash<int, Membran> frames);
     void filltables(QVector<Membran> framemems);
     void tableSelectSave();
     void add_widget_to_list();
     void closeEvent(QCloseEvent *event);
     bool maybeSave();
     int doprecalculate;
+    int choose;
 
     QWidget *mytable, *mytree, *resultTreewidget;
     QMenuBar *menuBar;
-    QMenu *filemenu,*optionmenu, *helpmenu,*windowmenu,*plottingMenu, *ImportMenu; /*!< TODO */
+    QMenu *filemenu,
+          *optionmenu,
+          *helpmenu,
+          *windowmenu,
+          *plottingMenu,
+          *ImportMenu;
     QAction  *openAct,
              *quit,
              *read_selection,
-             *antialiasingAct,
-             *showtableAct,
              *about,
              *propertiesAct,
              *manualhelp,
              *show2dPlot,
-             *show3dPlot,
-             *showDownside;
+             *show3dPlot;
 
     QList<int> Upsidenumbers, Downsidenumbers;
-    PlottingWidget2d *plotwindow;
     PlottingMenueWindow *pw;
     Plotwindow3D *plot3dwindow;
 
-    QListWidget *openMembranesList; // A list view containing an overview of opened membranes.
+    // A list view containing an overview of opened membranes.
+    QListWidget *openMembranesList;
     QMainWindow *central_dock_area;
 
     core *mycore;
     QHash<unsigned int, core*> coreHashList;
-    Indextree *indextree;
+
     QList<Voronoiview*> VoronoiList; // List handling all voronoi views.
     QList<Tableviewer*> TableList;
     QList<Plot2DWindow*> PlotList;
-    controllerWidget *controller; // Play the simulation or select specific frames
-    Treeviewer *moleculeTree;
-    PropertyWindow *PropertiesTables;
-    Tableviewer *tables;
-    Projectwindow *startProject;
-    QPushButton *run;
-    int framenum;
-    double BoxX, BoxY,BoxZ;
-    unsigned int next_memID; //ID for each loaded membrane. Increases every time a new membrane is loaded.
-    QString path;
-    QList<QString> names;
-    QVBoxLayout *view1Layout, *viewslayout ,*view2Layout,*treelayout;
-    QHBoxLayout *view1andtree,*view2andtree,*labellayout;
-    QGridLayout *controllerLayout;
-    QFrame *view2Frame,*view1Frame,*controllers;
+    QList<PropertyWindow*> properties_list;
 
+    controllerWidget *controller; // Play the simulation or select specific frames
+    int framenum;
+    // ID for each loaded membrane. Increases every time a new membrane is loaded.
+    unsigned int next_memID;
 
     void clear();
     void setupMenue();
-    void setupviews();
     void setupConnections();
-    void setupWidgets();
     void setCellColorsByType();
     void setCellColorsByArea(Membran *a, double offset);
     void setCellColorsByThickness(Membran *a,double offset);
@@ -186,5 +135,30 @@ private:
       * Update one voronoi view.
       */
      void update_voronoi(Voronoiview *v);
+
+private slots:
+    void show_voronoi_view(unsigned int memID);
+    void show_averages_table(unsigned int memID);
+    void show_2d_plot();
+    void show_properties(unsigned int memID);
+
+    void read_selection_file();
+    void aboutdialog();
+    void setupProject();
+    void create_project(setup_parameters setup_params);
+    void setPWSelection(int a);
+    void addPlot(int x, unsigned int memID);
+    void LoadSaved();
+    void SaveitAs();
+    void showManual();
+    void propertiesclosed();
+    void setColoringMethod();
+    void show_2D_plottingWindow(bool a);
+    void update2dplottingwindow(int side);
+    void showPlot3dWindow(bool a, unsigned int memID);
+    void plot3dclosed();
+    void plot2dclosed();
+    void updatePlot3dWindow(int a);
+    void updatecrit(int side);
 };
 #endif

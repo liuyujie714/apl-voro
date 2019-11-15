@@ -2,8 +2,6 @@
 #define XDRREADER_H
 #include <QtGlobal>
 
-
-
 #include <mutex>
 #include <thread>
 #include <condition_variable>
@@ -20,21 +18,17 @@
 #include "io/xdr/xdrfile.h"
 #include "io/xdr/xdrfile_trr.h"
 #include "io/xdr/xdrfile_xtc.h"
-
 #include "coredata/atom.h"
 #include "coredata/molecule.h"
 #include "coredata/membran.h"
-
 #include "io/xdr/ThreadQueue.h"
-
-
 
 
 struct Frame
 {
-    Membran mem; /**< TODO */ /*!< TODO */
-    QVector<QVector3D> vec; /**< TODO */ /*!< TODO */
-    int nr; /**< TODO */ /*!< TODO */
+    Membran mem;
+    QVector<QVector3D> vec;
+    int nr;
     std::vector<Molecule> molecules;
     int res;
     qreal getX(int num)
@@ -51,92 +45,32 @@ struct Frame
     }
 };
 
-/**
- * @brief
- *
- */
-/*!
- \brief
-
-*/
 class Xdrreader
 {
 public:
-/**
- * @brief
- *
- * @param pathline
- */
-/*!
- \brief
-
- \param pathline
-*/
     Xdrreader(char *pathline, int firstFrame, int stride, int lastFrame);
-
-    /*!
-     \brief
-
-     \param _tlist
-     \param _molecules
-     \param QHash<QString
-     \param QHash<int
-     \param _protein
-    */
     void read(QHash<int,Membran> *_tlist, std::vector<Molecule> *_molecules, QHash<QString, QHash<int, Atom> > *_protein);
-
-
-    /*!
-     \brief
-
-     \param Zahl
-     \param Stellen
-     \return double
-    */
     double Round(double Zahl, int Stellen) ;
 
-    char *path; /*!< TODO */
-    int result;  /*!< TODO */
-    int natoms; /*!< TODO */
-    int nframes;  /*!< TODO */
-    float time; /*!< TODO */
-    XDRFILE *xd; /*!< TODO */
-    rvec *x; /*!< TODO */
-    int step;  /*!< TODO */
-    float lambda;  /*!< TODO */
-    matrix box; /*!< TODO */
+    int result;
+    int natoms;
+    int nframes;
+    float time;
+    XDRFILE *xd;
+    rvec *x;
+    int step;
+    float lambda;
+    matrix box;
+    QHash<QString,QHash< int, Atom> > *protein;
+    std::vector<Molecule> *molecules;
 
-
-
-
-
-   // QHash<int,Membran> *tlist; /*!< TODO */
-    QHash<QString,QHash< int, Atom> > *protein; /*!< TODO */
-    std::vector<Molecule> *molecules; /*!< TODO */
 private:
-
-    int framenumber; /**< TODO */ /*!< TODO */
+    char *path;
+    int framenumber;
     int notified;
     int firstFrame, stride, lastFrame;
     void producer(threadsafe_queue<Frame> &queue, QString ending);
     void consumer(threadsafe_queue<Frame> &queue, QHash<int,Membran> &out);
-
-/**
- * @brief
- *
- * @param frame
- */
-/*!
- \brief
-
- \param frame
-*/
-void processdata(Frame &frame, QHash<int,Membran> &out);
-
-/*
-void preparedata(std::string ending);
-*/
-
-
+    void processdata(Frame &frame, QHash<int,Membran> &out);
 };
 #endif // XDRREADER_H

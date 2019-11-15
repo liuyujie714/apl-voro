@@ -58,13 +58,96 @@ core::core()
 }
 
 
+core::core(setup_parameters setup_params)
+{
+    leaflet_names.push_back("upside");
+    leaflet_names.push_back("downside");
+    offset = 0;
+    reader = new Pdbreader();
+    framemembrans.clear();
+    ALLupsideAnumbers.reserve(1);
+    // VDW radii in angstrom
+    vdwradii.insert("H",1.1);
+    vdwradii.insert("B",1.92);
+    vdwradii.insert("C",1.70);
+    vdwradii.insert("N",1.55);
+    vdwradii.insert("O",1.52);
+    vdwradii.insert("F",1.47);
+    vdwradii.insert("S",1.80);
+    vdwradii.insert("P",1.80);
+    vdwradii.insert("I",1.98);
+    vdwradii.insert("Na",2.27);
+    vdwradii.insert("Ca",2.31);
+    sync_frames[0] = 0;
+    sync_frames[1] = 0;
+
+    if (!setup_params.index.isEmpty())
+    {
+        QFile index_file;
+        index_file.setFileName(setup_params.index);
+        index_parser *ndx_parser = new index_parser(index_file);
+        for (int i = 0; i < setup_params.protein_names.length(); i++)
+            ndx_parser->get_content_section(&peptides, setup_params.protein_names[i]);
+        delete  ndx_parser;
+        ndx_parser = nullptr;
+    }
+
+    vdwcheck = setup_params.vdw_check;
+    uprighttpm = setup_params.upright;
+    downrighttpm = setup_params.upright;
+
+    reader->setPath(setup_params.pdb);
+    setPathTrr(setup_params.trj);
+    firstFrame = setup_params.first_frame;
+    stride = setup_params.stride;
+    lastFrame = setup_params.last_frame;
+    offset = setup_params.pbc_cutoff;
+    thickmode = setup_params.modus;
+
+    // Convert box dimensions from nm to angstrom
+    double x_box = setup_params.x_box * 10;
+    double y_box = setup_params.y_box * 10;
+    double z_box = setup_params.z_box * 10;
+
+    std::vector<Atom> atoms;
+    for (int i = 0; i < setup_params.key_atoms.length(); i++)
+    {
+        QString residue_name = setup_params.key_atoms[i].split(" ")[0];
+        QString atom_name = setup_params.key_atoms[i].split(" ")[1];
+        Atom key_atom;
+        key_atom.setResname(residue_name);
+        key_atom.setName(atom_name);
+        atoms.push_back(key_atom);
+    }
+
+    if (setup_params.trj.isEmpty())
+        makeWorkingSet(&atoms, x_box, y_box, z_box);
+    else
+        makeWorkingSetTrr(&atoms, x_box, y_box, z_box);
+
+    int size = framemembrans.size();
+    sync_frames[1] = unsigned(size - 1);
+
+    #pragma omp parallel for
+    for(int i = 0 ; i< size; i++)
+    {
+        framemembrans[i].makeVoronoi(offset,
+                                     thickmode,
+                                     vdwcheck,
+                                     uprighttpm,
+                                     downrighttpm);
+    }
+    getAtoms();
+    setGlobals();
+}
+
+
 void core::clear()
 {
     if(reader == nullptr)
         delete(reader);
     reader = new Pdbreader();
     framemembrans.clear();
-   // framemembrans.resize(0);
 
     mlist.clear();
     mlist.resize(0);
@@ -105,6 +188,8 @@ void core::getAtoms()
          }
          residues[leaflet_names[i]] = stringset.toList();
          lipids[leaflet_names[i]] = stringlip.toList();
+         stringset.clear();
+         stringlip.clear();
     }
     peptidenames = protein.keys();
 }
@@ -137,7 +222,7 @@ void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
     maxZ =_maxZ;
     Membran *framemem = new Membran();
 
-    reader->getWorkingset(*atoms,molecules,vdwradii);
+    reader->getWorkingset(*atoms, molecules, vdwradii);
     if(peptides.size()>0)
     {
         QHash<QString, QList<int> > :: iterator it;
@@ -171,100 +256,81 @@ void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
 }
 
 
-//decide wether Atom is on the Upperside or Downside of the Membran an Fill the HASHMAP and NUMBERLISTS
-
 void core::fillLayers(std::vector<Atom> &atoms,std::vector<Molecule> &molecules, Membran &mem)
 {
+    /* Decide wether Atom is on the Upperside or Downside of the
+     * Membran an Fill the HASHMAP and NUMBERLISTS. Decision is made
+     * based on lipid orientation.
+     */
     int sideindex;
-    for(unsigned int i = 0; i<molecules.size(); i++ )//////iiiii
+    for(unsigned int i = 0; i<molecules.size(); i++ )
     {
+        sideindex = molecules[i].detectSide(); //0=downside, 1 = upside
 
-            sideindex = molecules[i].detectSide(); //0=downside, 1 = upside
-
-        //int a = molecules[i].list.size();
         QList<int> keys = molecules[i].list.keys();
-         qSort(keys.begin(), keys.end());
+        qSort(keys.begin(), keys.end());
         for(int i2 = 0; i2< keys.size(); i2++)
         {
             for(unsigned int i3 = 0; i3 < atoms.size(); i3++)
             {
-
-               QString molname1(((molecules[i].list[keys[i2]]).getResname()));
-
-                QString molname2((((atoms)[i3]).getResname()));
+                QString molname1(((molecules[i].list[keys[i2]]).getResname()));
+                QString molname2(((atoms)[i3].getResname()));
                 QString aname1((molecules[i].list[keys[i2]]).getName());
                 QString aname2(((atoms)[i3]).getName());
-
                 if(molname1.compare(molname2) == 0 && aname1.compare(aname2)== 0)
                 {
-
                     if(sideindex ==0)
-                       {
-                           Atom a = molecules[i].list[keys[i2]];
-                           molecules[i].included.push_back(a.getNumber());
-                           a.setSide(0);
-
-                         //  mem.downside->side.push_back(a);
-                           ///Try MAP
-                           mem.leaflets["downside"]->QHside[a.getNumber()]=a;
-                           //downsideAnumbers.push_back(a.getNumber());
-
-                       }
+                    {
+                        Atom a = molecules[i].list[keys[i2]];
+                        molecules[i].included.push_back(a.getNumber());
+                        a.setSide(0);
+                        mem.leaflets["downside"]->QHside[a.getNumber()]=a;
+                    }
                     if(sideindex ==1)
                     {
                         Atom a = molecules[i].list[keys[i2]];
                         molecules[i].included.push_back(a.getNumber());
                         a.setSide(1);
-
-
-                     //   mem.upside->side.push_back(a);
-                        ///Try MAP
                         mem.leaflets["upside"]->QHside[a.getNumber()]=a;
-                        //upsideAnumbers.push_back(a.getNumber());
                     }
                 }
             }
         }
-
     }
-
 }
+
 
 void core::makeWorkingSet(std::vector<Atom> *atoms, double _maxX, double _maxY, double _maxZ)
 {
-
     std::vector<Molecule> molecules;
-
-    reader->getWorkingset(*atoms,molecules,vdwradii);
+    reader->getWorkingset(*atoms, molecules, vdwradii);
     Membran *mem = new Membran();
 
     if(peptides.size()>0)
     {
-     QHash<QString, QList<int> > :: iterator it;
-     int id = 100000;
-     for(it=peptides.begin(); it != peptides.end(); it++)
-     {     id ++;
-           QHash<int,Atom>atomlist;
-           reader->getIndexedProtein(it.key(), it.value(), atomlist, vdwradii);
-           mem->protein.insert(it.key(),atomlist);
-           protein.insert(it.key(),atomlist);
-
-     }
-
+        QHash<QString, QList<int> > :: iterator it;
+        int id = 100000;
+        for(it=peptides.begin(); it != peptides.end(); it++)
+        {
+            id ++;
+            QHash<int,Atom>atomlist;
+            reader->getIndexedProtein(it.key(), it.value(), atomlist, vdwradii);
+            mem->protein.insert(it.key(),atomlist);
+            protein.insert(it.key(),atomlist);
+        }
     }
+    mem->maxX=_maxX;
+    mem->maxY=_maxY;
+    mem->maxZ=_maxZ;
 
-   mem->maxX=_maxX;
-   mem->maxY=_maxY;
-   mem->maxZ=_maxZ;
+    fillLayers(*atoms, molecules, *mem);
 
-   fillLayers(*atoms,molecules,*mem);
+    framemembrans.insert(0,*mem);
 
-   framemembrans.insert(0,*mem);//push_back(*mem);
-
-   if(reader == nullptr)
+    if(reader == nullptr)
        delete(reader);
 
-   delete(mem);
+    delete(mem);
 }
 
 
@@ -323,34 +389,34 @@ void core::set_leaflet_globals(QString leaflet_name)
 
 void core::precalculate3dplots()
 {
-//#pragma omp parallel for
     for(int i = 0 ; i < framemembrans.size();i++ )
-    {
         framemembrans[i].calculate3dplots();
-    }
 }
+
 
 void core::setPreselection()
 {
 #pragma omp parallel for
     for(int i = 0 ; i < framemembrans.size();i++ )
-    {   QHash<int, Atom>::iterator it;
+    {
+        QHash<int, Atom>::iterator it;
         QHash<int, Atom>::iterator it2;
         QList<int> il = selectionIndex[i];
-        for(it = framemembrans[i].leaflets["upside"]->QHside.begin(); it!=framemembrans[i].leaflets["upside"]->QHside.end();it++)
-           {
-             it.value().setpreselect(false);
+        for(it = framemembrans[i].leaflets["upside"]->QHside.begin();
+            it!=framemembrans[i].leaflets["upside"]->QHside.end();it++)
+        {
+            it.value().setpreselect(false);
             if(il.contains(it.value().getNumber()))
-               it.value().setpreselect(true);
-           }
-        for(it2 = framemembrans[i].leaflets["downside"]->QHside.begin(); it2!=framemembrans[i].leaflets["downside"]->QHside.end();it2++)
-           {
-             it2.value().setpreselect(false);
+                it.value().setpreselect(true);
+        }
+        for(it2 = framemembrans[i].leaflets["downside"]->QHside.begin();
+            it2!=framemembrans[i].leaflets["downside"]->QHside.end(); it2++)
+        {
+            it2.value().setpreselect(false);
             if(il.contains(it2.value().getNumber()))
                it2.value().setpreselect(true);
-           }
+        }
     }
-
 }
 
 

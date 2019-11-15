@@ -18,32 +18,50 @@
 #include <iostream>
 #include <fstream>
 #include <QFile>
+#include <QString>
+#include <QStringList>
 #include <QTextStream>
+
+using namespace std;
+
+struct molecule_atoms
+{
+    QString molecule_name;
+    QStringList atom_names;
+};
 
 
 class Pdbreader{
 
 public:
-        int mymolnumber;
-        Molecule *mymol;
-        QString moleculenamenew, moleculenameold;
+    int mymolnumber;
+    Molecule *mymol;
+    QString moleculenamenew, moleculenameold;
 
-        Pdbreader();
-        Pdbreader(QString path);
-        bool getBox(double &maxX, double &maxY,double &maxZ);
-        void setPath(QString path);
-        bool getList(std::vector<Molecule> &mlist, QList<int> numbers);
-        void getWorkingset(std::vector<Atom> &sets, std::vector<Molecule> &mem, const QHash<QString, double> &vdwradii);
-        bool known(std::vector<Molecule> &list,Molecule &m);
-        void getResidues(std::vector<Atom> &atoms, std::vector<Molecule> &tlist, const QHash<QString, double> &vdwradii);
-        void getProtein(QStringList proteins, std::vector<Molecule> &tlist, const QHash<QString, double> &vdwradii);
-        void getIndexedProtein(QString protein, QList<int> numbers , QHash<int,Atom> &atomlist, const QHash<QString, double> &vdwradii);
+    Pdbreader();
+    Pdbreader(QString path);
+    bool getBox(double &maxX, double &maxY,double &maxZ);
+    void setPath(QString path);
+    bool getList(vector<Molecule> &mlist, QList<int> numbers);
+    void getWorkingset(vector<Atom> &sets, vector<Molecule> &mem, const QHash<QString, double> &vdwradii);
+    bool known(vector<Molecule> &list,Molecule &m);
+    void getResidues(vector<Atom> &atoms,
+                     vector<Molecule> &tlist,
+                     const QHash<QString, double> &vdwradii);
+    void getProtein(QStringList proteins,
+                    vector<Molecule> &tlist,
+                    const QHash<QString, double> &vdwradii);
+    void getIndexedProtein(QString protein,
+                           QList<int> numbers,
+                           QHash<int, Atom> &atomlist,
+                           const QHash<QString, double> &vdwradii);
+    void get_single_molecules(vector<molecule_atoms> &molecule_list);
 
 private:
-    std::string linestartA;//= "ATOM"
-    std::string linestartB;// = "HETATOM"
+    string linestartA;  //= "ATOM"
+    string linestartB;  // = "HETATOM"
     QString path;
-    bool inreslist(std::vector<Atom> &atoms,QString resname);
+    bool inreslist(vector<Atom> &atoms,QString resname);
     bool inProtlist(QHash<int,QVector<Atom> > &proteins,QString resname);
 
 

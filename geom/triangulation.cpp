@@ -27,7 +27,9 @@
 Triangulation::Triangulation(const QPointF2D& a, const QPointF2D& b, const QPointF2D& c) // Initialize a subdivision to the triangle defined by the points a, b, c.
 {
 QPointF2D *da, *db, *dc;
-da = new QPointF2D(a), db = new QPointF2D(b), dc = new QPointF2D(c);
+da = new QPointF2D(a);
+db = new QPointF2D(b);
+dc = new QPointF2D(c);
 Edge* ea = Edge::make();
 
 
@@ -50,7 +52,7 @@ startingEdge = ea;
 // Additionally, the data pointers of the new edge are set.
 Edge* Triangulation::Connect(Edge* a, Edge* b)
 {
-Edge* e = Edge::make();;
+Edge* e = Edge::make();
 Edge::splice(e, a->Lnext());
 Edge::splice(e->Sym(), b);
 e->EndPoints(a->Dest(), b->Org());

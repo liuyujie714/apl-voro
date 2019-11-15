@@ -33,117 +33,27 @@
 class Molecule{
 
 private:
-        //const char *molname;
-
-        //int *number;
 
 public:
-    QHash<int,Atom> list; /*!< TODO */
-    QString molname;  /*!< TODO */
-    QVector<int>included;  /*!< TODO */
-    int number;  /*!< TODO */
-    int sideindex; /*!< TODO */
-
-/*!
- \brief
-
-*/
     Molecule();
+    Molecule(QString _name, int num, Atom x);
+    Molecule(std::string name, std::vector<Atom> atomlist, int a);
+    virtual ~Molecule();
 
-/*!
- \brief
-
- \param _name
- \param num
- \param x
-*/
-    Molecule(QString _name,int num,Atom x);
-
-/*!
- \brief
-
- \param name
- \param atomlist
- \param a
-*/
-    Molecule(std::string name, std::vector<Atom> atomlist,int a);
-
-   /*!
-    \brief
-
-   */
-   virtual ~Molecule();
-
-
-    /*!
-     \brief
-
-     \param x
-    */
+    QHash<int,Atom> list;
+    QString molname;
+    QVector<int>included;
+    int number;
+    int sideindex;
     virtual void addAtom(Atom x);
-
-    /*!
-     \brief
-
-     \param name
-    */
     void setName(QString name);
-
-    /*!
-     \brief
-
-     \return QString
-    */
     QString getName();
-
-    /*!
-     \brief
-
-     \return int
-    */
     virtual int getSize();
-
-    /*!
-     \brief
-
-     \return QString
-    */
     virtual QString getMolname();
-
-    /*!
-     \brief
-
-     \return int
-    */
     virtual int getMolnumber();
-
-    /*!
-     \brief
-
-     \param n
-     \return Atom
-    */
     virtual Atom& getAtom(int n);
-
-    /*!
-     \brief
-
-     \return Atom
-    */
     virtual Atom& getFirst();
-
-    /*!
-     \brief
-
-     \return Atom
-    */
     virtual Atom& getLast();
-
-     /*!
-      \brief
-
-      \return int
-     */
-     int detectSide();
-   };
+    int detectSide();
+};
 #endif

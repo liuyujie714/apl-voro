@@ -43,22 +43,13 @@ struct Criterion
 {
 
     bool isnot; /*!<  True if the criteria shoud be negated */
-
-    bool name,area,neighb,thick,select;  /*!< Identifier which kind of criterias schould be matched */
-
+    bool name, area, neighb, thick, select;  /*!< Identifier which kind of criterias schould be matched */
     QString resname; /*!<  residue name (Atom.getresname()) that should be matched */
-
     double d_val;  /*!< Thickness or area that shoud be matched */
-
     int intval;  /*!< number of neighbors that should be matched */
-
     bool boolval;
 
-    /*!
-     \brief constructor
-
-     */
-    Criterion() : isnot(false), name(false), area(false), neighb(false), thick(false),select(false)
+    Criterion() : isnot(false), name(false), area(false), neighb(false), thick(false), select(false)
             {
             }
 };
@@ -68,7 +59,6 @@ struct Criterion
  */
 struct Critall
 {
-
    bool and_or;  /*!< True if all criteria in the list schould be matched. False if only one needs to be matched. */
    QList<Criterion> critlist; /*!< TODO */
 };
@@ -80,17 +70,10 @@ struct Critall
  */
 struct PBCA
 {
-
     class QPointF p; /*!< The x/y position of an atom */
-
     class Atom *a; /*!< pointer to an atom the periodic image was created for */
-
-
     int number; /*!< atomnumber of the atom. */
-
     bool virtu; /*!< True if the position p is a periodic image */
-
-
 };
 
 /*!
@@ -101,33 +84,10 @@ class Atom
 {
 
 public:
-    /*!
-      \brief contructor
-     */
     Atom();
-    /*!
-      \brief contructor
-      \param a X Value
-      \param b Y Value
-     */
-
-  Atom(const double &a,const double &b);
-
-
-/*!
- \brief contructor
-
-      \param a X Value
-      \param b Y Value
-*/
+    Atom(const double &a,const double &b);
     Atom(const float &a,const float &b);
-
-     /*!
-      \brief destructor
-
-     */
-     ~Atom();
-
+    ~Atom();
 
     /*!
      \brief   operator used to store atom in a binary file.

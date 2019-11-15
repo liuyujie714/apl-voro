@@ -26,15 +26,16 @@
 #include<QTextStream>
 #include <QFile>
 
+
 class index_parser
 {
 public:
     index_parser(QFile &file);
-   bool get_content(QStringList *list);
-   bool get_content_section(QHash < QString, QList <int>  > *intlist, QString section);
-   bool isSection(QString section, QString line);
-   void get_index_selection(QHash < int, QList <int>  > *intlist,QFile &file, int size);
-   QFile *index_file;
+    bool get_content(QStringList *list);
+    bool get_content_section(QHash < QString, QList <int>  > *intlist, QString section);
+    bool isSection(QString section, QString line);
+    void get_index_selection(QHash < int, QList <int>  > *intlist,QFile &file, int size);
+    QFile *index_file;
 };
 
 #endif // INDEX_PARSER_HPP

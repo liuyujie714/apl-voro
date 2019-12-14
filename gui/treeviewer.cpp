@@ -30,6 +30,7 @@ LipidSelectionWizardPage::LipidSelectionWizardPage(QWizard *parent)
     connect(auto_select_button, SIGNAL(clicked()), this, SLOT(auto_select_key_atoms()));
     // Call the isComplete function when key atom selection changes.
     connect(moleculeTree, SIGNAL(itemChanged(QTreeWidgetItem*, int)), this, SIGNAL(completeChanged()));
+    connect(moleculeTree, SIGNAL(itemChanged(QTreeWidgetItem*, int)), this, SLOT(selection_preview(QTreeWidgetItem*, int)));
 }
 
 
@@ -79,7 +80,7 @@ bool LipidSelectionWizardPage::validatePage()
      * and send it via the project_setup_done signal
      */
     setup_parameters project_setup_data;
-
+    project_setup_data.name = field("name").toString();
     project_setup_data.x_box = field("cryst_x").toDouble();
     project_setup_data.y_box = field("cryst_y").toDouble();
     project_setup_data.z_box = field("cryst_z").toDouble();
@@ -95,7 +96,7 @@ bool LipidSelectionWizardPage::validatePage()
     if (parent->hasVisitedPage(protein_selection))
         project_setup_data.protein_names = field("protein_names").toStringList();
     project_setup_data.vdw_check = field("vdw_check").toInt();
-    project_setup_data.upright = field("upright").toInt();
+    project_setup_data.upright = field("upright").toDouble();
     project_setup_data.key_atoms = field("atom_list").toStringList();
     emit project_setup_done(project_setup_data);
     return true;
@@ -119,5 +120,27 @@ void LipidSelectionWizardPage::auto_select_key_atoms()
             (*iterator)->setCheckState(1, Qt::Checked);
         }
         iterator++;
+    }
+}
+
+
+void LipidSelectionWizardPage::selection_preview(QTreeWidgetItem *item, int column)
+{
+    /* Display the selected key atoms in each parent node.
+     */
+    if (item->parent() == nullptr)
+        return;
+
+    if (item->checkState(column) == Qt::Checked)
+    {
+        QString selected_key_atoms = item->parent()->text(1);
+        selected_key_atoms += item->text(0) + " ";
+        item->parent()->setText(1, selected_key_atoms);
+    }
+    else
+    {
+        QString selected_key_atoms = item->parent()->text(1);
+        selected_key_atoms.remove(item->text(0) + " ");
+        item->parent()->setText(1, selected_key_atoms);
     }
 }

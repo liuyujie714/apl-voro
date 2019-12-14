@@ -11,11 +11,12 @@ class Tableviewer : public QDockWidget
 {
     Q_OBJECT
 public:
-    Tableviewer(unsigned int m, QWidget *parent = nullptr);
-    void update(core *c);
+    Tableviewer(unsigned int m, core *c, QWidget *parent = nullptr);
+    void update();
     unsigned int get_mem_id();
 
 private:
+    core *table_core;
     QTabWidget *tablesUp;
     QTableView *Upside, *Downside;
     AverageAreasmodellUp *avgareamodelup;

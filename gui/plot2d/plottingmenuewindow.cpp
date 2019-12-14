@@ -1,10 +1,18 @@
 #include "gui/plot2d/plottingmenuewindow.h"
 #include <QDebug>
 
-PlottingMenueWindow::PlottingMenueWindow(QWidget *parent)
+PlottingMenueWindow::PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_list_, QWidget *parent)
     : QWidget(parent)
 {
+    core_hash_list = core_hash_list_;
     setWindowTitle("New Plot..");
+    project = new QComboBox(this);
+    for (QHash<unsigned int, core*>::iterator i = core_hash_list->begin(); i != core_hash_list->end(); i++)
+        project->addItem(i.value()->name(), i.key());
+
+    leaflet = new QComboBox(this);
+    leaflet->addItem("upside");
+    leaflet->addItem("downside");
 
     Y_Axis = new QComboBox(this);
     Y_Axis->addItem("Avg. Area");
@@ -22,29 +30,27 @@ PlottingMenueWindow::PlottingMenueWindow(QWidget *parent)
     color->setText(mycolor.name());
     color->setPalette(QPalette(mycolor));
     color->setAutoFillBackground(true);
-    colorchoose = new QPushButton(this);
+    QPushButton *colorchoose = new QPushButton(this);
     colorchoose->setText("Color");
-    connect(colorchoose,SIGNAL(clicked()),this,SLOT(setCOLOR()));
+    connect(colorchoose, SIGNAL(clicked()), this, SLOT(setCOLOR()));
 
     QFormLayout *formLayout = new QFormLayout;
 
+    formLayout->addRow("Project:", project);
+    formLayout->addRow("Leaflet:", leaflet);
     formLayout->addRow(tr("Y-Axis:"), Y_Axis);
     formLayout->addRow(tr("Data:"), Databox);
-    formLayout->addRow(color,colorchoose);
+    formLayout->addRow(color, colorchoose);
     formLayout->addRow(tr("Name"),thename);
-
 
     ChooseUpsideFile = new QPushButton(this);
     ChooseUpsideFile->setText("Save");
-
     closeB = new QPushButton(this);
     closeB->setText("Close");
-
 
     QHBoxLayout *buttonField = new QHBoxLayout;
     buttonField->addWidget(closeB);
     buttonField->addWidget(ChooseUpsideFile);
-
 
     QVBoxLayout *layout = new QVBoxLayout;
     layout->addLayout(formLayout);
@@ -52,8 +58,8 @@ PlottingMenueWindow::PlottingMenueWindow(QWidget *parent)
 
     setLayout(layout);
 
-    connect(ChooseUpsideFile,SIGNAL(clicked()),this,SLOT(chooseDir()));
-    connect(closeB,SIGNAL(clicked()),this,SLOT(closeit()));
+    connect(ChooseUpsideFile, SIGNAL(clicked()), this, SLOT(chooseDir()));
+    connect(closeB, SIGNAL(clicked()), this, SLOT(closeit()));
 }
 
 
@@ -67,7 +73,7 @@ void PlottingMenueWindow::sideChosen()
 {
     Databox->clear();
 
-    if(side==0)
+    if (side == 0)
     {
         Databox->addItem("All residues");
         Databox->addItem("Selection");
@@ -77,16 +83,15 @@ void PlottingMenueWindow::sideChosen()
             in += UpsideResidues[i];
             Databox->addItem(in);
         }
-
-        for(QHash<QString,Critall>::iterator it =  upcritlist->begin(); it != upcritlist->end(); it++ )
+        for (QHash<QString,Critall>::iterator it =  upcritlist->begin(); it != upcritlist->end(); it++ )
             Databox->addItem(it.key());
     }
-    if(side==1)
+    if (side == 1)
     {
         Databox->addItem("All residues");
         Databox->addItem("Selection");
 
-        for (int i = 0 ; i <  DownsideResidues.size(); i++)
+        for (int i = 0 ; i < DownsideResidues.size(); i++)
         {
             QString in("Resname: ");
             in += DownsideResidues[i];
@@ -95,7 +100,6 @@ void PlottingMenueWindow::sideChosen()
 
         for(QHash<QString,Critall>::iterator it =  downcritlist->begin(); it != downcritlist->end(); it++ )
             Databox->addItem(it.key());
-
     }
 }
 
@@ -103,16 +107,17 @@ void PlottingMenueWindow::sideChosen()
 void PlottingMenueWindow::setTimePlotAreaData(int Y_content)
 {
     QList<int> nums;
-    const int ArraySize= mycore->framemembrans.size();
+    core *mycore = (*core_hash_list)[project->currentData().toUInt()];
+    const int ArraySize = mycore->framemembrans.size();
 
     double X_VAL[ArraySize];
     double Y_VAL[ArraySize];
 
-    if (Y_content == 0) //ALL
+    if (Y_content == 0)  // ALL
     {
-        for (int j=0; j<ArraySize; j++)
+        for (int j = 0; j < ArraySize; j++)
         {
-            if (side ==0)//upside
+            if (side == 0)  // upside
             {
                 nums =  mycore->framemembrans[j].leaflets["upside"]->QHside.keys();
                 X_VAL[j] = j;
@@ -123,7 +128,7 @@ void PlottingMenueWindow::setTimePlotAreaData(int Y_content)
                 if (Y_Axis->currentIndex() == 2)
                      Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getSumAreaForList(nums);
             }
-            if (side ==1)//downside
+            if (side ==1)  // downside
             {
                 X_VAL[j] = j;
                 nums =  mycore->framemembrans[j].leaflets["downside"]->QHside.keys();
@@ -229,17 +234,17 @@ void PlottingMenueWindow::setTimePlotAreaData(int Y_content)
         if(Y_Axis->currentIndex() == 0)
         {
             d_curve->setYAxis(QwtPlot::yLeft);
-            d_curvesAreaDOWNSIDE->insert(graphname,qMakePair(d_curve,item));
+            d_curvesAreaDOWNSIDE->insert(graphname,qMakePair(d_curve, item));
         }
         if(Y_Axis->currentIndex() == 1)
         {
             d_curve->setYAxis(QwtPlot::yRight);
-            d_curvesThickDOWNSIDE->insert(graphname,qMakePair(d_curve,item));
+            d_curvesThickDOWNSIDE->insert(graphname,qMakePair(d_curve, item));
         }
         if(Y_Axis->currentIndex() == 2)
         {
             d_curve->setYAxis(QwtPlot::yLeft);
-            d_curvesSumAreaDOWNSIDE->insert(graphname,qMakePair(d_curve,item));
+            d_curvesSumAreaDOWNSIDE->insert(graphname,qMakePair(d_curve, item));
         }
     }
 }
@@ -254,107 +259,111 @@ void PlottingMenueWindow::createTimePlot()
 
 bool PlottingMenueWindow::valid()
 {
-    bool  alpha = true;
-    if(Databox->currentIndex() ==1)
-    {
-        if(side == 0 && Upsidenumbers->size() == 0)
-        {
-            QMessageBox msgBox;
-            msgBox.setText("There is no current Selection");
-            msgBox.exec();
-            alpha = false;
-        }
-        if(side == 1 && Downsidenumbers->size() == 0)
-        {
-            QMessageBox msgBox;
-            msgBox.setText("There is no current Selection");
-            msgBox.exec();
-            alpha = false;
-        }
-    }
-    if(thename->text().isEmpty())
-    {
-        QMessageBox msgBox;
-        msgBox.setText("Please enter a name for the graph.");
-        msgBox.exec();
-        alpha = false;
-    }
-    if(!thename->text().isEmpty())
-    {
-        QString name = thename->text();
-        if(side == 0)
-        {
-            if(Y_Axis->currentIndex() == 0 && d_curvesAreaUPSIDE->find(name) != d_curvesAreaUPSIDE->end())
-            {
-                QMessageBox msgBox;
-                msgBox.setText("There is already a graph with this name.");
-                msgBox.exec();
-                alpha = false;
-            }
-            if(Y_Axis->currentIndex() == 1 && d_curvesThickUPSIDE->find(name) != d_curvesThickUPSIDE->end())
-            {
-                QMessageBox msgBox;
-                msgBox.setText("There is already a graph with this name.");
-                msgBox.exec();
-                alpha = false;
-            }
-            if(Y_Axis->currentIndex() == 2 && d_curvesNBUPSIDE->find(name) != d_curvesNBUPSIDE->end())
-            {
-                QMessageBox msgBox;
-                msgBox.setText("There is already a graph with this name.");
-                msgBox.exec();
-                alpha = false;
-            }
-            if(Y_Axis->currentIndex() == 3 &&  d_curvesSumAreaUPSIDE->find(name) != d_curvesSumAreaUPSIDE->end())
-            {
-                QMessageBox msgBox;
-                msgBox.setText("There is already a graph with this name.");
-                msgBox.exec();
-                alpha = false;
-            }
-        }
-        if(side == 1)
-        {
-            if(Y_Axis->currentIndex() == 0 && d_curvesAreaDOWNSIDE->find(name) != d_curvesAreaDOWNSIDE->end() )
-            {
-                QMessageBox msgBox;
-                msgBox.setText("There is already a graph with this name.");
-                msgBox.exec();
-                alpha = false;
-            }
-            if(Y_Axis->currentIndex() == 1 && d_curvesThickDOWNSIDE->find(name) != d_curvesThickDOWNSIDE->end())
-            {
-                QMessageBox msgBox;
-                msgBox.setText("There is already a graph with this name.");
-                msgBox.exec();
-                alpha = false;
-            }
-            if(Y_Axis->currentIndex() == 2 && d_curvesNBDOWNSIDE->find(name) != d_curvesNBDOWNSIDE->end())
-            {
-                QMessageBox msgBox;
-                msgBox.setText("There is already a graph with this name.");
-                msgBox.exec();
-                alpha = false;
-            }
-            if(Y_Axis->currentIndex() == 3 &&  d_curvesSumAreaDOWNSIDE->find(name) != d_curvesSumAreaDOWNSIDE->end())
-            {
-                QMessageBox msgBox;
-                msgBox.setText("There is already a graph with this name.");
-                msgBox.exec();
-                alpha = false;
-            }
-        }
-    }
-    return alpha;
+    return true;
+//    bool  alpha = true;
+//    if(Databox->currentIndex() == 1)
+//    {
+//        if(side == 0 && Upsidenumbers->size() == 0)
+//        {
+//            QMessageBox msgBox;
+//            msgBox.setText("There is no current Selection");
+//            msgBox.exec();
+//            alpha = false;
+//        }
+//        if(side == 1 && Downsidenumbers->size() == 0)
+//        {
+//            QMessageBox msgBox;
+//            msgBox.setText("There is no current Selection");
+//            msgBox.exec();
+//            alpha = false;
+//        }
+//    }
+//    if(thename->text().isEmpty())
+//    {
+//        QMessageBox msgBox;
+//        msgBox.setText("Please enter a name for the graph.");
+//        msgBox.exec();
+//        alpha = false;
+//    }
+//    if(!thename->text().isEmpty())
+//    {
+//        QString name = thename->text();
+//        if(side == 0)
+//        {
+//            if(Y_Axis->currentIndex() == 0 && d_curvesAreaUPSIDE->find(name) != d_curvesAreaUPSIDE->end())
+//            {
+//                QMessageBox msgBox;
+//                msgBox.setText("There is already a graph with this name.");
+//                msgBox.exec();
+//                alpha = false;
+//            }
+//            if(Y_Axis->currentIndex() == 1 && d_curvesThickUPSIDE->find(name) != d_curvesThickUPSIDE->end())
+//            {
+//                QMessageBox msgBox;
+//                msgBox.setText("There is already a graph with this name.");
+//                msgBox.exec();
+//                alpha = false;
+//            }
+//            if(Y_Axis->currentIndex() == 2 && d_curvesNBUPSIDE->find(name) != d_curvesNBUPSIDE->end())
+//            {
+//                QMessageBox msgBox;
+//                msgBox.setText("There is already a graph with this name.");
+//                msgBox.exec();
+//                alpha = false;
+//            }
+//            if(Y_Axis->currentIndex() == 3 &&  d_curvesSumAreaUPSIDE->find(name) != d_curvesSumAreaUPSIDE->end())
+//            {
+//                QMessageBox msgBox;
+//                msgBox.setText("There is already a graph with this name.");
+//                msgBox.exec();
+//                alpha = false;
+//            }
+//        }
+//        if(side == 1)
+//        {
+//            if(Y_Axis->currentIndex() == 0 && d_curvesAreaDOWNSIDE->find(name) != d_curvesAreaDOWNSIDE->end() )
+//            {
+//                QMessageBox msgBox;
+//                msgBox.setText("There is already a graph with this name.");
+//                msgBox.exec();
+//                alpha = false;
+//            }
+//            if(Y_Axis->currentIndex() == 1 && d_curvesThickDOWNSIDE->find(name) != d_curvesThickDOWNSIDE->end())
+//            {
+//                QMessageBox msgBox;
+//                msgBox.setText("There is already a graph with this name.");
+//                msgBox.exec();
+//                alpha = false;
+//            }
+//            if(Y_Axis->currentIndex() == 2 && d_curvesNBDOWNSIDE->find(name) != d_curvesNBDOWNSIDE->end())
+//            {
+//                QMessageBox msgBox;
+//                msgBox.setText("There is already a graph with this name.");
+//                msgBox.exec();
+//                alpha = false;
+//            }
+//            if(Y_Axis->currentIndex() == 3 &&  d_curvesSumAreaDOWNSIDE->find(name) != d_curvesSumAreaDOWNSIDE->end())
+//            {
+//                QMessageBox msgBox;
+//                msgBox.setText("There is already a graph with this name.");
+//                msgBox.exec();
+//                alpha = false;
+//            }
+//        }
+//    }
+//    return alpha;
 }
 
 
 void PlottingMenueWindow::chooseDir()
 {
-    emit getSelection(side);
     if(valid())
     {
-        createTimePlot();
+        emit create_plot(project->currentData().toUInt(),
+                         leaflet->currentText(),
+                         thename->text(),
+                         mycolor,
+                         Y_Axis->currentIndex());
         close();
     }
 }

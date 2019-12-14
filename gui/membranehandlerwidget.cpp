@@ -1,6 +1,6 @@
 #include "membranehandlerwidget.hpp"
 
-MembraneHandlerWidget::MembraneHandlerWidget(unsigned int memID)
+MembraneHandlerWidget::MembraneHandlerWidget(unsigned int memID, QString name)
 {
     // Set membrane ID
     this->memID = memID;
@@ -9,7 +9,7 @@ MembraneHandlerWidget::MembraneHandlerWidget(unsigned int memID)
     // TODO: Membrane name will come from the project setup
     membrane_name = new QLabel(this);
     QString mem_ID_string;
-    membrane_name->setText(QString("Membrane ").append(mem_ID_string.setNum(memID)));
+    membrane_name->setText(name);
 
     // Setup for buttons.
     voronoi_view_button = new QToolButton(this);

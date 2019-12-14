@@ -41,7 +41,7 @@
 class core
 {
 public:
-    core();
+//    core();
     core(setup_parameters setup_params);
     void clear();
 
@@ -62,8 +62,9 @@ public:
         return stream;
     }
 
+    QString name() const {return name_;}
 
-    Pdbreader *reader;  /*!< The PDB Reading class */
+    Pdbreader *reader;
     int vdwcheck;  /*!< Indicator if van der Waals radii are used */
     double uprighttpm, downrighttpm;   /*!< Absolute values if not vdwcheck */
     QHash<int,Membran> framemembrans;   /*!< Absolute values if not vdwcheck */
@@ -73,14 +74,10 @@ public:
     QList<int> ALLdownsideAnumbers;
     QStringList Upresidues;
     QStringList Downresidues;
-
     QHash<QString, QStringList> residues;
-
     QStringList UpLipids;
     QStringList DownLipids;
-
     QHash<QString, QStringList> lipids;
-
     QStringList peptidenames;
     QHash<QString,QList<int> > peptides;
     QHash<QString, QHash<int, Atom> >protein;
@@ -101,8 +98,9 @@ public:
                            max_area,
                            min_area;
     std::string gracepath;
+
     void getAtoms();
-    bool known(QString residuename);
+//    bool known(QString residuename);
     void makeWorkingSet(std::vector<Atom> *atomnames,
                         double maxX,
                         double maxY,
@@ -115,20 +113,19 @@ public:
 
 
     int offset;  /*!< The pbc offset used for the calculation of the  Delaunay triangulation */
+
     void setPathTrr(QString Path);
-    void setPath(QString fullpath);
+//    void setPath(QString fullpath);
     void setTrrLoadParameters(int firstFrame,
                               int stride,
                               int lastFrame);
-
-
     unsigned int* get_sync_frames();
     void set_sync_frames(unsigned int frame1,
                          unsigned int frame2);
-
     QStringList get_leaflet_names();
 
 private:
+    QString name_;
     unsigned int sync_frames[2];
     QStringList leaflet_names;
 };

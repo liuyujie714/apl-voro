@@ -8,6 +8,7 @@
 
 struct setup_parameters
 {
+    QString name;
     QString pdb, trj, index;
     int pbc_cutoff;
     int modus;
@@ -15,7 +16,7 @@ struct setup_parameters
     int stride;
     int last_frame;
     int vdw_check;
-    int upright;
+    double upright;
     double x_box, y_box, z_box;
     QStringList protein_names, key_atoms;
 };

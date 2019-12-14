@@ -40,8 +40,8 @@ MainWindow::MainWindow()
 
     menuBar = new QMenuBar(this);
 
-    pw = new PlottingMenueWindow();
-    pw->setWindowFlags(Qt::Window |  Qt::WindowStaysOnTopHint);
+//    pw = new PlottingMenueWindow();
+//    pw->setWindowFlags(Qt::Window |  Qt::WindowStaysOnTopHint);
 
     central_dock_area = new QMainWindow();
     central_dock_area->setDockOptions(QMainWindow::AllowNestedDocks|QMainWindow::AllowTabbedDocks|QMainWindow::AnimatedDocks);
@@ -131,8 +131,8 @@ void MainWindow::setupConnections()
     connect(controller,SIGNAL(needredraw()),this,SLOT(setColoringMethod()));
     connect(manualhelp,SIGNAL(triggered()),this,SLOT(showManual()));
     connect(show2dPlot,SIGNAL(toggled(bool)),this,SLOT(show_2D_plottingWindow(bool)));
-    connect(pw,SIGNAL(getSelection(int)),this,SLOT(setPWSelection(int)));
-    connect(pw,SIGNAL(plotcreated(int)),this,SLOT(update2dplottingwindow(int)));
+//    connect(pw,SIGNAL(getSelection(int)),this,SLOT(setPWSelection(int)));
+//    connect(pw,SIGNAL(plotcreated(int)),this,SLOT(update2dplottingwindow(int)));
 }
 
 
@@ -161,6 +161,12 @@ void MainWindow::setupProject()
     Projectwindow *project_window = new Projectwindow(this);
     project_window->show();
     connect(project_window->page(2), SIGNAL(project_setup_done(setup_parameters)), this, SLOT(create_project(setup_parameters)));
+}
+
+
+void MainWindow::project_from_cl(setup_parameters setup_params)
+{
+    create_project(setup_params);
 }
 
 
@@ -194,7 +200,7 @@ void MainWindow::create_project(setup_parameters setup_params)
 
 
     QListWidgetItem *new_list_item = new QListWidgetItem(openMembranesList);
-    MembraneHandlerWidget *new_membrane_handler = new MembraneHandlerWidget(next_memID);
+    MembraneHandlerWidget *new_membrane_handler = new MembraneHandlerWidget(next_memID, setup_params.name);
     new_list_item->setSizeHint(new_membrane_handler->sizeHint());
     openMembranesList->addItem(new_list_item);
     openMembranesList->setItemWidget(new_list_item, new_membrane_handler);
@@ -206,19 +212,19 @@ void MainWindow::create_project(setup_parameters setup_params)
 }
 
 
-void MainWindow::setPWSelection(int a)
-{
-    if( a == 0)
-    {
-        pw->Upsidenumbers = &Upsidenumbers;
-        pw->upcritlist = &upcriterias;
-    }
-    if( a == 1)
-    {
-        pw->Downsidenumbers = &Downsidenumbers;
-        pw->downcritlist = &downcriterias;
-    }
-}
+//void MainWindow::setPWSelection(int a)
+//{
+//    if( a == 0)
+//    {
+//        pw->Upsidenumbers = &Upsidenumbers;
+//        pw->upcritlist = &upcriterias;
+//    }
+//    if( a == 1)
+//    {
+//        pw->Downsidenumbers = &Downsidenumbers;
+//        pw->downcritlist = &downcriterias;
+//    }
+//}
 
 
 void MainWindow::updatePlot3dWindow(int a)
@@ -228,8 +234,8 @@ void MainWindow::updatePlot3dWindow(int a)
 }
 
 
-void MainWindow::showPlot3dWindow(bool a, unsigned int memID)
-{
+//void MainWindow::showPlot3dWindow(bool a, unsigned int memID)
+//{
 //    if(a)
 //    {
 //        int thesize =coreHashList[memID]->framemembrans.size();
@@ -322,11 +328,11 @@ void MainWindow::showPlot3dWindow(bool a, unsigned int memID)
 //        //if(plot3dwindow->isVisible())
 //        plot3dwindow->close();
 //    }
-}
+//}
 
 
-void MainWindow::updatecrit(int side)
-{
+//void MainWindow::updatecrit(int side)
+//{
 //    if(plotwindow->isVisible())
 //    {
 //        if(side==0)
@@ -334,11 +340,11 @@ void MainWindow::updatecrit(int side)
 //        if(side==1)
 //            plotwindow->plotwindow4->setCriteriaData(1);
 //    }
-}
+//}
 
 
-void MainWindow::update2dplottingwindow(int side)
-{
+//void MainWindow::update2dplottingwindow(int side)
+//{
 //    if(side==0)
 //    {
 //        plotwindow->plotwindow1->setPlots();
@@ -346,42 +352,42 @@ void MainWindow::update2dplottingwindow(int side)
 //    }
 //    if(side==1)
 //        plotwindow->plotwindow2->setPlots();
-}
+//}
 
 
-void MainWindow::addPlot(int x, unsigned int memID)
-{
-    QStringList Residues = coreHashList[memID]->residues["upside"];
-    QStringList Residues2= coreHashList[memID]->residues["downside"];
+//void MainWindow::addPlot(int x, unsigned int memID)
+//{
+//    QStringList Residues = coreHashList[memID]->residues["upside"];
+//    QStringList Residues2= coreHashList[memID]->residues["downside"];
 
-    pw->side = x;
-    QList< QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> >* > plot;
-    plot.push_back(&d_curvesAreaUPSIDE);
-    plot.push_back(&d_curvesThickUPSIDE);
-    plot.push_back(&d_curvesNBUPSIDE);
-    plot.push_back(&d_curvesSumAreaUPSIDE);
-    plot.push_back(&d_curvesAreaDOWNSIDE);
-    plot.push_back(&d_curvesThickDOWNSIDE);
-    plot.push_back(&d_curvesNBDOWNSIDE);
-    plot.push_back(&d_curvesSumAreaDOWNSIDE);
-    pw->setAxes(plot);
+//    pw->side = x;
+//    QList< QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> >* > plot;
+//    plot.push_back(&d_curvesAreaUPSIDE);
+//    plot.push_back(&d_curvesThickUPSIDE);
+//    plot.push_back(&d_curvesNBUPSIDE);
+//    plot.push_back(&d_curvesSumAreaUPSIDE);
+//    plot.push_back(&d_curvesAreaDOWNSIDE);
+//    plot.push_back(&d_curvesThickDOWNSIDE);
+//    plot.push_back(&d_curvesNBDOWNSIDE);
+//    plot.push_back(&d_curvesSumAreaDOWNSIDE);
+//    pw->setAxes(plot);
 
-    pw->DownsideResidues = Residues2;
-    pw->Downsidenumbers = &Downsidenumbers;
-    pw->downcritlist = &downcriterias;
+//    pw->DownsideResidues = Residues2;
+//    pw->Downsidenumbers = &Downsidenumbers;
+//    pw->downcritlist = &downcriterias;
 
 
-    pw->UpsideResidues = Residues;
-    pw->Upsidenumbers = &Upsidenumbers;
-    pw->upcritlist = &upcriterias;
-    pw->mycore = coreHashList[memID];
+//    pw->UpsideResidues = Residues;
+//    pw->Upsidenumbers = &Upsidenumbers;
+//    pw->upcritlist = &upcriterias;
+//    pw->mycore = coreHashList[memID];
 
-    pw->setWindowFlags(Qt::Window);
-    pw->setBaseSize(200,300);
-    pw->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-    pw->show();
-    pw->setVal();
-}
+//    pw->setWindowFlags(Qt::Window);
+//    pw->setBaseSize(200,300);
+//    pw->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+//    pw->show();
+//    pw->setVal();
+//}
 
 
 void MainWindow::propertiesclosed()
@@ -397,27 +403,6 @@ void MainWindow::showManual()
 }
 
 
-void MainWindow::addcore(core &c)
-{
-    coreHashList.insert(next_memID, &c);
-    next_memID++;
-    add_widget_to_list();
-}
-
-
-void MainWindow::add_widget_to_list()
-{
-    QListWidgetItem *new_list_item = new QListWidgetItem(openMembranesList);
-    MembraneHandlerWidget *new_membrane_handler = new MembraneHandlerWidget(next_memID);
-    new_list_item->setSizeHint(new_membrane_handler->sizeHint());
-    openMembranesList->addItem(new_list_item);
-    openMembranesList->setItemWidget(new_list_item, new_membrane_handler);
-    connect(new_membrane_handler, SIGNAL(signal_voronoi_view(unsigned int)), this, SLOT(show_voronoi_view(unsigned int)));
-    connect(new_membrane_handler, SIGNAL(signal_averages_view(unsigned int)), this, SLOT(show_averages_table(unsigned int)));
-    connect(new_membrane_handler, SIGNAL(signal_2d_view(unsigned int)), this, SLOT(show_2d_plot()));
-}
-
-
 void MainWindow::clear()
 {
     controller->play->setDisabled(true);
@@ -428,8 +413,8 @@ void MainWindow::clear()
 }
 
 
-void MainWindow::show_2D_plottingWindow(bool a)
-{
+//void MainWindow::show_2D_plottingWindow(bool a)
+//{
 //    if(a)
 //    {
 //        plotwindow->xvalue = mycore->framemembrans.size();
@@ -466,16 +451,13 @@ void MainWindow::show_2D_plottingWindow(bool a)
 //        plotwindow->close();
 //        show2dPlot->setChecked(false);
 //    }
-}
+//}
 
 
 void MainWindow::setColoringMethod()
 {
-    int actualframenum = controller->getValue();
     for (int i = 0; i < VoronoiList.length(); i++)
-        update_voronoi(VoronoiList[i]);
-
-    update_table_data();
+        VoronoiList[i]->update(controller->getValue(), controller->maxframes);
 //    plotwindow->setMarker(actualframenum);
 }
 
@@ -492,26 +474,26 @@ void MainWindow::LoadSaved()
 }
 
 
-void MainWindow::read_selection_file()
-{
-    QString fileName = QFileDialog::getOpenFileName(this,
-                                                    tr("Open selection index file"),
-                                                    "/home",
-                                                    tr("INDEX (*.ndx)"));
-    if (fileName.isEmpty())
-        return;
-    QFile index_file(fileName);
-    index_parser *ip = new index_parser(index_file);
-    if(mycore->selectionIndex.size()>0)
-        mycore->selectionIndex.clear();
-    QHash<int,QList<int> > *intlist = &(mycore->selectionIndex);
+//void MainWindow::read_selection_file()
+//{
+//    QString fileName = QFileDialog::getOpenFileName(this,
+//                                                    tr("Open selection index file"),
+//                                                    "/home",
+//                                                    tr("INDEX (*.ndx)"));
+//    if (fileName.isEmpty())
+//        return;
+//    QFile index_file(fileName);
+//    index_parser *ip = new index_parser(index_file);
+//    if(mycore->selectionIndex.size()>0)
+//        mycore->selectionIndex.clear();
+//    QHash<int,QList<int> > *intlist = &(mycore->selectionIndex);
 
-    ip->get_index_selection(intlist,
-                            index_file,
-                            mycore->framemembrans.size());
-    delete(ip);
-    mycore->setPreselection();
-}
+//    ip->get_index_selection(intlist,
+//                            index_file,
+//                            mycore->framemembrans.size());
+//    delete(ip);
+//    mycore->setPreselection();
+//}
 
 
 void MainWindow::closeEvent(QCloseEvent *event)
@@ -629,34 +611,27 @@ void MainWindow::aboutdialog()
 
 void MainWindow::show_voronoi_view(unsigned int memID)
 {
-    Voronoiview *new_voronoi_view = new Voronoiview(memID, coreHashList[memID]);
+    Voronoiview *new_voronoi_view = new Voronoiview(memID,
+                                                    coreHashList[memID],
+                                                    "Voronoi-View",
+                                                    controller->getValue(),
+                                                    controller->maxframes);
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_voronoi_view);
-
-    new_voronoi_view->setWindowTitle("Voronoi-View");
-
-    new_voronoi_view->side = 0;
-
-    new_voronoi_view->selectionTree->makeParents(&coreHashList[memID]->lipids["upside"], &coreHashList[memID]->peptidenames);
-    update_voronoi(new_voronoi_view);
-    new_voronoi_view->FillFirst(coreHashList[memID]);
-
     VoronoiList.append(new_voronoi_view);
-    new_voronoi_view->show();
 }
 
 
 void MainWindow::show_averages_table(unsigned int memID)
 {
-    Tableviewer *new_tableViewer = new Tableviewer(memID);
+    Tableviewer *new_tableViewer = new Tableviewer(memID, coreHashList[memID]);
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_tableViewer);
     TableList.append(new_tableViewer);
-    this->update_table_data();
 }
 
 
 void MainWindow::show_2d_plot()
 {
-    Plot2DWindow *new_plot = new Plot2DWindow(this);
+    Plot2DWindow *new_plot = new Plot2DWindow(&coreHashList, this);
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_plot);
     PlotList.append(new_plot);
 }
@@ -670,33 +645,4 @@ void MainWindow::show_properties(unsigned int memID)
     new_property_view->updatedat(&coreHashList[memID]->framemembrans[0], empty, empty);
     properties_list.append(new_property_view);
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_property_view);
-}
-
-
-void MainWindow::update_table_data()
-{
-    for (int i = 0; i < TableList.length(); i++)
-    {
-        unsigned int memID = TableList[i]->get_mem_id();
-        TableList[i]->update(coreHashList[memID]);
-    }
-}
-
-
-void MainWindow::update_voronoi(Voronoiview *v)
-{
-    int actualframenum = controller->getValue();
-    unsigned int memID = v->getID();
-    unsigned int *sync_frames = coreHashList[memID]->get_sync_frames();
-    if (controller->maxframes != 0)
-    {
-        actualframenum = int(sync_frames[0]) +
-                actualframenum * int(sync_frames[1] - sync_frames[0]) / controller->maxframes;
-    }
-    else
-        actualframenum = 0;
-
-    v->view->actualframenum = actualframenum;
-    v->currentframe = actualframenum;
-    v->UpdateTreeandView();
 }

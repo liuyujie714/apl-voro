@@ -21,11 +21,6 @@
 #include "gui/preferences.h"
 #include "gui/selectiontree.h"
 
-#include "gui/datamodels/averageareasmodelldown.h"
-#include "gui/datamodels/averageareasmodellup.h"
-#include "gui/datamodels/allviewproptablesmodell.h"
-#include "gui/datamodels/selectedpropsmodell.h"
-
 #include "gui/customtree.h"
 #include "gui/voronoiview.h"
 #include "gui/controllerwidget.h"
@@ -53,8 +48,7 @@ class MainWindow : public QMainWindow
 public:
 
     MainWindow();
-
-    void addcore(core &c);
+    void project_from_cl(setup_parameters setup_params);
 
     QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*>>
         d_curvesAreaUPSIDE,
@@ -68,18 +62,18 @@ public:
     QHash<QString, Critall> upcriterias;
     QHash<QString, Critall> downcriterias;
 
-
-
-
 private:
-    void filltables(QVector<Membran> framemems);
-    void tableSelectSave();
-    void add_widget_to_list();
+    void clear();
+    void setupMenue();
+    void setupConnections();
+    void setCellColorsByType();
+    void setCellColorsByArea(Membran *a, double offset);
+    void setCellColorsByThickness(Membran *a,double offset);
+    bool eventFilter(QObject *obj, QEvent *event);
     void closeEvent(QCloseEvent *event);
     bool maybeSave();
-    int doprecalculate;
-    int choose;
 
+    int doprecalculate;
     QWidget *mytable, *mytree, *resultTreewidget;
     QMenuBar *menuBar;
     QMenu *filemenu,
@@ -98,7 +92,7 @@ private:
              *show3dPlot;
 
     QList<int> Upsidenumbers, Downsidenumbers;
-    PlottingMenueWindow *pw;
+//    PlottingMenueWindow *pw;
     Plotwindow3D *plot3dwindow;
 
     // A list view containing an overview of opened membranes.
@@ -118,23 +112,7 @@ private:
     // ID for each loaded membrane. Increases every time a new membrane is loaded.
     unsigned int next_memID;
 
-    void clear();
-    void setupMenue();
-    void setupConnections();
-    void setCellColorsByType();
-    void setCellColorsByArea(Membran *a, double offset);
-    void setCellColorsByThickness(Membran *a,double offset);
-    bool eventFilter(QObject *obj, QEvent *event);
 
-     /*
-      * Updates data within averages tables
-      */
-     void update_table_data();
-
-     /*
-      * Update one voronoi view.
-      */
-     void update_voronoi(Voronoiview *v);
 
 private slots:
     void show_voronoi_view(unsigned int memID);
@@ -142,23 +120,23 @@ private slots:
     void show_2d_plot();
     void show_properties(unsigned int memID);
 
-    void read_selection_file();
+//    void read_selection_file();
     void aboutdialog();
     void setupProject();
     void create_project(setup_parameters setup_params);
-    void setPWSelection(int a);
-    void addPlot(int x, unsigned int memID);
+//    void setPWSelection(int a);
+//    void addPlot(int x, unsigned int memID);
     void LoadSaved();
     void SaveitAs();
     void showManual();
     void propertiesclosed();
     void setColoringMethod();
-    void show_2D_plottingWindow(bool a);
-    void update2dplottingwindow(int side);
-    void showPlot3dWindow(bool a, unsigned int memID);
+//    void show_2D_plottingWindow(bool a);
+//    void update2dplottingwindow(int side);
+//    void showPlot3dWindow(bool a, unsigned int memID);
     void plot3dclosed();
     void plot2dclosed();
     void updatePlot3dWindow(int a);
-    void updatecrit(int side);
+//    void updatecrit(int side);
 };
 #endif

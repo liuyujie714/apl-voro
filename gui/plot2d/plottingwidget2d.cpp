@@ -3,15 +3,15 @@
 PlottingWidget2d::PlottingWidget2d(QWidget *parent)
     :QMainWindow(parent)
 {
-    plotwindow1 = new Plot2DWindow(this);
-    plotwindow2 = new Plot2DWindow(this);
+//    plotwindow1 = new Plot2DWindow(this);
+//    plotwindow2 = new Plot2DWindow(this);
     plotwindow3 = new Plot2DWindowCrit(this);
 
     plotwindow4 = new Plot2DWindowCrit(this);
 
-    connect(plotwindow1->addGraph,SIGNAL(clicked()),this,SLOT(addUpsidePlot()));
+//    connect(plotwindow1->addGraph,SIGNAL(clicked()),this,SLOT(addUpsidePlot()));
 
-    connect(plotwindow2->addGraph,SIGNAL(clicked()),this,SLOT(addDownsidePlot()));
+//    connect(plotwindow2->addGraph,SIGNAL(clicked()),this,SLOT(addDownsidePlot()));
     QMainWindow *ww = new QMainWindow(nullptr);
     QDockWidget *dock = new QDockWidget(tr("Upside Features"), ww);
     dock->setAllowedAreas(Qt::TopDockWidgetArea);
@@ -73,8 +73,8 @@ void PlottingWidget2d::setAxis(QList<QHash<QString, QPair <QwtPlotCurve*, QTreeW
 
 void PlottingWidget2d::setMarker(double x)
 {
-    plotwindow1->d_plot->setMarkerPos(x);
-    plotwindow2->d_plot->setMarkerPos(x);
+//    plotwindow1->d_plot->setMarkerPos(x);
+//    plotwindow2->d_plot->setMarkerPos(x);
 }
 
 void PlottingWidget2d::closeEvent(QCloseEvent *event)

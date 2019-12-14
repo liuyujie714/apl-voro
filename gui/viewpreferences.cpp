@@ -1,8 +1,9 @@
 #include "viewpreferences.h"
 
 
-
-viewPreferences::viewPreferences(graphViewer &view_1,int method,QWidget *parent)
+viewPreferences::viewPreferences(graphViewer &view_1,
+                                 int method,
+                                 QWidget *parent)
     :QWidget(parent)
 {
     int frameStyle = QFrame::Sunken | QFrame::Panel;
@@ -48,14 +49,8 @@ viewPreferences::viewPreferences(graphViewer &view_1,int method,QWidget *parent)
     getgridcolor->setText("Gridcolor");
 
     //Obtain background colors for labels
-    QLinearGradient gradient = ColorGradients::currentGradient();
-    gradient.setStart(colorScalePreview->rect().topRight());
-    gradient.setFinalStop(colorScalePreview->rect().topLeft());
-    QPalette g = QPalette();
     //TODO: Make color scale preview work
-    //g.setBrush(QPalette::Window ,gradient);
-
-    view1=&view_1;
+    view1 = &view_1;
     bgcolor = view1->bgcolor;
     linecolor = view1->linecolor;
     selectcolor = view1->selectcolor;
@@ -72,7 +67,6 @@ viewPreferences::viewPreferences(graphViewer &view_1,int method,QWidget *parent)
     linecolorlabel->setPalette(QPalette(linecolor));
     gridcolorlabel->setPalette(QPalette(gridcolor));
     backgroundlabel->setPalette(QPalette(bgcolor));
-    colorScalePreview->setPalette(g);
     selectionColorlabel->setPalette(QPalette(selectcolor));
 
     //Apply background colors.
@@ -123,7 +117,6 @@ viewPreferences::viewPreferences(graphViewer &view_1,int method,QWidget *parent)
     Upmaxarea = new QComboBox;
     Upmaxarea->addItems(maxlist);
 
-
     QLabel *upsidemargins = new QLabel;
     upsidemargins->setText("Coloringmargins: ");
 
@@ -162,186 +155,102 @@ viewPreferences::viewPreferences(graphViewer &view_1,int method,QWidget *parent)
     connect(getgridcolor,SIGNAL(clicked()),this,SLOT(changegridcolor()));
     connect(gridselector,SIGNAL(valueChanged(int)),this,SLOT(changegridsize()));
 
-
     connect(Upminarea,SIGNAL(currentIndexChanged(int)),this,SLOT(changemargins()));
     connect(Upmaxarea,SIGNAL(currentIndexChanged(int)),this,SLOT(changemargins()));
     connect(Upminthick,SIGNAL(currentIndexChanged(int)),this,SLOT(changemargins()));
     connect(Upmaxthick,SIGNAL(currentIndexChanged(int)),this,SLOT(changemargins()));
     connect(colorScaleCB,SIGNAL(currentIndexChanged(int)),this,SLOT(changeColorScale()));
-
 }
+
 
 void viewPreferences::changeColorScale()
 {
     QString currentText = colorScaleCB->currentText();
     if (currentText == "Linear Gray")
-    {
         ColorGradients::setColorScale(GRAY);
-    }
     else if (currentText == "Heated Object")
-    {
         ColorGradients::setColorScale(HEATED);
-    }
     else if (currentText == "Rainbow")
-    {
         ColorGradients::setColorScale(RAINBOW);
-    }
     else
-    {
         ColorGradients::setColorScale(LOCS);
+    emit needredraw(coloringmethod);
+}
+
+
+void viewPreferences::changelinecolor()
+{
+    linecolor = QColorDialog::getColor(Qt::black, this);
+    if (linecolor.isValid())
+    {
+        linecolorlabel->setText(linecolor.name());
+        linecolorlabel->setPalette(QPalette(linecolor));
+        linecolorlabel->setAutoFillBackground(true);
+        view1->linecolor = linecolor;
     }
     emit needredraw(coloringmethod);
 }
 
-void viewPreferences::changelinecolor()
-{
 
-
-             linecolor = QColorDialog::getColor(Qt::black, this);
-
-         if (linecolor.isValid()) {
-             linecolorlabel->setText(linecolor.name());
-             linecolorlabel->setPalette(QPalette(linecolor));
-             linecolorlabel->setAutoFillBackground(true);
-             view1->linecolor = linecolor;
-
-
-         }
-
-        // view1->updateScene(coloringmethod);
-         emit needredraw(coloringmethod);
-
-
-
-
-
-}
 void viewPreferences::changebgcolor()
 {
-
-
-             bgcolor = QColorDialog::getColor(Qt::black, this);
-
-         if (bgcolor.isValid()) {
-             backgroundlabel->setText(bgcolor.name());
-             backgroundlabel->setPalette(QPalette(bgcolor));
-             backgroundlabel->setAutoFillBackground(true);
-             view1->bgcolor = bgcolor;
-
-             view1->setBackgroundBrush(bgcolor);
-
-
-         }
-
-         view1->blockSignals(true);
-
-        // view1->scene()->clear();
-
-        // view1->updateScene(coloringmethod);
-        emit needredraw(coloringmethod);
-
-
-
-        // reselect();
-         view1->blockSignals(false);
-
-
-         //view2->viewport()->update();
+    bgcolor = QColorDialog::getColor(Qt::black, this);
+    if (bgcolor.isValid())
+    {
+        backgroundlabel->setText(bgcolor.name());
+        backgroundlabel->setPalette(QPalette(bgcolor));
+        backgroundlabel->setAutoFillBackground(true);
+        view1->bgcolor = bgcolor;
+        view1->setBackgroundBrush(bgcolor);
+    }
+    view1->blockSignals(true);
+    emit needredraw(coloringmethod);
+    view1->blockSignals(false);
 }
+
+
 void viewPreferences::changeselectcolor()
 {
-
-
-             selectcolor = QColorDialog::getColor(Qt::black, this);
-
-         if (selectcolor.isValid()) {
-             selectionColorlabel->setText(selectcolor.name());
-             selectionColorlabel->setPalette(QPalette(selectcolor));
-             selectionColorlabel->setAutoFillBackground(true);
-             view1->selectcolor = selectcolor;
-
-
-         }
-
-         view1->blockSignals(true);
-         emit needredraw(coloringmethod);
-         //view1->updateScene(coloringmethod);
-
-
-
-
-         view1->blockSignals(false);
-
-
+    selectcolor = QColorDialog::getColor(Qt::black, this);
+    if (selectcolor.isValid())
+    {
+        selectionColorlabel->setText(selectcolor.name());
+        selectionColorlabel->setPalette(QPalette(selectcolor));
+        selectionColorlabel->setAutoFillBackground(true);
+        view1->selectcolor = selectcolor;
+    }
+    view1->blockSignals(true);
+    emit needredraw(coloringmethod);
+    view1->blockSignals(false);
 }
+
 
 void viewPreferences::changegridcolor()
 {
-
-
-             gridcolor = QColorDialog::getColor(Qt::black, this);
-
-         if (gridcolor.isValid()) {
-             gridcolorlabel->setText(gridcolor.name());
-             gridcolorlabel->setPalette(QPalette(gridcolor));
-             gridcolorlabel->setAutoFillBackground(true);
-             view1->gridcolor = gridcolor;
-
-
-         }
-
-         view1->updateGrid();
-
-
+    gridcolor = QColorDialog::getColor(Qt::black, this);
+    if (gridcolor.isValid())
+    {
+        gridcolorlabel->setText(gridcolor.name());
+        gridcolorlabel->setPalette(QPalette(gridcolor));
+        gridcolorlabel->setAutoFillBackground(true);
+        view1->gridcolor = gridcolor;
+    }
+    view1->updateGrid();
 }
-
 
 
 void viewPreferences::changegridsize()
 {
-
-
-             gridsize = gridselector->value();
-
-
-             view1->gridspace = gridsize;
-
-
-             view1->updateGrid();
-
-
-
+    gridsize = gridselector->value();
+    view1->gridspace = gridsize;
+    view1->updateGrid();
 }
 
-void viewPreferences::reselect()
-{
-    /*
-    for( int i = 0 ; i < upselect.size(); i++ )
-    {
-        view1->setselect(upselect[i]);
-    }
-    for( int i2 = 0 ; i2 < downselect.size(); i2++ )
-    {
-        view2->setselect(downselect[i2]);
-    }
-    */
-}
+
 void viewPreferences::changemargins()
 {
-
     view1->blockSignals(true);
     emit setglobals(Upminarea->currentIndex(),Upmaxarea->currentIndex(),Upminthick->currentIndex(),Upmaxthick->currentIndex());
     emit needredraw(coloringmethod);
-    //view1->updateScene(coloringmethod);
-
-
-
-
     view1->blockSignals(false);
-
-
-
-
-
-
 }

@@ -52,15 +52,12 @@ TEMPLATE = app
 QMAKE_CXXFLAGS += -fopenmp
 QMAKE_LFLAGS += -fopenmp
 
-
-
-
-
 LIBS += -lgomp
 
 TARGET = aplvoro
 
-RESOURCES     = qrc_images.qrc
+RESOURCES     = qrc_images.qrc \
+    text.qrc
 
 
 
@@ -160,9 +157,6 @@ unix:!macx{
 message(The project will be installed in $$PREFIX)
 
 
-
-
-
 LIBS += -lGLU
 LIBS += -lrt
 
@@ -226,8 +220,7 @@ INSTALLS += manpage
 
 }
 
-DISTFILES += \
-    img/scale_markings.png
+
 
 HEADERS += \
     commandlineparser.hpp

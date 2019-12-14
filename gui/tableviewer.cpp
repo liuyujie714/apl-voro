@@ -1,10 +1,11 @@
 #include "gui/tableviewer.h"
 
 
-Tableviewer::Tableviewer(unsigned int m, QWidget *parent)
+Tableviewer::Tableviewer(unsigned int m, core *c, QWidget *parent)
     :QDockWidget(parent)
 {
-    this->memID = m;
+    table_core = c;
+    memID = m;
     avgareasmodeldown = new AverageAreasmodellDown();
     avgareamodelup = new AverageAreasmodellUp();
 
@@ -18,6 +19,7 @@ Tableviewer::Tableviewer(unsigned int m, QWidget *parent)
     tablesUp->addTab(Upside,"Upside");
     tablesUp->addTab(Downside,"Downside");
     setWidget(tablesUp);
+    update();
 }
 
 
@@ -28,16 +30,16 @@ void Tableviewer::closeEvent(QCloseEvent *event)
 }
 
 
-void Tableviewer::update(core *c)
+void Tableviewer::update()
 {
-    avgareamodelup->mems = &c->framemembrans;
-    avgareamodelup->Upresidues = &c->residues["upside"];
-    avgareamodelup->numbers = &c->ALLupsideAnumbers;
+    avgareamodelup->mems = &table_core->framemembrans;
+    avgareamodelup->Upresidues = &table_core->residues["upside"];
+    avgareamodelup->numbers = &table_core->ALLupsideAnumbers;
     Upside->setModel(this->avgareamodelup);
 
-    avgareasmodeldown->mems = &c->framemembrans;
-    avgareasmodeldown->Downresidues = &c->residues["downside"];
-    avgareasmodeldown->numbers = &c->ALLdownsideAnumbers;
+    avgareasmodeldown->mems = &table_core->framemembrans;
+    avgareasmodeldown->Downresidues = &table_core->residues["downside"];
+    avgareasmodeldown->numbers = &table_core->ALLdownsideAnumbers;
     Downside->setModel(this->avgareasmodeldown);
 }
 

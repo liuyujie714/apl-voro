@@ -32,14 +32,25 @@ class conf_parser
 public:
     conf_parser(QFile &file);
 
-    bool get_Lipids();
-    bool get_Lipid_atomnames(std::vector<Atom> *atomlist);
-    bool get_Area_plotnames(QStringList *areaplot_lipids);
-    bool get_Thick_plotnames(QStringList *thickplot_lipids);
-    bool get_Protein_index_group(QStringList *protein_goup);
+    bool parse();
+    QStringList get_key_atoms();
+    QStringList get_area_lipids();
+    QStringList get_thick_lipids();
+    QStringList get_protein();
+
+//    bool get_Lipids();
+//    bool get_Lipid_atomnames(std::vector<Atom> *atomlist);
+//    bool get_Area_plotnames(QStringList *areaplot_lipids);
+//    bool get_Thick_plotnames(QStringList *thickplot_lipids);
+//    bool get_Protein_index_group(QStringList *protein_goup);
 private:
     QFile *conf_file;
-    QStringList lipid_names;
+//    QStringList lipid_names;
+
+    QStringList key_atoms;
+    QStringList area_plot_lipids;
+    QStringList thickness_plot_lipids;
+    QStringList protein_groups;
 };
 
 #endif // CONF_PARSER_HPP

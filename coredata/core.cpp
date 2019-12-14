@@ -30,32 +30,32 @@
 #include <QFile>
 #include<QProgressBar>
 
-core::core()
-{
-    leaflet_names.push_back("upside");
-    leaflet_names.push_back("downside");
-    offset = 0;
-    reader = new Pdbreader();
-    framemembrans.clear();
-    ALLupsideAnumbers.reserve(1);
-    // VDW radii in angstrom
-    vdwradii.insert("H",1.1);
-    vdwradii.insert("B",1.92);
-    vdwradii.insert("C",1.70);
-    vdwradii.insert("N",1.55);
-    vdwradii.insert("O",1.52);
-    vdwradii.insert("F",1.47);
-    vdwradii.insert("S",1.80);
-    vdwradii.insert("P",1.80);
-    vdwradii.insert("I",1.98);
-    vdwradii.insert("Na",2.27);
-    vdwradii.insert("Ca",2.31);
-    sync_frames[0] = 0;
-    sync_frames[1] = 0;
-    firstFrame = 0;
-    stride = 1;
-    lastFrame = -1;
-}
+//core::core()
+//{
+//    leaflet_names.push_back("upside");
+//    leaflet_names.push_back("downside");
+//    offset = 0;
+//    reader = new Pdbreader();
+//    framemembrans.clear();
+//    ALLupsideAnumbers.reserve(1);
+//    // VDW radii in angstrom
+//    vdwradii.insert("H",1.1);
+//    vdwradii.insert("B",1.92);
+//    vdwradii.insert("C",1.70);
+//    vdwradii.insert("N",1.55);
+//    vdwradii.insert("O",1.52);
+//    vdwradii.insert("F",1.47);
+//    vdwradii.insert("S",1.80);
+//    vdwradii.insert("P",1.80);
+//    vdwradii.insert("I",1.98);
+//    vdwradii.insert("Na",2.27);
+//    vdwradii.insert("Ca",2.31);
+//    sync_frames[0] = 0;
+//    sync_frames[1] = 0;
+//    firstFrame = 0;
+//    stride = 1;
+//    lastFrame = -1;
+//}
 
 
 core::core(setup_parameters setup_params)
@@ -92,6 +92,7 @@ core::core(setup_parameters setup_params)
         ndx_parser = nullptr;
     }
 
+    name_ = setup_params.name;
     vdwcheck = setup_params.vdw_check;
     uprighttpm = setup_params.upright;
     downrighttpm = setup_params.upright;
@@ -129,7 +130,7 @@ core::core(setup_parameters setup_params)
     sync_frames[1] = unsigned(size - 1);
 
     #pragma omp parallel for
-    for(int i = 0 ; i< size; i++)
+    for(int i = 0; i < size; i++)
     {
         framemembrans[i].makeVoronoi(offset,
                                      thickmode,
@@ -156,10 +157,10 @@ void core::clear()
 }
 
 
-void core::setPath(QString fullpath)
-{
-    reader->setPath(fullpath);
-}
+//void core::setPath(QString fullpath)
+//{
+//    reader->setPath(fullpath);
+//}
 
 
 void core::setPathTrr(QString Path)
@@ -195,15 +196,15 @@ void core::getAtoms()
 }
 
 
-bool core::known(QString residuename)
-{
-    for(unsigned int i = 0; i<mlist.size();i++)
-    {
-        if(residuename.compare(mlist[i].molname)==0)
-           return true;
-    }
-    return false;
-}
+//bool core::known(QString residuename)
+//{
+//    for(unsigned int i = 0; i<mlist.size();i++)
+//    {
+//        if(residuename.compare(mlist[i].molname)==0)
+//           return true;
+//    }
+//    return false;
+//}
 
 
 void core::makeWorkingSetTrr(std::vector<Atom> *atoms,

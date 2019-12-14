@@ -24,6 +24,8 @@ bool ProjectWizardPage::isComplete() const
         return false;
     if (field("model_path").toString().isEmpty())
         return false;
+    if (field("name").toString().isEmpty())
+        return false;
     return true;
 }
 
@@ -49,6 +51,11 @@ void ProjectWizardPage::ui_setup()
 
     // Vertical stack of widgets for the base parameters wizard page.
     QVBoxLayout *base_param_vlayout = new QVBoxLayout();
+
+    name = new QLineEdit(this);
+    QFormLayout *name_layout = new QFormLayout();
+    name_layout->addRow(new QLabel("Name:"), name);
+    base_param_vlayout->addLayout(name_layout);
 
     // Widgets for controlling box dimensions.
     base_param_vlayout->addWidget(new QLabel("Box dimensions in nm:"));
@@ -171,6 +178,7 @@ void ProjectWizardPage::ui_setup()
     if (clear_action)
         clear_action->setEnabled(true);
 
+    registerField("name", name);
     registerField("cryst_x", x_spin_box, "value");
     registerField("cryst_y", y_spin_box, "value");
     registerField("cryst_z", z_spin_box, "value");
@@ -209,9 +217,12 @@ void ProjectWizardPage::connect_setup()
     connect(start_frame_spin_box, SIGNAL(valueChanged(const QString)), this, SIGNAL(completeChanged()));
     connect(last_frame_spin_box, SIGNAL(valueChanged(const QString)), this, SIGNAL(completeChanged()));
     connect(model_path, SIGNAL(textChanged(const QString)), this, SIGNAL(completeChanged()));
+    connect(name, SIGNAL(textChanged(const QString)), this, SIGNAL(completeChanged()));
 
     connect(cryst1_check_box, SIGNAL(stateChanged(int)), this, SLOT(set_cryst()));
     connect(model_path, SIGNAL(textChanged(const QString)), this, SLOT(set_cryst()));
+    connect(model_path, SIGNAL(textChanged(const QString)), this, SLOT(set_name(const QString)));
+
 }
 
 
@@ -278,5 +289,17 @@ void ProjectWizardPage::set_cryst()
             y_spin_box->setValue(y_cryst);
             z_spin_box->setValue(z_cryst);
         }
+    }
+}
+
+
+void ProjectWizardPage::set_name(const QString model_file_path)
+{
+    /* Set the project name based on the file name of the model.
+     */
+    if (field("name").toString().isEmpty())
+    {
+        QString n = model_file_path.split("/").last();
+        name->setText(n.split(".")[0]);
     }
 }

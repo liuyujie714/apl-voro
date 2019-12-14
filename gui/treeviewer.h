@@ -23,6 +23,7 @@ private:
 
 private slots:
     void auto_select_key_atoms();
+    void selection_preview(QTreeWidgetItem *item, int column);
 
 signals:
     void project_setup_done(setup_parameters data);

@@ -13,50 +13,16 @@
 #include "qwt/qwt_plot_grid.h"
 
 class QwtPlotCurve;
-//class QwtPlotMarker;
-//class QwtPlotGrid;
 
-/**
- * @brief
- *
- */
-/*!
- \brief
-
-*/
 class Plot2D: public QwtPlot
 {
     Q_OBJECT
 
 public:
-/**
- * @brief
- *
- * @param parent
- */
-/*!
- \brief
-
- \param parent
-*/
     Plot2D(QWidget *parent);
-
-
-/**
- * @brief
- *
- * @param x
- */
-/*!
- \brief
-
- \param x
-*/
-void setMarkerPos(double x);
-
-
-    QwtPlotMarker *d_marker; /**< TODO */ /*!< TODO */
-    QwtPlotGrid *grid; /**< TODO */ /*!< TODO */
+    void setMarkerPos(double x);
+    QwtPlotMarker *d_marker;
+    QwtPlotGrid *grid;
 };
 
 #endif

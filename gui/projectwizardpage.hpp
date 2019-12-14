@@ -22,12 +22,13 @@ private:
     QPushButton *model_file_explorer_button,
                 *index_file_explorer_button,
                 *trajectory_file_explorer_button;
-    QLineEdit *model_path, *index_path, *trajectory_path;
+    QLineEdit *name, *model_path, *index_path, *trajectory_path;
     QString directory;
 
 private slots:
     void load(int type);
     void set_cryst();
+    void set_name(const QString model_file_path);
 };
 
 #endif // PROJECTWIZARDPAGE_HPP

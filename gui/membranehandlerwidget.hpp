@@ -11,7 +11,7 @@ class MembraneHandlerWidget : public QWidget
 {
     Q_OBJECT
 public:
-    MembraneHandlerWidget(unsigned int memID);
+    MembraneHandlerWidget(unsigned int memID, QString name);
 
 
 private:

@@ -1061,35 +1061,41 @@ QColor* ColorGradients::getColorList(int colorListID)
     }
 }
 
+
 QColor* ColorGradients::currentColorList()
 {
     return ColorGradients::getColorList(ColorGradients::scaleID);
 }
 
-QLinearGradient ColorGradients::getGradient(int gradientID)
+
+QString ColorGradients::get_gradient_stylesheet(int gradientID)
 {
     QColor* colorList = ColorGradients::getColorList(gradientID);
-    QLinearGradient gradient;
-    //double stepSize = 1.0 / (double(colorList.size()) - 1.0);
-    //int i = 0;
+    QString gradient = "background: qlineargradient(x1:0, y1:0, x2:0, y2:1";
     double colorPosition;
-    for (int i = 0; i <= 256; i++) {
-        colorPosition = double(i) * 0.00392157; //0.00392157 = 1 / 255
-        // Due to the nature of floating point numbers we might end up with colorPosition > 1.
-        if (colorPosition > 1.0)
+    for (int i = 0; i < 256; i++) {
+        colorPosition = 1 - double(i) * 0.00392157; // 0.00392157 = 1 / 255
+        // Due to the nature of floating point numbers we might end up with colorPosition < 0.
+        if (colorPosition < 0)
         {
-            colorPosition = 1.0;
+            colorPosition = 0;
         }
-        gradient.setColorAt(colorPosition, colorList[i]);
+        gradient += ", stop:" + QString::number(colorPosition);
+        gradient += " rgba(" + QString::number(colorList[i].red()) + ",";
+        gradient += QString::number(colorList[i].green()) + ",";
+        gradient += QString::number(colorList[i].blue()) + ",";
+        gradient += "255)";
     }
+    gradient += ")";
     return gradient;
 }
 
 
-QLinearGradient ColorGradients::currentGradient()
+QString ColorGradients::current_gradient()
 {
-    return ColorGradients::getGradient(ColorGradients::scaleID);
+    return ColorGradients::get_gradient_stylesheet(ColorGradients::scaleID);
 }
+
 
 QColor ColorGradients::colorAtValue(double value, double minv, double maxv)
 {
@@ -1108,15 +1114,15 @@ QColor ColorGradients::colorAtValue(double value, double minv, double maxv)
     return colorList[int(convertedValue)];
 }
 
+
 void ColorGradients::setColorScale(int colorScaleID)
 {
     ColorGradients::scaleID = colorScaleID;
     return;
 }
 
+
 int ColorGradients::getColorScaleID()
 {
     return ColorGradients::scaleID;
 }
-
-//EOF

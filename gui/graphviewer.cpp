@@ -1,29 +1,15 @@
 #include "gui/graphviewer.h"
-#include <QtGui>
-#if QT_VERSION >= 0x050000
-#include <QtWidgets>
-#endif
-#include <qmath.h>
-#include "coredata/membran.h"
-#include <omp.h>
-#include <QtAlgorithms>
-#include <algorithm>
-#include <QPair>
-#include <QGLWidget>
-#include <QDebug>
-
 
 graphViewer::graphViewer(QWidget *parent)
     : QGraphicsView(parent)
 {
-
     linecolor = Qt::black;
     bgcolor = Qt::white;
     selectcolor = Qt::lightGray;
     gridcolor = Qt::darkGray;
     gridspace = 1;
     framenum = 0;
-    gridsel =0;
+    gridsel = 0;
     actualframenum = 0;
 
     useglobalminthick=0;
@@ -31,31 +17,31 @@ graphViewer::graphViewer(QWidget *parent)
     useglobalminarea =0;
     useglobalmaxarea =0;
 
-
-    setRenderHint(QPainter::Antialiasing, false);
-   // setDragMode(QGraphicsView::RubberBandDrag);
+    setRenderHint(QPainter::Antialiasing, true);
 
     setOptimizationFlags(QGraphicsView::DontSavePainterState);
     setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
     setBackgroundBrush(bgcolor);
     setInteractive(true);
-    setupMatrix();
     thescene = new QGraphicsScene;
     setScene(thescene);
-    leg = new Legend(0.0, 0.0, scene()->sceneRect(),linecolor);
 
-    scene()->addItem(leg);
-    leg->hide();
     rubbing = false;
-    legend = nullptr;
-}
+    scale(1, -1);
 
+    legend = new QWidget(this);
+    QVBoxLayout *legend_layout = new QVBoxLayout();
+    max_legend_value = new QLabel("");
+    min_legend_value = new QLabel("");
 
-void graphViewer::setupMatrix()
-{
-    QMatrix matrix;
-    matrix.scale(1.0,1.0);
-    setMatrix(matrix);
+    scale_markings = new QLabel(this);
+    scale_markings->setPixmap(QPixmap(":img/scale_markings.png"));
+    scale_markings->setStyleSheet(colorGradients.current_gradient());
+
+    legend_layout->addWidget(max_legend_value);
+    legend_layout->addWidget(scale_markings);
+    legend_layout->addWidget(min_legend_value);
+    legend->setLayout(legend_layout);
 }
 
 
@@ -92,7 +78,8 @@ void graphViewer::mouseReleaseEvent(QMouseEvent *event)
         selectionArea.addRect((rubberband->boundingRect()));
         selectionArea.closeSubpath();
 
-        foreach (QGraphicsItem *item, scene()->items(selectionArea)) {
+        foreach (QGraphicsItem *item, scene()->items(selectionArea))
+        {
             if (item->flags() & QGraphicsItem::ItemIsSelectable)
                 item->setSelected(true);
         }
@@ -111,9 +98,9 @@ void graphViewer::wheelEvent(QWheelEvent *event)
     QPointF pointBeforeScale(mapToScene(event->pos()));
     QPointF screenCenter = GetCenter();
     double scaleFactor = 1.2;
-    if(event->delta() > 0) //Zoom in
+    if(event->delta() > 0) // Zoom in
         scale(scaleFactor, scaleFactor);
-    else //Zooming out
+    else  // Zooming out
         scale(1.0 / scaleFactor, 1.0 / scaleFactor);
 
     QPointF pointAfterScale(mapToScene(event->pos()));
@@ -245,126 +232,46 @@ void graphViewer::updateGrid()
 }
 
 
-void graphViewer::showlegend(int method)
+void graphViewer::show_legend(int method)
 {
-    double minv = 0;
-    double maxv = 0;
-
-    if(legendselect)
-    {
-        if(legend == nullptr)
-        {
-            QRectF rectangle = scene()->sceneRect();
-
-            switch (method) {
-            case 2: // area
-                maxv = maxarea;
-                minv = minarea;
-                break;
-            case 3: // neighbours
-                maxv = 12;
-                minv = 3;
-                break;
-            case 4: // thickness
-                maxv = maxthick;
-                minv = minthick;
-                break;
-            }
-
-            QString bbound;
-
-            bbound.setNum(minv, 'g', 2);
-            QString abound;
-            abound.setNum(maxv, 'g', 2);
-
-            QPointF tl(rectangle.x() - 20, rectangle.y());
-            QSize s(10, rectangle.height());
-            QRectF myrect = QRectF(tl,s);
-
-            QLinearGradient gradient = colorGradients.currentGradient();
-            gradient.setStart(myrect.bottomLeft());
-            gradient.setFinalStop(myrect.topLeft());
-
-            legend = new QGraphicsRectItem(myrect);
-            legend->setPen(QPen(QBrush(Qt::black), 0.3));
-            legend->setBrush(gradient);
-            scene()->addItem(legend);
-
-            QGraphicsTextItem *t1 = new QGraphicsTextItem(abound);
-            t1->setPos(myrect.x() - 35, myrect.y() - 10);
-
-            QGraphicsTextItem *t2 = new QGraphicsTextItem(bbound);
-            t2->setPos(myrect.x() - 35, myrect.bottom() - 15);
-
-            scene()->addItem(t1);
-            scene()->addItem(t2);
-            labellist.push_back(t1);
-            labellist.push_back(t2);
-
-        }
-        else
-        {
-            legend->hide();
-            labellist[0]->hide();
-            labellist[1]->hide();
-            delete legend;
-            delete labellist[0];
-            delete labellist[1];
-            legend = nullptr;
-            labellist[0] = nullptr;
-            labellist[1] = nullptr;
-//            for(int i = 0 ; i < thelegendlist.size(); i++)
-//            {
-//                thelegendlist[i]->hide();
-//                labellist[i]->hide();
-//                labellist[i+1]->hide();
-
-//                delete thelegendlist[i];
-//                delete labellist[i];
-//                delete labellist[i+1];
-//            }
-            //thelegendlist.clear();
-            labellist.clear();
-            showlegend(method);
-        }
-    }
+    if (legendselect)
+        legend->show();
     else
     {
-        if (legend != nullptr)
-        {
-            legend->hide();
-            labellist[0]->hide();
-            labellist[1]->hide();
-        }
-//        for(int i = 0 ; i < thelegendlist.size(); i++)
-//        {
-//            thelegendlist[i]->hide();
-//            labellist[i]->hide();
-//            labellist[i+1]->hide();
-//        }
+        legend->hide();
+        return;
     }
+    updatelegend(method);
 }
 
 
 void graphViewer::updatelegend(int method)
 {
-    if(thelegendlist.size()==0)
-        showlegend(method);
-    else
-    {
-        for (int i = 0 ; i < thelegendlist.size(); i++)
-        {
-            thelegendlist[i]->hide();
-            labellist[i]->hide();
-            labellist[i+1]->hide();
-            delete thelegendlist[i];
-            delete labellist[i];
-            delete labellist[i+1];
-        }
-        thelegendlist.clear();
-        labellist.clear();
-        showlegend(method);
+    double minv = 0;
+    double maxv = 0;
+
+    switch (method) {
+    case 2: // area
+        maxv = maxarea;
+        minv = minarea;
+        break;
+    case 3: // neighbours
+        maxv = 12;
+        minv = 3;
+        break;
+    case 4: // thickness
+        maxv = maxthick;
+        minv = minthick;
+        break;
     }
+
+    QString bbound;
+    bbound.setNum(minv, 'g', 2);
+    QString abound;
+    abound.setNum(maxv, 'g', 2);
+    min_legend_value->setText(bbound);
+    max_legend_value->setText(abound);
+    scale_markings->setStyleSheet(colorGradients.current_gradient());
 }
 
 
@@ -402,14 +309,14 @@ void graphViewer::setunselect(int number)
 void graphViewer::clearScene()
 {
     QList<QGraphicsItem *> list = scene()->items();
-    QList<QGraphicsItem *>::Iterator it;// = list.begin();
+    QList<QGraphicsItem *>::Iterator it;
     for ( it = list.begin(); it != list.end(); ++it )
     {
-            if ( *it )
-            {
-                    scene()->removeItem(*it);
-                    delete *it;
-            }
+        if ( *it )
+        {
+            scene()->removeItem(*it);
+            delete *it;
+        }
     }
     scenes.clear();
     framenum = 0;
@@ -420,7 +327,7 @@ void graphViewer::clearScene()
 bool graphViewer::clear()
 {
     QList<QGraphicsItem *> list = scene()->items();
-    QList<QGraphicsItem *>::Iterator it;// = list.begin();
+    QList<QGraphicsItem *>::Iterator it;
     for ( it = list.begin(); it != list.end(); ++it )
     {
         if ( *it )

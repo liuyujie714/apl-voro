@@ -1,7 +1,12 @@
-#include "voronoiview.h"
+﻿#include "voronoiview.h"
 
 
-Voronoiview::Voronoiview(unsigned int memID, core *core, QWidget *parent)
+Voronoiview::Voronoiview(unsigned int memID,
+                         core *core,
+                         QString window_title,
+                         int controller_frame,
+                         int max_frame,
+                         QWidget *parent)
     : QDockWidget(parent)
 {
     this->memID = memID;
@@ -10,41 +15,36 @@ Voronoiview::Voronoiview(unsigned int memID, core *core, QWidget *parent)
     useglobalminarea  = 0;
     useglobalmaxarea  = 0;
     needrecolor = 0;
-    exportingwidget = new FramePrinterWidget;
+    side = 0;
+
     vcore = core;
     active_leaflet = "upside";
+
+    setWindowTitle(window_title);
 
     setContextMenuPolicy(Qt::NoContextMenu);
     cellandTree = new TreeCellModell;
     view = new graphViewer(this);
     view->setEnabled(false);
-
     view->treeCell = cellandTree;
 
-    toolbar = new QToolBar(this);
+    QToolBar *toolbar = new QToolBar(this);
 
-    colorbutton = new QToolButton();
+    QToolButton *colorbutton = new QToolButton();
     colorbutton->setObjectName(QString::fromUtf8("Color"));
     colorbutton->setIcon(QIcon(QPixmap(":img/ColorOption.png")));
     colorbutton->setText("Color");
     colorbutton->setEnabled(true);
     colorbutton->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
-
-
-    connect(colorbutton, SIGNAL(clicked()), SLOT(setColors()));
-
-    imgexport = new QToolButton();
+    QToolButton *imgexport = new QToolButton();
     imgexport->setObjectName(QString::fromUtf8("Image"));
     imgexport->setIcon(QIcon(QPixmap(":img/imagexport.png")));
     imgexport->setText("Image");
     imgexport->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     imgexport->setEnabled(true);
 
-    connect(imgexport, SIGNAL(clicked()),this ,SLOT(exportImage()));
-
     gridsel = new QToolButton();
-
     gridsel->setObjectName(QString::fromUtf8("Grid"));
     gridsel->setIcon(QIcon(QPixmap(":img/raster.png")));
     gridsel->setText("Grid");
@@ -53,34 +53,23 @@ Voronoiview::Voronoiview(unsigned int memID, core *core, QWidget *parent)
     gridsel->setEnabled(true);
     gridsel->setAutoRaise(true);
 
-
     drawleg = new QToolButton();
-
     drawleg->setObjectName(QString::fromUtf8("LEGEND"));
     drawleg->setIcon(QIcon(QPixmap(":img/legende.png")));
-    drawleg->setText("Legend");
+    drawleg->setText("Heatmap");
     drawleg->setCheckable(true);
     drawleg->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     drawleg->setEnabled(true);
 
-
-    exportFile = new QToolButton();
-
+    QToolButton *exportFile = new QToolButton();
     exportFile->setObjectName(QString::fromUtf8("XML/TXT"));
     exportFile->setIcon(QIcon(QPixmap(":img/xmltxt.png")));
     exportFile->setText("XML/TXT");
-
     exportFile->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     exportFile->setEnabled(true);
 
-    connect(exportFile, SIGNAL(clicked()), SLOT(exportDat()));
-    connect(gridsel, SIGNAL(toggled(bool)), SLOT(toggleGrid()));
-    connect(drawleg, SIGNAL(toggled(bool)), SLOT(showlegend()));
-
-    coloringlabel = new QLabel(toolbar);
+    QLabel *coloringlabel = new QLabel(toolbar);
     coloringlabel->setText("Coloring Method:");
-
-    toolbar->addWidget(coloringlabel);
 
     QStringList methods;
     methods.push_back("None");
@@ -92,19 +81,12 @@ Voronoiview::Voronoiview(unsigned int memID, core *core, QWidget *parent)
     coloringmethod = new QComboBox(toolbar);
     coloringmethod->insertItems(0,methods);
     coloringmethod->setEnabled(true);
-    connect(coloringmethod,
-            SIGNAL(currentIndexChanged(int)),
-            this,
-            SLOT(setcoloringMethod()));
 
     leaflet_selection = new QComboBox(toolbar);
     leaflet_selection->insertItems(0, vcore->get_leaflet_names());
     leaflet_selection->setEnabled(true);
-    connect(leaflet_selection,
-            SIGNAL(currentIndexChanged(int)),
-            this,
-            SLOT(set_leaflet()));
 
+    toolbar->addWidget(coloringlabel);
     toolbar->addWidget(coloringmethod);
     toolbar->addWidget(imgexport);
     toolbar->addWidget(colorbutton);
@@ -113,45 +95,65 @@ Voronoiview::Voronoiview(unsigned int memID, core *core, QWidget *parent)
     toolbar->addWidget(exportFile);
     toolbar->addWidget(leaflet_selection);
 
-
     vp = new viewPreferences(*view,coloringmethod->currentIndex(),this);
     vp->setVisible(false);
 
-    connect(vp,SIGNAL(needredraw(int)),this,SLOT(UpdateView()));
-    connect(vp,SIGNAL(setglobals(int,int,int,int)),this,SLOT(settingglobals(int,int,int,int)));
-    connect(view->scene(),SIGNAL(selectionChanged()),this,SLOT(setViewSelect()));
-    connect(view,SIGNAL(rubbingended()),this,SLOT(setViewSelect()));
-
     selectionTree = new SelectionTree(this);
     selectionTree->setEnabled(false);
-
     selectionTree->treeandCell = cellandTree;
-    connect(selectionTree->moleculeTree,SIGNAL(itemChanged(QTreeWidgetItem*,int)),this,SLOT(TreeSelectionsUpdate(QTreeWidgetItem*)));
-
-    connect(selectionTree->moleculeTree,SIGNAL(itemSelectionChanged()),this,SLOT(setCheck()));
-    connect(selectionTree->moleculeTree,SIGNAL(showItemMenu()),this,SLOT(setItemcolor()));
-
-    connect(selectionTree->criteriaselection,SIGNAL(currentIndexChanged(QString)),this,SLOT(selectCriteria()));
-    connect(selectionTree->makeCriteria,SIGNAL(clicked()),this,SLOT(showCriteriamaker()));
-
-
+    selectionTree->makeParents(&core->lipids["upside"], &core->peptidenames);
 
     QSplitter *sdown = new QSplitter(Qt::Horizontal);
     sdown->addWidget(selectionTree);
     sdown->addWidget(view);
-    sdown->setStretchFactor(1,1);
+    sdown->setStretchFactor(1, 1);
 
     QVBoxLayout *viewLayout = new QVBoxLayout;
     viewLayout->addWidget(sdown);
 
-    QMainWindow *centrum = new QMainWindow(parent);
-    centrum->setCentralWidget(sdown);
-    centrum->addToolBar(toolbar);
-    setWidget(centrum);
+    QMainWindow *voro_widget = new QMainWindow(parent);
+    voro_widget->setCentralWidget(sdown);
+    voro_widget->addToolBar(toolbar);
+    setWidget(voro_widget);
+
+    connect(colorbutton, SIGNAL(clicked()), this, SLOT(setColors()));
+    connect(imgexport, SIGNAL(clicked()),this ,SLOT(exportImage()));
+    connect(exportFile, SIGNAL(clicked()), SLOT(exportDat()));
+    connect(gridsel, SIGNAL(toggled(bool)), SLOT(toggleGrid()));
+    connect(drawleg, SIGNAL(toggled(bool)), SLOT(showlegend()));
+    connect(coloringmethod, SIGNAL(currentIndexChanged(int)), this, SLOT(setcoloringMethod()));
+    connect(leaflet_selection, SIGNAL(currentIndexChanged(int)), this, SLOT(set_leaflet()));
+    connect(vp,SIGNAL(needredraw(int)),this,SLOT(UpdateView()));
+    connect(vp,SIGNAL(setglobals(int,int,int,int)),this,SLOT(settingglobals(int,int,int,int)));
+    connect(view->scene(),SIGNAL(selectionChanged()),this,SLOT(setViewSelect()));
+    connect(view,SIGNAL(rubbingended()),this, SLOT(setViewSelect()));
+    connect(selectionTree->moleculeTree,SIGNAL(itemChanged(QTreeWidgetItem*,int)),this,SLOT(TreeSelectionsUpdate(QTreeWidgetItem*)));
+    connect(selectionTree->moleculeTree,SIGNAL(itemSelectionChanged()),this,SLOT(setCheck()));
+    connect(selectionTree->moleculeTree,SIGNAL(showItemMenu()),this,SLOT(setItemcolor()));
+    connect(selectionTree->criteriaselection,SIGNAL(currentIndexChanged(QString)),this,SLOT(selectCriteria()));
+    connect(selectionTree->makeCriteria,SIGNAL(clicked()),this,SLOT(showCriteriamaker()));
+
+    update(controller_frame, max_frame);
+    FillFirst();
+    show();
 }
 
 
-void Voronoiview::FillFirst(core *c)
+void Voronoiview::update(int controller_frame, int max_frame)
+{
+    int frame = 0;
+    unsigned int *sync_frames = vcore->get_sync_frames();
+    if (max_frame != 0)
+    {
+        frame = int(sync_frames[0]) + controller_frame * int(sync_frames[1] - sync_frames[0]) / max_frame;
+    }
+    view->actualframenum = frame;
+    currentframe = frame;
+    UpdateTreeandView();
+}
+
+
+void Voronoiview::FillFirst()
 {
     QRectF ff = view->scene()->sceneRect();
     view->scene()->setSceneRect(ff);
@@ -167,14 +169,10 @@ void Voronoiview::UpdateView()
     for(it = cellandTree->communicator.begin(); it != cellandTree->communicator.end(); it++)
     {
         VT *nvt = &it.value();
-        // Vcell *mcell = it->cell;
-        //Atom atom = *it->atom;
         nvt->cell->pencolor= view->linecolor;
         nvt->cell->brushcolor = view->selectcolor;
 
         nvt->cell->setData(1,view->bgcolor);
-        //Atom *a = &(*scenes[actualframenum])[newnumbers[i]];
-
         QColor rcolor;
 
 
@@ -358,7 +356,6 @@ void Voronoiview::UpdateTreeandView()
         nvt.cell->brushcolor = view->selectcolor;
 
         nvt.cell->setData(1,view->bgcolor);
-        //Atom *a = &(*scenes[actualframenum])[newnumbers[i]];
         QColor rcolor;
 
         for(int ix = 0; ix < RCList.size(); ix++)
@@ -497,7 +494,6 @@ void Voronoiview::setViewSelect()
     for(int i = 0; i< x; i++)
     {
         int cell = items[i]->data(0).toInt();
-        // QTreeWidgetItem *itemx = cellandTree->communicator.find(cell);
         if(items[i]->isSelected())
         {
             if(cellandTree->communicator.find(cell)!=cellandTree->communicator.end())
@@ -530,7 +526,6 @@ void Voronoiview::getSelectedNumbers(QList<int> &nums)
 void Voronoiview::getTreeSelections()
 {
     numbers.clear();
-    //Downsidenumbers.clear();
 
     QTreeWidgetItemIterator it(selectionTree->moleculeTree);
 
@@ -559,7 +554,6 @@ void Voronoiview::setValues(double _maxarea,
     maxarea = _maxarea;
     minarea = _minarea;
     globalminarea = _globalminarea;
-
     globalmaxarea = _globalmaxarea;
     minthick = _minthick;
     globalminthick = _globalminthick;
@@ -578,8 +572,6 @@ void Voronoiview::closeEvent(QCloseEvent *event)
 void Voronoiview::exportImage()
 {
     QString fp = QDir::homePath();
-    // fileName += "/";
-    // fileName += "image";
     const QList<QByteArray> imageFormats = QImageWriter::supportedImageFormats();
     QStringList filter;
 
@@ -593,7 +585,7 @@ void Voronoiview::exportImage()
 
             imageFilter += "*.";
             imageFilter += imageFormats[i];
-            QString up;// = "\"";
+            QString up;
             up += imageFormats[i].toUpper();
             up += "(";
             imageFilter += ")";
@@ -621,14 +613,12 @@ void Voronoiview::exportImage()
         QPainter p2(&img2);
         p2.setRenderHint(QPainter::Antialiasing);
 
-        //view->scene()->render(&p2);
         view->render(&p2);
         p2.end();
-        QImage img3 = img2;//.scaled(2592,1944,Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+        QImage img3 = img2;
         int dpm = int(600.0 / 0.0254); // ~600 DPI
         img3.setDotsPerMeterX(dpm);
         img3.setDotsPerMeterY(dpm);
-        // QImage img3 =  img2.mirrored(false,true);
         img3.save(fileName,myChar);
     }
 }
@@ -636,7 +626,6 @@ void Voronoiview::exportImage()
 
 void Voronoiview::setColors()
 {
-    // vp = new viewPreferences(*view,coloringmethod->currentIndex(),this);
     vp->coloringmethod = coloringmethod->currentIndex();
     vp->setWindowFlags(Qt::Window);
     vp->show();
@@ -648,7 +637,7 @@ void Voronoiview::setcoloringMethod()
     if(vp->isVisible())
         vp->coloringmethod = coloringmethod->currentIndex();
 
-    if(coloringmethod->currentIndex() == 1)//residue
+    if (coloringmethod->currentIndex() == 1)  // residue
         setCellColorsByType();
 
     UpdateView();
@@ -659,7 +648,7 @@ void Voronoiview::setcoloringMethod()
 
 void Voronoiview::toggleGrid()
 {
-    bool checked =gridsel->isChecked();
+    bool checked = gridsel->isChecked();
     view->gridsel=checked;
     view->showgrid();
 }
@@ -669,7 +658,6 @@ void Voronoiview::setItemcolor()
 {
    coloringmethod->blockSignals(true);
    coloringmethod->setCurrentIndex(1);
-   //setCellColorsByType();
    setcoloringMethod();
    coloringmethod->blockSignals(false);
 }
@@ -691,10 +679,10 @@ void Voronoiview::settingglobals(int minareabool,
 void Voronoiview::showlegend()
 {
     view->legendselect = drawleg->isChecked();
-    if(coloringmethod->currentIndex() < 2)
-        view->legendselect=false;
+    if (coloringmethod->currentIndex() < 2)
+        view->legendselect = false;
 
-    view->showlegend(coloringmethod->currentIndex());
+    view->show_legend(coloringmethod->currentIndex());
 }
 
 
@@ -747,13 +735,12 @@ void Voronoiview::SelectmatchCriterion_List(QList<Criterion> critlist, bool and_
     }
     view->scene()->blockSignals(false);
     selectionTree->moleculeTree->blockSignals(false);
-    // UpdateView();
 }
 
 
 void Voronoiview::showCriteriamaker()
 {
-    critmaker = new CriterionWidget(selectionTree->residues,*criterias);
+    CriterionWidget *critmaker = new CriterionWidget(selectionTree->residues,*criterias);
     connect(critmaker,SIGNAL(criteriacreated(QString)),this,SLOT(addCriteria(QString)));
     QString name("Criterion ");
     int num = selectionTree->criteriaselection->count();
@@ -775,7 +762,7 @@ void Voronoiview::addCriteria(QString a)
     if(!allitems.contains(a))
         selectionTree->criteriaselection->addItem(a);
 
-    emit critcreate(side);// QList comboitems = selectionTree->criteriaselection->
+    emit critcreate(side);
 }
 
 
@@ -787,6 +774,7 @@ void Voronoiview::exportDat()
         allitems.append(selectionTree->criteriaselection->itemText(i));
     }
     getTreeSelections();
+    FramePrinterWidget *exportingwidget = new FramePrinterWidget;
     exportingwidget->populate(&allitems,
                               vcore->framemembrans.size(),
                               currentframe,
@@ -818,10 +806,10 @@ void Voronoiview::set_leaflet_names(QStringList leaflet_names)
 
 void Voronoiview::set_leaflet()
 {
+    cellandTree->clear();
     active_leaflet = leaflet_selection->currentText();
     view->clear();
     selectionTree->clear();
-    cellandTree->clear();
     selectionTree->makeParents(&vcore->lipids[active_leaflet], &vcore->peptidenames);
     UpdateTreeandView();
 }

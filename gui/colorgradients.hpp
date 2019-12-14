@@ -13,6 +13,13 @@
  */
 class ColorGradients
 {
+public:
+    ColorGradients();
+    static QString current_gradient();
+    static QColor colorAtValue(double value, double minv, double maxv);
+    static void setColorScale(int colorScaleID);
+    static int getColorScaleID();
+
 private:
     static QColor locs[256];
     static QColor linearGray[256];
@@ -20,14 +27,9 @@ private:
     static QColor rainbow[256];
     static QColor* currentColorList();
     static QColor* getColorList(int colorListID);
+    static QString get_gradient_stylesheet(int gradientID);
     static int scaleID;
-public:
-    ColorGradients();
-    static QLinearGradient getGradient(int gradientID);
-    static QLinearGradient currentGradient();
-    static QColor colorAtValue(double value, double minv, double maxv);
-    static void setColorScale(int colorScaleID);
-    static int getColorScaleID();
+
 };
 static ColorGradients colorGradients = ColorGradients();
 #endif // COLORSGRADIENTS_HPP

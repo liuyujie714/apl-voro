@@ -37,6 +37,7 @@ MainWindow::MainWindow()
     doprecalculate = 0;
     framenum = 0;
     next_memID = 0;
+    next_voronoi_view_id = 0;
 
     menuBar = new QMenuBar(this);
 
@@ -355,41 +356,6 @@ void MainWindow::updatePlot3dWindow(int a)
 //}
 
 
-//void MainWindow::addPlot(int x, unsigned int memID)
-//{
-//    QStringList Residues = coreHashList[memID]->residues["upside"];
-//    QStringList Residues2= coreHashList[memID]->residues["downside"];
-
-//    pw->side = x;
-//    QList< QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> >* > plot;
-//    plot.push_back(&d_curvesAreaUPSIDE);
-//    plot.push_back(&d_curvesThickUPSIDE);
-//    plot.push_back(&d_curvesNBUPSIDE);
-//    plot.push_back(&d_curvesSumAreaUPSIDE);
-//    plot.push_back(&d_curvesAreaDOWNSIDE);
-//    plot.push_back(&d_curvesThickDOWNSIDE);
-//    plot.push_back(&d_curvesNBDOWNSIDE);
-//    plot.push_back(&d_curvesSumAreaDOWNSIDE);
-//    pw->setAxes(plot);
-
-//    pw->DownsideResidues = Residues2;
-//    pw->Downsidenumbers = &Downsidenumbers;
-//    pw->downcritlist = &downcriterias;
-
-
-//    pw->UpsideResidues = Residues;
-//    pw->Upsidenumbers = &Upsidenumbers;
-//    pw->upcritlist = &upcriterias;
-//    pw->mycore = coreHashList[memID];
-
-//    pw->setWindowFlags(Qt::Window);
-//    pw->setBaseSize(200,300);
-//    pw->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-//    pw->show();
-//    pw->setVal();
-//}
-
-
 void MainWindow::propertiesclosed()
 {
     propertiesAct->setChecked(false);
@@ -411,47 +377,6 @@ void MainWindow::clear()
     controller->framechooser->setDisabled(true);
     framenum = 0;
 }
-
-
-//void MainWindow::show_2D_plottingWindow(bool a)
-//{
-//    if(a)
-//    {
-//        plotwindow->xvalue = mycore->framemembrans.size();
-//        plotwindow->minareaup = mycore->min_area["upside"];
-//        plotwindow->maxareaup = mycore->max_area["upside"];
-//        plotwindow->minareadown = mycore->min_area["downside"];
-//        plotwindow->maxareadown = mycore->max_area["downside"];
-//        plotwindow->minthickup = mycore->min_thickness["upside"];
-//        plotwindow->maxthickup = mycore->max_thickness["upside"];
-//        plotwindow->minthickdown = mycore->min_thickness["downside"];
-//        plotwindow->maxthickdown = mycore->max_thickness["downside"];
-//        plotwindow->plotwindow3->criteria = &upcriterias;
-//        plotwindow->plotwindow4->criteria = &downcriterias;
-//        plotwindow->plotwindow3->mems = &mycore->framemembrans;
-//        plotwindow->plotwindow4->mems = &mycore->framemembrans;
-//        QList< QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> >* > plot;
-//        plot.push_back(&d_curvesAreaUPSIDE);
-//        plot.push_back(&d_curvesThickUPSIDE);
-//        plot.push_back(&d_curvesSumAreaUPSIDE);
-//        plot.push_back(&d_curvesAreaDOWNSIDE);
-//        plot.push_back(&d_curvesThickDOWNSIDE);
-//        plot.push_back(&d_curvesSumAreaDOWNSIDE);
-
-//        plotwindow->setAxis(plot);
-//        plotwindow->show();
-//        plotwindow->plotwindow1->setPlots();
-//        plotwindow->plotwindow2->setPlots();
-//        plotwindow->plotwindow3->setCriteriaData(1);
-//        plotwindow->plotwindow4->setCriteriaData(0);
-//        show2dPlot->setChecked(true);
-//    }
-//    else
-//    {
-//        plotwindow->close();
-//        show2dPlot->setChecked(false);
-//    }
-//}
 
 
 void MainWindow::setColoringMethod()
@@ -606,18 +531,21 @@ void MainWindow::aboutdialog()
     msgBox.setDefaultButton(QMessageBox::Ok);
     msgBox.setIconPixmap(QPixmap(":pixmaps/64x64/aplvoro.png"));
     msgBox.exec();
-
 }
+
 
 void MainWindow::show_voronoi_view(unsigned int memID)
 {
+
     Voronoiview *new_voronoi_view = new Voronoiview(memID,
+                                                    next_voronoi_view_id,
                                                     coreHashList[memID],
-                                                    "Voronoi-View",
+                                                    "Voronoi-View " + coreHashList[memID]->name(),
                                                     controller->getValue(),
                                                     controller->maxframes);
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_voronoi_view);
     VoronoiList.append(new_voronoi_view);
+    next_voronoi_view_id++;
 }
 
 
@@ -631,7 +559,19 @@ void MainWindow::show_averages_table(unsigned int memID)
 
 void MainWindow::show_2d_plot()
 {
-    Plot2DWindow *new_plot = new Plot2DWindow(&coreHashList, this);
+    // Collect all selections from Voronoi views.
+    QList<selection*> *selections = new QList<selection*>();
+    for (int i = 0; i < VoronoiList.length(); i++)
+    {
+        selection *s = new selection();
+        s->mem_id = VoronoiList[i]->mem_id();
+        s->view_id = VoronoiList[i]->view_id();
+        s->leaflet = VoronoiList[i]->active_leaflet();
+        VoronoiList[i]->getSelectedNumbers(s->selection_indices);
+        if (!s->selection_indices.isEmpty())
+            selections->append(s);
+    }
+    Plot2DWindow *new_plot = new Plot2DWindow(&coreHashList, selections, this);
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_plot);
     PlotList.append(new_plot);
 }
@@ -640,7 +580,6 @@ void MainWindow::show_2d_plot()
 void MainWindow::show_properties(unsigned int memID)
 {
     PropertyWindow *new_property_view = new PropertyWindow(this);
-
     QList<int> empty;
     new_property_view->updatedat(&coreHashList[memID]->framemembrans[0], empty, empty);
     properties_list.append(new_property_view);

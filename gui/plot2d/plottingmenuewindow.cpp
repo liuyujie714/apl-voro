@@ -1,10 +1,11 @@
 #include "gui/plot2d/plottingmenuewindow.h"
 #include <QDebug>
 
-PlottingMenueWindow::PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_list_, QWidget *parent)
+PlottingMenueWindow::PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_list, QList<selection*> *selections, QWidget *parent)
     : QWidget(parent)
 {
-    core_hash_list = core_hash_list_;
+    this->selections = selections;
+    this->core_hash_list = core_hash_list;
     setWindowTitle("New Plot..");
     project = new QComboBox(this);
     for (QHash<unsigned int, core*>::iterator i = core_hash_list->begin(); i != core_hash_list->end(); i++)
@@ -20,8 +21,12 @@ PlottingMenueWindow::PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_l
     Y_Axis->addItem("Sum. Area");
 
     Databox= new QComboBox(this);
-    Databox->addItem("All residues");
-    Databox->addItem("Selection");
+    Databox->addItem("All residues", -1);
+    for (int i = 0; i < selections->length(); i++)
+    {
+        if ((*selections)[i]->mem_id == project->currentData().toUInt() && (*selections)[i]->leaflet == leaflet->currentText())
+            Databox->addItem("Selection " + QString::number((*selections)[i]->view_id), i);
+    }
 
     thename = new QLineEdit(this);
 
@@ -60,201 +65,188 @@ PlottingMenueWindow::PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_l
 
     connect(ChooseUpsideFile, SIGNAL(clicked()), this, SLOT(chooseDir()));
     connect(closeB, SIGNAL(clicked()), this, SLOT(closeit()));
+    connect(leaflet, SIGNAL(currentIndexChanged(QString)), this, SLOT(sideChosen(QString)));
 }
 
 
-void PlottingMenueWindow::setVal()
+void PlottingMenueWindow::sideChosen(QString leaflet_name)
 {
-    sideChosen();
-}
-
-
-void PlottingMenueWindow::sideChosen()
-{
+    /* Adjust available selections when changing the leaflet.
+     */
     Databox->clear();
-
-    if (side == 0)
+    Databox->addItem("All residues", -1);
+    for (int i = 0; i < selections->length(); i++)
     {
-        Databox->addItem("All residues");
-        Databox->addItem("Selection");
-        for (int i = 0 ; i <  UpsideResidues.size(); i++)
-        {
-            QString in("Resname: ");
-            in += UpsideResidues[i];
-            Databox->addItem(in);
-        }
-        for (QHash<QString,Critall>::iterator it =  upcritlist->begin(); it != upcritlist->end(); it++ )
-            Databox->addItem(it.key());
-    }
-    if (side == 1)
-    {
-        Databox->addItem("All residues");
-        Databox->addItem("Selection");
-
-        for (int i = 0 ; i < DownsideResidues.size(); i++)
-        {
-            QString in("Resname: ");
-            in += DownsideResidues[i];
-            Databox->addItem(in);
-        }
-
-        for(QHash<QString,Critall>::iterator it =  downcritlist->begin(); it != downcritlist->end(); it++ )
-            Databox->addItem(it.key());
+        if ((*selections)[i]->leaflet == leaflet_name && (*selections)[i]->mem_id == project->currentData().toUInt())
+            Databox->addItem("Selection " + QString::number((*selections)[i]->view_id), i);
     }
 }
 
 
-void PlottingMenueWindow::setTimePlotAreaData(int Y_content)
+void PlottingMenueWindow::change_project()
 {
-    QList<int> nums;
-    core *mycore = (*core_hash_list)[project->currentData().toUInt()];
-    const int ArraySize = mycore->framemembrans.size();
-
-    double X_VAL[ArraySize];
-    double Y_VAL[ArraySize];
-
-    if (Y_content == 0)  // ALL
+    unsigned int mem_id = project->currentData().toUInt();
+    Databox->clear();
+    Databox->addItem("All residues", -1);
+    for (int i = 0; i < selections->length(); i++)
     {
-        for (int j = 0; j < ArraySize; j++)
-        {
-            if (side == 0)  // upside
-            {
-                nums =  mycore->framemembrans[j].leaflets["upside"]->QHside.keys();
-                X_VAL[j] = j;
-                if (Y_Axis->currentIndex() == 0)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getAreaForList(nums);
-                if (Y_Axis->currentIndex() == 1)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getThickForList(nums);
-                if (Y_Axis->currentIndex() == 2)
-                     Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getSumAreaForList(nums);
-            }
-            if (side ==1)  // downside
-            {
-                X_VAL[j] = j;
-                nums =  mycore->framemembrans[j].leaflets["downside"]->QHside.keys();
-                if (Y_Axis->currentIndex() == 0)
-                     Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getAreaForList(nums);
-                if (Y_Axis->currentIndex() == 1)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getThickForList(nums);
-                if (Y_Axis->currentIndex() == 2)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getSumAreaForList(nums);
-            }
-        }
-    }
-    if (Y_content == 1) //selection
-    {
-        for (int j=0; j<ArraySize; j++)
-        {
-            if (side ==0)//upside
-            {
-                X_VAL[j] = j;
-
-                if (Y_Axis->currentIndex() == 0)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getAreaForList(*Upsidenumbers);
-                if (Y_Axis->currentIndex() == 1)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getThickForList(*Upsidenumbers);
-                if (Y_Axis->currentIndex() == 2)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getSumAreaForList(*Upsidenumbers);
-            }
-            if (side ==1)  // downside
-            {
-                X_VAL[j] = j;
-                if (Y_Axis->currentIndex() == 0)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getAreaForList(*Downsidenumbers);
-                if (Y_Axis->currentIndex() == 1)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getThickForList(*Downsidenumbers);
-                if (Y_Axis->currentIndex() == 2)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getSumAreaForList(*Downsidenumbers);
-            }
-        }
-    }
-
-    if(Y_content > 1 ) //Residue
-    {
-        QStringList tl = Databox->currentText().split(" ");
-        QString theresiduename = tl[1];
-
-        for( int j=0; j<ArraySize; j++ )
-        {
-            if(side ==0)//upside
-            {
-                X_VAL[j] = j;
-                if (Y_Axis->currentIndex() == 0)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getAreaForResidue(theresiduename);
-                if (Y_Axis->currentIndex() == 1)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getThickForResidue(theresiduename);
-                if (Y_Axis->currentIndex() == 2)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getSumAreaForResidue(theresiduename);
-            }
-            if(side ==1)  // downside
-            {
-                X_VAL[j] = j;
-                if (Y_Axis->currentIndex() == 0)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getAreaForResidue(theresiduename);
-                if (Y_Axis->currentIndex() == 1)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getThickForResidue(theresiduename);
-                if (Y_Axis->currentIndex() == 2)
-                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getSumAreaForResidue(theresiduename);
-            }
-        }
-    }
-    QString graphname = thename->text();
-    QwtPlotCurve *d_curve = new QwtPlotCurve(graphname);
-    d_curve->setRenderHint(QwtPlotItem::RenderAntialiased);
-    d_curve->setPen(QPen(mycolor));
-    d_curve->setSamples(X_VAL, Y_VAL, ArraySize);
-
-    QTreeWidgetItem *item = new QTreeWidgetItem;
-    item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable|Qt::ItemIsSelectable);
-    item->setCheckState(1, Qt::Unchecked);
-    item->setText(0, graphname);
-    item->setBackground(0,mycolor);
-
-    if(side == 0)
-    {
-        if(Y_Axis->currentIndex() == 0)
-        {
-            d_curve->setYAxis(QwtPlot::yLeft);
-            d_curvesAreaUPSIDE->insert(graphname,qMakePair(d_curve,item));
-        }
-        if(Y_Axis->currentIndex() == 1)
-        {
-            d_curvesThickUPSIDE->insert(graphname,qMakePair(d_curve,item));
-            d_curve->setYAxis(QwtPlot::yRight);
-        }
-        if(Y_Axis->currentIndex() == 2)
-        {
-            d_curve->setYAxis(QwtPlot::yLeft);
-            d_curvesSumAreaUPSIDE->insert(graphname,qMakePair(d_curve,item));
-        }
-    }
-
-    if(side == 1)
-    {
-        if(Y_Axis->currentIndex() == 0)
-        {
-            d_curve->setYAxis(QwtPlot::yLeft);
-            d_curvesAreaDOWNSIDE->insert(graphname,qMakePair(d_curve, item));
-        }
-        if(Y_Axis->currentIndex() == 1)
-        {
-            d_curve->setYAxis(QwtPlot::yRight);
-            d_curvesThickDOWNSIDE->insert(graphname,qMakePair(d_curve, item));
-        }
-        if(Y_Axis->currentIndex() == 2)
-        {
-            d_curve->setYAxis(QwtPlot::yLeft);
-            d_curvesSumAreaDOWNSIDE->insert(graphname,qMakePair(d_curve, item));
-        }
+        if ((*selections)[i]->mem_id == mem_id && (*selections)[i]->leaflet == leaflet->currentText())
+            Databox->addItem("Selection " + QString::number((*selections)[i]->view_id), i);
     }
 }
 
 
-void PlottingMenueWindow::createTimePlot()
-{
-    setTimePlotAreaData(Databox->currentIndex());
-    emit plotcreated(side);
-}
+//void PlottingMenueWindow::setTimePlotAreaData(int Y_content)
+//{
+//    QList<int> nums;
+//    core *mycore = (*core_hash_list)[project->currentData().toUInt()];
+//    const int ArraySize = mycore->framemembrans.size();
+
+//    double X_VAL[ArraySize];
+//    double Y_VAL[ArraySize];
+
+//    if (Y_content == 0)  // ALL
+//    {
+//        for (int j = 0; j < ArraySize; j++)
+//        {
+//            if (side == 0)  // upside
+//            {
+//                nums =  mycore->framemembrans[j].leaflets["upside"]->QHside.keys();
+//                X_VAL[j] = j;
+//                if (Y_Axis->currentIndex() == 0)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getAreaForList(nums);
+//                if (Y_Axis->currentIndex() == 1)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getThickForList(nums);
+//                if (Y_Axis->currentIndex() == 2)
+//                     Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getSumAreaForList(nums);
+//            }
+//            if (side ==1)  // downside
+//            {
+//                X_VAL[j] = j;
+//                nums =  mycore->framemembrans[j].leaflets["downside"]->QHside.keys();
+//                if (Y_Axis->currentIndex() == 0)
+//                     Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getAreaForList(nums);
+//                if (Y_Axis->currentIndex() == 1)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getThickForList(nums);
+//                if (Y_Axis->currentIndex() == 2)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getSumAreaForList(nums);
+//            }
+//        }
+//    }
+//    if (Y_content == 1) //selection
+//    {
+//        for (int j=0; j<ArraySize; j++)
+//        {
+//            if (side ==0)//upside
+//            {
+//                X_VAL[j] = j;
+
+//                if (Y_Axis->currentIndex() == 0)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getAreaForList(*Upsidenumbers);
+//                if (Y_Axis->currentIndex() == 1)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getThickForList(*Upsidenumbers);
+//                if (Y_Axis->currentIndex() == 2)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getSumAreaForList(*Upsidenumbers);
+//            }
+//            if (side ==1)  // downside
+//            {
+//                X_VAL[j] = j;
+//                if (Y_Axis->currentIndex() == 0)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getAreaForList(*Downsidenumbers);
+//                if (Y_Axis->currentIndex() == 1)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getThickForList(*Downsidenumbers);
+//                if (Y_Axis->currentIndex() == 2)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getSumAreaForList(*Downsidenumbers);
+//            }
+//        }
+//    }
+
+//    if(Y_content > 1 ) //Residue
+//    {
+//        QStringList tl = Databox->currentText().split(" ");
+//        QString theresiduename = tl[1];
+
+//        for( int j=0; j<ArraySize; j++ )
+//        {
+//            if(side ==0)//upside
+//            {
+//                X_VAL[j] = j;
+//                if (Y_Axis->currentIndex() == 0)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getAreaForResidue(theresiduename);
+//                if (Y_Axis->currentIndex() == 1)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getThickForResidue(theresiduename);
+//                if (Y_Axis->currentIndex() == 2)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["upside"]->getSumAreaForResidue(theresiduename);
+//            }
+//            if(side ==1)  // downside
+//            {
+//                X_VAL[j] = j;
+//                if (Y_Axis->currentIndex() == 0)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getAreaForResidue(theresiduename);
+//                if (Y_Axis->currentIndex() == 1)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getThickForResidue(theresiduename);
+//                if (Y_Axis->currentIndex() == 2)
+//                    Y_VAL[j] = mycore->framemembrans[j].leaflets["downside"]->getSumAreaForResidue(theresiduename);
+//            }
+//        }
+//    }
+//    QString graphname = thename->text();
+//    QwtPlotCurve *d_curve = new QwtPlotCurve(graphname);
+//    d_curve->setRenderHint(QwtPlotItem::RenderAntialiased);
+//    d_curve->setPen(QPen(mycolor));
+//    d_curve->setSamples(X_VAL, Y_VAL, ArraySize);
+
+//    QTreeWidgetItem *item = new QTreeWidgetItem;
+//    item->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable|Qt::ItemIsSelectable);
+//    item->setCheckState(1, Qt::Unchecked);
+//    item->setText(0, graphname);
+//    item->setBackground(0,mycolor);
+
+//    if(side == 0)
+//    {
+//        if(Y_Axis->currentIndex() == 0)
+//        {
+//            d_curve->setYAxis(QwtPlot::yLeft);
+//            d_curvesAreaUPSIDE->insert(graphname,qMakePair(d_curve,item));
+//        }
+//        if(Y_Axis->currentIndex() == 1)
+//        {
+//            d_curvesThickUPSIDE->insert(graphname,qMakePair(d_curve,item));
+//            d_curve->setYAxis(QwtPlot::yRight);
+//        }
+//        if(Y_Axis->currentIndex() == 2)
+//        {
+//            d_curve->setYAxis(QwtPlot::yLeft);
+//            d_curvesSumAreaUPSIDE->insert(graphname,qMakePair(d_curve,item));
+//        }
+//    }
+
+//    if(side == 1)
+//    {
+//        if(Y_Axis->currentIndex() == 0)
+//        {
+//            d_curve->setYAxis(QwtPlot::yLeft);
+//            d_curvesAreaDOWNSIDE->insert(graphname,qMakePair(d_curve, item));
+//        }
+//        if(Y_Axis->currentIndex() == 1)
+//        {
+//            d_curve->setYAxis(QwtPlot::yRight);
+//            d_curvesThickDOWNSIDE->insert(graphname,qMakePair(d_curve, item));
+//        }
+//        if(Y_Axis->currentIndex() == 2)
+//        {
+//            d_curve->setYAxis(QwtPlot::yLeft);
+//            d_curvesSumAreaDOWNSIDE->insert(graphname,qMakePair(d_curve, item));
+//        }
+//    }
+//}
+
+
+//void PlottingMenueWindow::createTimePlot()
+//{
+//    setTimePlotAreaData(Databox->currentIndex());
+//    emit plotcreated(side);
+//}
 
 
 bool PlottingMenueWindow::valid()
@@ -363,7 +355,8 @@ void PlottingMenueWindow::chooseDir()
                          leaflet->currentText(),
                          thename->text(),
                          mycolor,
-                         Y_Axis->currentIndex());
+                         Y_Axis->currentIndex(),
+                         Databox->currentData().toInt());
         close();
     }
 }

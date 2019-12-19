@@ -2,6 +2,7 @@
 
 
 Voronoiview::Voronoiview(unsigned int memID,
+                         unsigned int view_id,
                          core *core,
                          QString window_title,
                          int controller_frame,
@@ -18,9 +19,9 @@ Voronoiview::Voronoiview(unsigned int memID,
     side = 0;
 
     vcore = core;
-    active_leaflet = "upside";
+    active_leaflet_ = "upside";
 
-    setWindowTitle(window_title);
+    setWindowTitle(window_title + " " + QString::number(view_id));
 
     setContextMenuPolicy(Qt::NoContextMenu);
     cellandTree = new TreeCellModell;
@@ -56,7 +57,7 @@ Voronoiview::Voronoiview(unsigned int memID,
     drawleg = new QToolButton();
     drawleg->setObjectName(QString::fromUtf8("LEGEND"));
     drawleg->setIcon(QIcon(QPixmap(":img/legende.png")));
-    drawleg->setText("Heatmap");
+    drawleg->setText("Legend");
     drawleg->setCheckable(true);
     drawleg->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     drawleg->setEnabled(true);
@@ -248,16 +249,16 @@ void Voronoiview::UpdateTreeandView()
 
     getTreeSelections();
     int actualframenum = view->actualframenum;
-    setValues(vcore->framemembrans[actualframenum].leaflets[active_leaflet]->Maxarea,
-              vcore->framemembrans[actualframenum].leaflets[active_leaflet]->Minarea,
-              vcore->max_area[active_leaflet],
-              vcore->min_area[active_leaflet],
-              vcore->framemembrans[actualframenum].leaflets[active_leaflet]->Maxthick,
-              vcore->framemembrans[actualframenum].leaflets[active_leaflet]->Minthick,
-              vcore->max_thickness[active_leaflet],
-              vcore->min_thickness[active_leaflet]);
+    setValues(vcore->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxarea,
+              vcore->framemembrans[actualframenum].leaflets[active_leaflet_]->Minarea,
+              vcore->max_area[active_leaflet_],
+              vcore->min_area[active_leaflet_],
+              vcore->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxthick,
+              vcore->framemembrans[actualframenum].leaflets[active_leaflet_]->Minthick,
+              vcore->max_thickness[active_leaflet_],
+              vcore->min_thickness[active_leaflet_]);
 
-    actuallayer = vcore->framemembrans[actualframenum].leaflets[active_leaflet];
+    actuallayer = vcore->framemembrans[actualframenum].leaflets[active_leaflet_];
 
     int coloringMethod = coloringmethod->currentIndex();
 
@@ -786,17 +787,6 @@ void Voronoiview::exportDat()
 }
 
 
-unsigned int Voronoiview::getID()
-{
-    return memID;
-}
-
-
-void Voronoiview::set_core(core *c)
-{
-    this->vcore = c;
-}
-
 void Voronoiview::set_leaflet_names(QStringList leaflet_names)
 {
     leaflet_selection->insertItems(0, leaflet_names);
@@ -807,9 +797,9 @@ void Voronoiview::set_leaflet_names(QStringList leaflet_names)
 void Voronoiview::set_leaflet()
 {
     cellandTree->clear();
-    active_leaflet = leaflet_selection->currentText();
+    active_leaflet_ = leaflet_selection->currentText();
     view->clear();
     selectionTree->clear();
-    selectionTree->makeParents(&vcore->lipids[active_leaflet], &vcore->peptidenames);
+    selectionTree->makeParents(&vcore->lipids[active_leaflet_], &vcore->peptidenames);
     UpdateTreeandView();
 }

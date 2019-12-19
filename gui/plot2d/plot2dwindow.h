@@ -14,6 +14,7 @@
 #include "qwt/qwt_math.h"
 #include "qwt/qwt_plot_canvas.h"
 
+#include "data/selection.hpp"
 #include "coredata/membran.h"
 #include "gui/plot2d/plot2d.h"
 #include "coredata/core.h"
@@ -21,6 +22,7 @@
 #include "gui/plot2d/coloring2d.h"
 #include "gui/plot2d/tree2dgraphs.h"
 #include "gui/plot2d/plottingmenuewindow.h"
+#include "gui/voronoiview.h"
 
 class QwtPlotZoomer;
 class QwtPlotPicker;
@@ -34,7 +36,7 @@ class Plot2DWindow : public QDockWidget
     Q_OBJECT
 
 public:
-    Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QWidget *parent);
+    Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QList<selection*> *selections, QWidget *parent);
     tree2dgraphs *residues;
 
     QToolBar *toolBar;
@@ -53,13 +55,14 @@ private:
     QwtPlotPicker *d_picker;
     QwtPlotPanner *d_panner;
     QHash<unsigned int, core*> *core_hash_list;
+    QList<selection*> *selections;
     QHash<QTreeWidgetItem*, QwtPlotCurve*> tree_mapper;
 
 public slots:
     void remSelectedGraph();
 
 private slots:
-    void new_plot(unsigned int mem_id, QString leaflet, QString plot_name, QColor graph_color, int data);
+    void new_plot(unsigned int mem_id, QString leaflet, QString plot_name, QColor graph_color, int data, int selection);
     void setPlots();
 
 private Q_SLOTS:

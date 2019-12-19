@@ -22,10 +22,11 @@ public:
 
 
 
-Plot2DWindow::Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QWidget *parent):
+Plot2DWindow::Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QList<selection*> *selections, QWidget *parent):
     QDockWidget(parent)
 {
     this->core_hash_list = core_hash_list;
+    this->selections = selections;
     currentDir = QDir::homePath();
 
 
@@ -56,9 +57,6 @@ Plot2DWindow::Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QWidget *
     d_plot->setAxisTitle(QwtPlot::xBottom, "Time (Frames)");
     d_plot->setAxisTitle(QwtPlot::yLeft, "Area ( nm² )");
     d_plot->setAxisTitle(QwtPlot::yRight, "Thickness ( nm )");
-//    d_plot->setAxisScale(QwtPlot::xBottom ,0, maxX);
-//    d_plot->setAxisScale(QwtPlot::yLeft ,miny1, maxy1);
-//    d_plot->setAxisScale(QwtPlot::yRight ,miny2, maxy2);
     d_plot->setAxisAutoScale(QwtPlot::yLeft,true);
     d_plot->setAxisAutoScale(QwtPlot::yRight,true);
     d_plot->setAxisAutoScale(QwtPlot::xBottom,true);
@@ -175,13 +173,13 @@ Plot2DWindow::Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QWidget *
 
 void Plot2DWindow::add_plot()
 {
-    PlottingMenueWindow *pw = new PlottingMenueWindow(core_hash_list);
-    connect(pw, SIGNAL(create_plot(unsigned int, QString, QString, QColor, int)), this, SLOT(new_plot(unsigned int, QString, QString, QColor, int)));
+    PlottingMenueWindow *pw = new PlottingMenueWindow(core_hash_list, selections);
+    connect(pw, SIGNAL(create_plot(unsigned int, QString, QString, QColor, int, int)), this, SLOT(new_plot(unsigned int, QString, QString, QColor, int, int)));
     pw->show();
 }
 
 
-void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_name, QColor graph_color, int data)
+void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_name, QColor graph_color, int data, int sel)
 {
     /* Add a new curve to the plot.
      */
@@ -200,16 +198,33 @@ void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_n
     double *x_values = static_cast<double*>(malloc(unsigned(long(array_size)) * sizeof (double)));
     double *y_values = static_cast<double*>(malloc(unsigned(long(array_size)) * sizeof (double)));
     QList<int> nums;
-    for (int i = 0; i < array_size; i++)
+    if (sel == -1)
     {
-        nums = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->QHside.keys();
-        x_values[i] = double(i);
-        if (data == 0)
-            y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getAreaForList(nums);
-        if (data == 1)
-            y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getThickForList(nums);
-        if (data == 2)
-            y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getSumAreaForList(nums);
+        for (int i = 0; i < array_size; i++)
+        {
+            nums = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->QHside.keys();
+            x_values[i] = double(i);
+            if (data == 0)
+                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getAreaForList(nums);
+            if (data == 1)
+                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getThickForList(nums);
+            if (data == 2)
+                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getSumAreaForList(nums);
+        }
+    }
+    else
+    {
+        for (int i = 0; i < array_size; i++)
+        {
+            nums = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->QHside.keys();
+            x_values[i] = double(i);
+            if (data == 0)
+                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getAreaForList((*selections)[sel]->selection_indices);
+            if (data == 1)
+                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getThickForList((*selections)[sel]->selection_indices);
+            if (data == 2)
+                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getSumAreaForList((*selections)[sel]->selection_indices);
+        }
     }
 
 

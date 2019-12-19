@@ -1,8 +1,6 @@
 #ifndef SETUP_PARAMETERS_HPP
 #define SETUP_PARAMETERS_HPP
 #include <QString>
-
-#include <QString>
 #include <QStringList>
 
 

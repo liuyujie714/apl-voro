@@ -22,6 +22,7 @@ class Voronoiview :public QDockWidget
 
 public:
     Voronoiview(unsigned int memID,
+                unsigned int view_id,
                 core *core,
                 QString window_title,
                 int controller_frame,
@@ -43,13 +44,14 @@ public:
                    double _globalmaxthick,
                    double _globalminthick);
 
-    void set_core(core *c);
-    unsigned int getID();
+    unsigned int mem_id(){return memID;}
     void set_leaflet_names(QStringList leaflet_names);
 
     SelectionTree *selectionTree;
     graphViewer *view;
     int currentframe;
+    unsigned int view_id(){return view_id_;}
+    QString active_leaflet(){return active_leaflet_;}
 
 public slots:
     void addCriteria(QString a);
@@ -67,9 +69,10 @@ public slots:
 private:
     int side;
     unsigned int memID;
+    unsigned int view_id_;
     void closeEvent(QCloseEvent *event);
     core *vcore;
-    QString active_leaflet;
+    QString active_leaflet_;
     TreeCellModell *cellandTree;
     QList<QPair<QString,QColor> > RCList;
     QToolButton *gridsel, *drawleg;

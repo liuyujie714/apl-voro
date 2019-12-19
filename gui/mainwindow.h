@@ -25,6 +25,7 @@
 #include "gui/voronoiview.h"
 #include "gui/controllerwidget.h"
 #include "data/setup_parameters.hpp"
+#include "data/selection.hpp"
 
 #include "io/xml/writesavexml.h"
 #include "gui/indextree.h"
@@ -110,7 +111,7 @@ private:
     controllerWidget *controller; // Play the simulation or select specific frames
     int framenum;
     // ID for each loaded membrane. Increases every time a new membrane is loaded.
-    unsigned int next_memID;
+    unsigned int next_memID, next_voronoi_view_id;
 
 
 
@@ -125,13 +126,11 @@ private slots:
     void setupProject();
     void create_project(setup_parameters setup_params);
 //    void setPWSelection(int a);
-//    void addPlot(int x, unsigned int memID);
     void LoadSaved();
     void SaveitAs();
     void showManual();
     void propertiesclosed();
     void setColoringMethod();
-//    void show_2D_plottingWindow(bool a);
 //    void update2dplottingwindow(int side);
 //    void showPlot3dWindow(bool a, unsigned int memID);
     void plot3dclosed();

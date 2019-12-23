@@ -10,7 +10,6 @@
 #include <omp.h>
 #include "coredata/core.h"
 #include "gui/plot2d/plottingmenuewindow.h"
-#include "gui/plot2d/plottingwidget2d.h"
 #include "gui/plot3d/plotwindow3d.h"
 #include "gui/plottingexporter.h"
 #include "gui/tableviewer.h"
@@ -20,7 +19,7 @@
 #include "gui/projectwidget.h"
 #include "gui/preferences.h"
 #include "gui/selectiontree.h"
-
+#include "gui/plot2d/plot2dwindow.h"
 #include "gui/customtree.h"
 #include "gui/voronoiview.h"
 #include "gui/controllerwidget.h"
@@ -112,6 +111,7 @@ private:
     int framenum;
     // ID for each loaded membrane. Increases every time a new membrane is loaded.
     unsigned int next_memID, next_voronoi_view_id;
+    QHash<unsigned int, selection*> selections;
 
 
 
@@ -120,6 +120,7 @@ private slots:
     void show_averages_table(unsigned int memID);
     void show_2d_plot();
     void show_properties(unsigned int memID);
+    void update_selections(unsigned int view_id);
 
 //    void read_selection_file();
     void aboutdialog();

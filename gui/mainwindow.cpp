@@ -41,9 +41,6 @@ MainWindow::MainWindow()
 
     menuBar = new QMenuBar(this);
 
-//    pw = new PlottingMenueWindow();
-//    pw->setWindowFlags(Qt::Window |  Qt::WindowStaysOnTopHint);
-
     central_dock_area = new QMainWindow();
     central_dock_area->setDockOptions(QMainWindow::AllowNestedDocks|QMainWindow::AllowTabbedDocks|QMainWindow::AnimatedDocks);
     central_dock_area->setCentralWidget(nullptr);
@@ -64,7 +61,6 @@ MainWindow::MainWindow()
     addDockWidget(Qt::LeftDockWidgetArea, open_mem_dock);
 
     setupMenue();
-
     setupConnections();
 }
 
@@ -127,13 +123,11 @@ void MainWindow::setupConnections()
 {
     connect(openAct,SIGNAL(triggered()),this,SLOT(setupProject()));
     connect(about,SIGNAL(triggered()),this,SLOT(aboutdialog()));
-    connect(read_selection,SIGNAL(triggered()),this,SLOT(read_selection_file()));
+//    connect(read_selection,SIGNAL(triggered()),this,SLOT(read_selection_file()));
     connect(quit,SIGNAL(triggered()),this,SLOT(close()));
     connect(controller,SIGNAL(needredraw()),this,SLOT(setColoringMethod()));
     connect(manualhelp,SIGNAL(triggered()),this,SLOT(showManual()));
-    connect(show2dPlot,SIGNAL(toggled(bool)),this,SLOT(show_2D_plottingWindow(bool)));
-//    connect(pw,SIGNAL(getSelection(int)),this,SLOT(setPWSelection(int)));
-//    connect(pw,SIGNAL(plotcreated(int)),this,SLOT(update2dplottingwindow(int)));
+//    connect(show2dPlot, SIGNAL(toggled(bool)), this, SLOT(show_2D_plottingWindow(bool)));
 }
 
 
@@ -383,7 +377,8 @@ void MainWindow::setColoringMethod()
 {
     for (int i = 0; i < VoronoiList.length(); i++)
         VoronoiList[i]->update(controller->getValue(), controller->maxframes);
-//    plotwindow->setMarker(actualframenum);
+    for (int i = 0; i < PlotList.length(); i++)
+        PlotList[i]->set_marker(controller->getValue());
 }
 
 
@@ -536,16 +531,32 @@ void MainWindow::aboutdialog()
 
 void MainWindow::show_voronoi_view(unsigned int memID)
 {
-
     Voronoiview *new_voronoi_view = new Voronoiview(memID,
                                                     next_voronoi_view_id,
                                                     coreHashList[memID],
                                                     "Voronoi-View " + coreHashList[memID]->name(),
                                                     controller->getValue(),
                                                     controller->maxframes);
+    selections[next_voronoi_view_id] = new selection();
+    selections[next_voronoi_view_id]->mem_id = memID;
+    selections[next_voronoi_view_id]->view_id = next_voronoi_view_id;
+    selections[next_voronoi_view_id]->leaflet = new_voronoi_view->active_leaflet();
+    connect(new_voronoi_view, SIGNAL(selection_changed(unsigned int)), this, SLOT(update_selections(unsigned int)));
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_voronoi_view);
     VoronoiList.append(new_voronoi_view);
     next_voronoi_view_id++;
+}
+
+
+void MainWindow::update_selections(unsigned int view_id)
+{
+    /* Update selections. Can be optimized by replacing the voronoi view list by a QHash.
+     */
+    for (int i = 0; i < VoronoiList.length(); i++)
+    {
+        if (VoronoiList[i]->view_id() == view_id)
+            VoronoiList[i]->getSelectedNumbers(selections[view_id]->selection_indices);
+    }
 }
 
 
@@ -559,19 +570,7 @@ void MainWindow::show_averages_table(unsigned int memID)
 
 void MainWindow::show_2d_plot()
 {
-    // Collect all selections from Voronoi views.
-    QList<selection*> *selections = new QList<selection*>();
-    for (int i = 0; i < VoronoiList.length(); i++)
-    {
-        selection *s = new selection();
-        s->mem_id = VoronoiList[i]->mem_id();
-        s->view_id = VoronoiList[i]->view_id();
-        s->leaflet = VoronoiList[i]->active_leaflet();
-        VoronoiList[i]->getSelectedNumbers(s->selection_indices);
-        if (!s->selection_indices.isEmpty())
-            selections->append(s);
-    }
-    Plot2DWindow *new_plot = new Plot2DWindow(&coreHashList, selections, this);
+    Plot2DWindow *new_plot = new Plot2DWindow(&coreHashList, &selections, this);
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_plot);
     PlotList.append(new_plot);
 }

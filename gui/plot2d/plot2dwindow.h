@@ -36,7 +36,8 @@ class Plot2DWindow : public QDockWidget
     Q_OBJECT
 
 public:
-    Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QList<selection*> *selections, QWidget *parent);
+    Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QHash<unsigned int, selection*> *selections, QWidget *parent);
+    void set_marker(int frame);
     tree2dgraphs *residues;
 
     QToolBar *toolBar;
@@ -55,7 +56,7 @@ private:
     QwtPlotPicker *d_picker;
     QwtPlotPanner *d_panner;
     QHash<unsigned int, core*> *core_hash_list;
-    QList<selection*> *selections;
+    QHash<unsigned int, selection*> *selections;
     QHash<QTreeWidgetItem*, QwtPlotCurve*> tree_mapper;
 
 public slots:

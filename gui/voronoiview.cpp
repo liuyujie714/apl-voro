@@ -11,6 +11,7 @@ Voronoiview::Voronoiview(unsigned int memID,
     : QDockWidget(parent)
 {
     this->memID = memID;
+    view_id_ = view_id;
     useglobalminthick = 0;
     useglobalmaxthick = 0;
     useglobalminarea  = 0;
@@ -124,15 +125,15 @@ Voronoiview::Voronoiview(unsigned int memID,
     connect(drawleg, SIGNAL(toggled(bool)), SLOT(showlegend()));
     connect(coloringmethod, SIGNAL(currentIndexChanged(int)), this, SLOT(setcoloringMethod()));
     connect(leaflet_selection, SIGNAL(currentIndexChanged(int)), this, SLOT(set_leaflet()));
-    connect(vp,SIGNAL(needredraw(int)),this,SLOT(UpdateView()));
-    connect(vp,SIGNAL(setglobals(int,int,int,int)),this,SLOT(settingglobals(int,int,int,int)));
-    connect(view->scene(),SIGNAL(selectionChanged()),this,SLOT(setViewSelect()));
-    connect(view,SIGNAL(rubbingended()),this, SLOT(setViewSelect()));
-    connect(selectionTree->moleculeTree,SIGNAL(itemChanged(QTreeWidgetItem*,int)),this,SLOT(TreeSelectionsUpdate(QTreeWidgetItem*)));
-    connect(selectionTree->moleculeTree,SIGNAL(itemSelectionChanged()),this,SLOT(setCheck()));
-    connect(selectionTree->moleculeTree,SIGNAL(showItemMenu()),this,SLOT(setItemcolor()));
-    connect(selectionTree->criteriaselection,SIGNAL(currentIndexChanged(QString)),this,SLOT(selectCriteria()));
-    connect(selectionTree->makeCriteria,SIGNAL(clicked()),this,SLOT(showCriteriamaker()));
+    connect(vp, SIGNAL(needredraw(int)), this, SLOT(UpdateView()));
+    connect(vp, SIGNAL(setglobals(int, int, int, int)), this, SLOT(settingglobals(int, int, int, int)));
+    connect(view->scene(), SIGNAL(selectionChanged()), this, SLOT(setViewSelect()));
+    connect(view, SIGNAL(rubbingended()), this, SLOT(setViewSelect()));
+    connect(selectionTree->moleculeTree, SIGNAL(itemChanged(QTreeWidgetItem*, int)), this, SLOT(TreeSelectionsUpdate(QTreeWidgetItem*)));
+    connect(selectionTree->moleculeTree, SIGNAL(itemSelectionChanged()), this, SLOT(setCheck()));
+    connect(selectionTree->moleculeTree, SIGNAL(showItemMenu()),this, SLOT(setItemcolor()));
+    connect(selectionTree->criteriaselection, SIGNAL(currentIndexChanged(QString)), this, SLOT(selectCriteria()));
+    connect(selectionTree->makeCriteria, SIGNAL(clicked()), this, SLOT(showCriteriamaker()));
 
     update(controller_frame, max_frame);
     FillFirst();
@@ -514,6 +515,7 @@ void Voronoiview::setViewSelect()
     }
     view->scene()->blockSignals(false);
     selectionTree->moleculeTree->blockSignals(false);
+    emit selection_changed(view_id_);
 }
 
 

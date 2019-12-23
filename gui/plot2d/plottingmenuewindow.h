@@ -25,7 +25,7 @@ class PlottingMenueWindow : public QWidget
     Q_OBJECT
 
 public:
-    PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_list, QList<selection*> *selections, QWidget *parent = nullptr);
+    PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_list, QHash<unsigned int, selection*> *selections, QWidget *parent = nullptr);
     QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> >
         *d_curvesAreaUPSIDE,
         *d_curvesThickUPSIDE,
@@ -57,7 +57,7 @@ private:
     QComboBox *Databox;
     QLineEdit *thename;
     QLabel *color;
-    QList<selection*> *selections;
+    QHash<unsigned int, selection*> *selections;
 
 private slots:
     void closeit();

@@ -110,6 +110,7 @@ signals:
     void needredraw();
     void closing();
     void critcreate(int);
+    void selection_changed(unsigned int view_id);
 };
 
 #endif // VORONOIVIEW_H

@@ -18,9 +18,7 @@
 //    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307
 //    USA or visit their web site at www.gnu.org .
 //**************************************************************
-
 #include "gui/mainwindow.h"
-
 
 
 MainWindow::MainWindow()
@@ -71,6 +69,14 @@ void MainWindow::setupMenue()
     openAct->setShortcuts(QKeySequence::New);
     openAct->setStatusTip(tr("Open a Coordinate File"));
 
+    save_as_act = new QAction("Save As", this);
+    save_as_act->setShortcut(QKeySequence::Save);
+    save_as_act->setStatusTip("Save current session.");
+
+    load_act = new QAction("Load", this);
+    load_act->setShortcut(QKeySequence::Open);
+    load_act->setStatusTip("Load session.");
+
     quit = new QAction(tr("&Quit"),this);
     quit->setShortcuts(QKeySequence::Close);
 
@@ -80,19 +86,13 @@ void MainWindow::setupMenue()
     propertiesAct->setCheckable(true);
     propertiesAct->setEnabled(false);
 
-    show2dPlot = new QAction(tr("&2D Plotting View"),this);
-    show2dPlot->setEnabled(false);
-    show2dPlot->setCheckable(true);
-
-    show3dPlot = new QAction(tr("&3D Plotting View"),this);
-    show3dPlot->setEnabled(false);
-    show3dPlot->setCheckable(true);
-
     manualhelp = new QAction(tr("&Manual"),this);
     about = new QAction(tr("&About"),this);
 
     filemenu = new QMenu("&File",menuBar);
     filemenu->addAction(openAct);
+    filemenu->addAction(save_as_act);
+    filemenu->addAction(load_act);
     filemenu->addAction(quit);
     filemenu->addAction(read_selection);
     read_selection->setEnabled(false);
@@ -106,8 +106,6 @@ void MainWindow::setupMenue()
     menuBar->addMenu(windowmenu);
 
     plottingMenu = new QMenu("&Plot",menuBar);
-    plottingMenu->addAction(show2dPlot);
-    plottingMenu->addAction(show3dPlot);
     menuBar->addMenu(plottingMenu);
 
     helpmenu = new QMenu("&Help",menuBar);
@@ -121,33 +119,14 @@ void MainWindow::setupMenue()
 
 void MainWindow::setupConnections()
 {
-    connect(openAct,SIGNAL(triggered()),this,SLOT(setupProject()));
+    connect(openAct, SIGNAL(triggered()), this, SLOT(setupProject()));
+    connect(save_as_act, SIGNAL(triggered()), this, SLOT(save_session()));
+    connect(load_act, SIGNAL(triggered()), this, SLOT(LoadSaved()));
     connect(about,SIGNAL(triggered()),this,SLOT(aboutdialog()));
 //    connect(read_selection,SIGNAL(triggered()),this,SLOT(read_selection_file()));
     connect(quit,SIGNAL(triggered()),this,SLOT(close()));
     connect(controller,SIGNAL(needredraw()),this,SLOT(setColoringMethod()));
     connect(manualhelp,SIGNAL(triggered()),this,SLOT(showManual()));
-//    connect(show2dPlot, SIGNAL(toggled(bool)), this, SLOT(show_2D_plottingWindow(bool)));
-}
-
-
-void MainWindow::plot2dclosed()
-{
-    show2dPlot->setChecked(false);
-    d_curvesAreaUPSIDE.clear();
-    d_curvesThickUPSIDE.clear();
-    d_curvesNBUPSIDE.clear();
-    d_curvesSumAreaUPSIDE.clear();
-    d_curvesAreaDOWNSIDE.clear();
-    d_curvesThickDOWNSIDE.clear();
-    d_curvesNBDOWNSIDE.clear();
-    d_curvesSumAreaDOWNSIDE.clear();
-}
-
-
-void MainWindow::plot3dclosed()
-{
-    show3dPlot->setChecked(false);
 }
 
 
@@ -159,12 +138,6 @@ void MainWindow::setupProject()
 }
 
 
-void MainWindow::project_from_cl(setup_parameters setup_params)
-{
-    create_project(setup_params);
-}
-
-
 void MainWindow::create_project(setup_parameters setup_params)
 {
     coreHashList.insert(next_memID, new core(setup_params));
@@ -172,11 +145,9 @@ void MainWindow::create_project(setup_parameters setup_params)
     int size = coreHashList[next_memID]->framemembrans.size();
     framenum = size - 1;
     propertiesAct->setEnabled(true);
-    show3dPlot->setEnabled(true);
     read_selection->setEnabled(true);
     if(framenum >= 1)
     {
-        show2dPlot->setEnabled(true);
         controller->play->setEnabled(true);
         controller->pause->setEnabled(true);
         controller->frameSlider->setEnabled(true);
@@ -207,147 +178,11 @@ void MainWindow::create_project(setup_parameters setup_params)
 }
 
 
-//void MainWindow::setPWSelection(int a)
-//{
-//    if( a == 0)
-//    {
-//        pw->Upsidenumbers = &Upsidenumbers;
-//        pw->upcritlist = &upcriterias;
-//    }
-//    if( a == 1)
-//    {
-//        pw->Downsidenumbers = &Downsidenumbers;
-//        pw->downcritlist = &downcriterias;
-//    }
-//}
-
-
 void MainWindow::updatePlot3dWindow(int a)
 {
     plot3dwindow->actualframe = a;
     plot3dwindow->settheFunction();
 }
-
-
-//void MainWindow::showPlot3dWindow(bool a, unsigned int memID)
-//{
-//    if(a)
-//    {
-//        int thesize =coreHashList[memID]->framemembrans.size();
-//        int answer = 0;
-//        if(thesize > 5 && doprecalculate == 0)
-//        {
-//            QString information = "Precalculation can take up to several minutes and will result in extended memory usage!.\n"
-//                                  "Do you want to display interpolated 3d graphs?.\n";
-//            QMessageBox msgBox;
-//            //Set text
-
-//            //Set predefined icon, icon is show on left side of text.
-//            msgBox.setIcon(QMessageBox::Question);
-//            //set inforative text
-//            msgBox.setInformativeText(information);
-//            //Add ok and cancel button.
-//            msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-//            //Set focus of ok button
-//            msgBox.setDefaultButton(QMessageBox::Yes);
-
-//            int ret = msgBox.exec();
-//            switch (ret)
-//            {
-//            case QMessageBox::No:
-//                // Save was clicked
-//                answer = 0;
-//                break;
-//            case QMessageBox::Yes:
-//                answer =1;
-//                break;
-//            }
-//        }
-//        else if(thesize <= 5 && doprecalculate == 0 )
-//            answer=1;
-
-//        if(answer ==1)
-//        {
-//            QString timestring;
-//            doprecalculate =1;
-
-//            QProgressDialog progress("Precalculating interpolated graphs...", "Abort Copy", 0, thesize, this);
-//            progress.setCancelButton(nullptr);
-//            progress.setAutoClose(true);
-//            progress.setWindowModality(Qt::WindowModal);
-//            QTime time;
-//            int tid;
-//            #pragma omp parallel for
-//            for(int i = 0 ; i < thesize;i++ )
-//            {
-//                tid = omp_get_thread_num();
-//                if(tid == 0)
-//                    time.start();
-//                coreHashList[memID]->framemembrans[i].calculate3dplots();
-//                tid = omp_get_thread_num();
-//                if(tid == 0)
-//                {
-//                    int f = ((time.elapsed() * (thesize -(i* omp_get_num_threads())) )/1000)/omp_get_num_threads();
-//                    QTime ev1(0,0,0);
-//                    QTime ev = ev1.addSecs(f);
-//                    timestring = ev.toString("hh:mm:ss");
-//                    progress.setLabelText("Processing Data...\n Remaining Time: " + timestring);
-//                    progress.setValue(i*omp_get_num_threads());
-//                }
-//            }
-//            progress.setValue(thesize);
-//        }
-//        else if(doprecalculate ==1)
-//        {
-//            int a = controller->getValue();
-//            plot3dwindow->actualframe = a;
-//            plot3dwindow->mycore = coreHashList[memID];
-//            plot3dwindow->settheFunction();
-//            plot3dwindow->setGeometry(120,120,600,400);
-//            plot3dwindow->show();
-//            show3dPlot->setChecked(true);
-//        }
-//        else
-//            return;
-
-//        int a = controller->getValue();
-//        plot3dwindow->actualframe = a;
-//        plot3dwindow->mycore = coreHashList[memID];
-//        plot3dwindow->settheFunction();
-//        plot3dwindow->setGeometry(120,120,600,400);
-//        plot3dwindow->show();
-//        show3dPlot->setChecked(true);
-//    }
-//    else
-//    {
-//        //if(plot3dwindow->isVisible())
-//        plot3dwindow->close();
-//    }
-//}
-
-
-//void MainWindow::updatecrit(int side)
-//{
-//    if(plotwindow->isVisible())
-//    {
-//        if(side==0)
-//            plotwindow->plotwindow3->setCriteriaData(0);
-//        if(side==1)
-//            plotwindow->plotwindow4->setCriteriaData(1);
-//    }
-//}
-
-
-//void MainWindow::update2dplottingwindow(int side)
-//{
-//    if(side==0)
-//    {
-//        plotwindow->plotwindow1->setPlots();
-//        plotwindow->plotwindow1->activateWindow();
-//    }
-//    if(side==1)
-//        plotwindow->plotwindow2->setPlots();
-//}
 
 
 void MainWindow::propertiesclosed()
@@ -365,6 +200,37 @@ void MainWindow::showManual()
 
 void MainWindow::clear()
 {
+    // Close all docks and clear the lists where docks are managed.
+    for (int i = 0; i < VoronoiList.length(); i++)
+    {
+        VoronoiList[i]->close();
+        delete VoronoiList[i];
+    }
+    VoronoiList.clear();
+    for (int i = 0; i < TableList.length(); i++)
+    {
+        TableList[i]->close();
+        delete TableList[i];
+    }
+    TableList.clear();
+    for (int i = 0; i < PlotList.length(); i++)
+    {
+        PlotList[i]->close();
+        delete PlotList[i];
+    }
+    PlotList.clear();
+    for (int i = 0; i < properties_list.length(); i++)
+    {
+        properties_list[i]->close();
+        delete properties_list[i];
+    }
+    properties_list.clear();
+    QHash<unsigned int, core*>::iterator it;
+    for (it = coreHashList.begin(); it != coreHashList.end(); it++)
+        delete it.value();
+    coreHashList.clear();
+    openMembranesList->clear();
+
     controller->play->setDisabled(true);
     controller->pause->setDisabled(true);
     controller->frameSlider->setDisabled(true);
@@ -382,15 +248,36 @@ void MainWindow::setColoringMethod()
 }
 
 
-void MainWindow::SaveitAs()
+void MainWindow::save_session()
 {
-
+    QString filename = QFileDialog::getSaveFileName(this, "Save File", "untitled.apl");
+    if (filename.isEmpty())
+        return;
+    if (!filename.endsWith(".apl"))
+        filename += ".apl";
+    AplReadWrite::write(filename, &coreHashList);
 }
 
 
 void MainWindow::LoadSaved()
 {
-
+    if (!coreHashList.keys().isEmpty())
+    {
+        QMessageBox::StandardButton ret;
+        ret = QMessageBox::warning(this,
+                                   "Application",
+                                   "Opening a saved session will close the current session.",
+                                   QMessageBox::Ok | QMessageBox::Cancel);
+        if (ret == QMessageBox::Cancel)
+            return;
+    }
+    QString file_name = QFileDialog::getOpenFileName(this, "Open APL file", "/home", "APL (*.apl)");
+    if (file_name.isEmpty())
+        return;
+    clear();
+    QList<setup_parameters> setup_list = AplReadWrite::read(file_name);
+    for (int i = 0; i < setup_list.length(); i++)
+        create_project(setup_list[i]);
 }
 
 

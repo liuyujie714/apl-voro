@@ -30,7 +30,7 @@ int main(int argc, char *argv[])
     {
         MainWindow apl_voro_main_window;
         apl_voro_main_window.showMaximized();
-        apl_voro_main_window.project_from_cl(parser.setup_params());
+        apl_voro_main_window.create_project(parser.setup_params());
         return apl_voro_app.exec();
     }
     else  // Pure console application.

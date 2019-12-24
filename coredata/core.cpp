@@ -30,36 +30,10 @@
 #include <QFile>
 #include<QProgressBar>
 
-//core::core()
-//{
-//    leaflet_names.push_back("upside");
-//    leaflet_names.push_back("downside");
-//    offset = 0;
-//    reader = new Pdbreader();
-//    framemembrans.clear();
-//    ALLupsideAnumbers.reserve(1);
-//    // VDW radii in angstrom
-//    vdwradii.insert("H",1.1);
-//    vdwradii.insert("B",1.92);
-//    vdwradii.insert("C",1.70);
-//    vdwradii.insert("N",1.55);
-//    vdwradii.insert("O",1.52);
-//    vdwradii.insert("F",1.47);
-//    vdwradii.insert("S",1.80);
-//    vdwradii.insert("P",1.80);
-//    vdwradii.insert("I",1.98);
-//    vdwradii.insert("Na",2.27);
-//    vdwradii.insert("Ca",2.31);
-//    sync_frames[0] = 0;
-//    sync_frames[1] = 0;
-//    firstFrame = 0;
-//    stride = 1;
-//    lastFrame = -1;
-//}
-
 
 core::core(setup_parameters setup_params)
 {
+    setup_params_ = setup_params;
     leaflet_names.push_back("upside");
     leaflet_names.push_back("downside");
     offset = 0;
@@ -92,7 +66,6 @@ core::core(setup_parameters setup_params)
         ndx_parser = nullptr;
     }
 
-    name_ = setup_params.name;
     vdwcheck = setup_params.vdw_check;
     uprighttpm = setup_params.upright;
     downrighttpm = setup_params.upright;
@@ -157,12 +130,6 @@ void core::clear()
 }
 
 
-//void core::setPath(QString fullpath)
-//{
-//    reader->setPath(fullpath);
-//}
-
-
 void core::setPathTrr(QString Path)
 {
     std::string tpath = Path.toStdString();
@@ -194,17 +161,6 @@ void core::getAtoms()
     }
     peptidenames = protein.keys();
 }
-
-
-//bool core::known(QString residuename)
-//{
-//    for(unsigned int i = 0; i<mlist.size();i++)
-//    {
-//        if(residuename.compare(mlist[i].molname)==0)
-//           return true;
-//    }
-//    return false;
-//}
 
 
 void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
@@ -260,7 +216,7 @@ void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
 void core::fillLayers(std::vector<Atom> &atoms,std::vector<Molecule> &molecules, Membran &mem)
 {
     /* Decide wether Atom is on the Upperside or Downside of the
-     * Membran an Fill the HASHMAP and NUMBERLISTS. Decision is made
+     * Membrane and Fill the HASHMAP and NUMBERLISTS. Decision is made
      * based on lipid orientation.
      */
     int sideindex;
@@ -385,13 +341,6 @@ void core::set_leaflet_globals(QString leaflet_name)
     this->min_thickness[leaflet_name] = min_thickness;
     this->max_area[leaflet_name] = max_area;
     this->min_area[leaflet_name] = min_area;
-}
-
-
-void core::precalculate3dplots()
-{
-    for(int i = 0 ; i < framemembrans.size();i++ )
-        framemembrans[i].calculate3dplots();
 }
 
 

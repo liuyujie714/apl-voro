@@ -27,6 +27,7 @@
 #include "data/selection.hpp"
 
 #include "io/xml/writesavexml.h"
+#include "io/apl/aplreadwrite.hpp"
 #include "gui/indextree.h"
 #include "gui/membranehandlerwidget.hpp"
 
@@ -48,7 +49,6 @@ class MainWindow : public QMainWindow
 public:
 
     MainWindow();
-    void project_from_cl(setup_parameters setup_params);
 
     QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*>>
         d_curvesAreaUPSIDE,
@@ -88,8 +88,8 @@ private:
              *about,
              *propertiesAct,
              *manualhelp,
-             *show2dPlot,
-             *show3dPlot;
+             *save_as_act,
+             *load_act;
 
     QList<int> Upsidenumbers, Downsidenumbers;
 //    PlottingMenueWindow *pw;
@@ -113,7 +113,8 @@ private:
     unsigned int next_memID, next_voronoi_view_id;
     QHash<unsigned int, selection*> selections;
 
-
+public slots:
+    void create_project(setup_parameters setup_params);
 
 private slots:
     void show_voronoi_view(unsigned int memID);
@@ -121,22 +122,14 @@ private slots:
     void show_2d_plot();
     void show_properties(unsigned int memID);
     void update_selections(unsigned int view_id);
-
 //    void read_selection_file();
     void aboutdialog();
     void setupProject();
-    void create_project(setup_parameters setup_params);
-//    void setPWSelection(int a);
     void LoadSaved();
-    void SaveitAs();
+    void save_session();
     void showManual();
     void propertiesclosed();
     void setColoringMethod();
-//    void update2dplottingwindow(int side);
-//    void showPlot3dWindow(bool a, unsigned int memID);
-    void plot3dclosed();
-    void plot2dclosed();
     void updatePlot3dWindow(int a);
-//    void updatecrit(int side);
 };
 #endif

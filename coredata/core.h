@@ -41,7 +41,6 @@
 class core
 {
 public:
-//    core();
     core(setup_parameters setup_params);
     void clear();
 
@@ -62,7 +61,8 @@ public:
         return stream;
     }
 
-    QString name() const {return name_;}
+    QString name() const {return setup_params_.name;}
+    setup_parameters setup_params() const {return setup_params_;}
 
     Pdbreader *reader;
     int vdwcheck;  /*!< Indicator if van der Waals radii are used */
@@ -87,7 +87,6 @@ public:
      \brief Depecated
 
     */
-    void precalculate3dplots();
     void setPreselection();
 
     const char *pathline;
@@ -100,7 +99,6 @@ public:
     std::string gracepath;
 
     void getAtoms();
-//    bool known(QString residuename);
     void makeWorkingSet(std::vector<Atom> *atomnames,
                         double maxX,
                         double maxY,
@@ -115,7 +113,6 @@ public:
     int offset;  /*!< The pbc offset used for the calculation of the  Delaunay triangulation */
 
     void setPathTrr(QString Path);
-//    void setPath(QString fullpath);
     void setTrrLoadParameters(int firstFrame,
                               int stride,
                               int lastFrame);
@@ -125,7 +122,7 @@ public:
     QStringList get_leaflet_names();
 
 private:
-    QString name_;
+    setup_parameters setup_params_;
     unsigned int sync_frames[2];
     QStringList leaflet_names;
 };

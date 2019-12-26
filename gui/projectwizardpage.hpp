@@ -2,6 +2,8 @@
 #define PROJECTWIZARDPAGE_HPP
 
 #include <QtWidgets>
+#include <climits>
+#include <cfloat>
 #include "io/pdb/pdbreader.h"
 #include "data/constants.hpp"
 

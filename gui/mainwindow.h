@@ -3,11 +3,6 @@
 
 
 #include <QtWidgets>
-
-#include <QDataStream>
-#include <QDesktopServices>
-#include <iostream>
-#include <omp.h>
 #include "coredata/core.h"
 #include "gui/plot2d/plottingmenuewindow.h"
 #include "gui/plot3d/plotwindow3d.h"
@@ -47,20 +42,7 @@ class MainWindow : public QMainWindow
 {
     Q_OBJECT
 public:
-
     MainWindow();
-
-    QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*>>
-        d_curvesAreaUPSIDE,
-        d_curvesThickUPSIDE,
-        d_curvesNBUPSIDE,
-        d_curvesSumAreaUPSIDE,
-        d_curvesAreaDOWNSIDE,
-        d_curvesThickDOWNSIDE,
-        d_curvesNBDOWNSIDE,
-        d_curvesSumAreaDOWNSIDE;
-    QHash<QString, Critall> upcriterias;
-    QHash<QString, Critall> downcriterias;
 
 private:
     void clear();
@@ -73,15 +55,10 @@ private:
     void closeEvent(QCloseEvent *event);
     bool maybeSave();
 
-    int doprecalculate;
     QWidget *mytable, *mytree, *resultTreewidget;
     QMenuBar *menuBar;
     QMenu *filemenu,
-          *optionmenu,
-          *helpmenu,
-          *windowmenu,
-          *plottingMenu,
-          *ImportMenu;
+          *helpmenu;
     QAction  *openAct,
              *quit,
              *read_selection,
@@ -91,15 +68,11 @@ private:
              *save_as_act,
              *load_act;
 
-    QList<int> Upsidenumbers, Downsidenumbers;
-//    PlottingMenueWindow *pw;
     Plotwindow3D *plot3dwindow;
 
     // A list view containing an overview of opened membranes.
     QListWidget *openMembranesList;
     QMainWindow *central_dock_area;
-
-    core *mycore;
     QHash<unsigned int, core*> coreHashList;
 
     QList<Voronoiview*> VoronoiList; // List handling all voronoi views.
@@ -121,6 +94,7 @@ private slots:
     void show_averages_table(unsigned int memID);
     void show_2d_plot();
     void show_properties(unsigned int memID);
+    void close_project(unsigned int mem_id, MembraneHandlerWidget *mhw);
     void update_selections(unsigned int view_id);
 //    void read_selection_file();
     void aboutdialog();
@@ -128,7 +102,6 @@ private slots:
     void LoadSaved();
     void save_session();
     void showManual();
-    void propertiesclosed();
     void setColoringMethod();
     void updatePlot3dWindow(int a);
 };

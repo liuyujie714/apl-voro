@@ -116,9 +116,9 @@ core::core(setup_parameters setup_params)
 }
 
 
-void core::clear()
+core::~core()
 {
-    if(reader == nullptr)
+    if(reader != nullptr)
         delete(reader);
     reader = new Pdbreader();
     framemembrans.clear();

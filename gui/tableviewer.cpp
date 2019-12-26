@@ -5,7 +5,7 @@ Tableviewer::Tableviewer(unsigned int m, core *c, QWidget *parent)
     :QDockWidget(parent)
 {
     table_core = c;
-    memID = m;
+    mem_id_ = m;
     avgareasmodeldown = new AverageAreasmodellDown();
     avgareamodelup = new AverageAreasmodellUp();
 
@@ -41,10 +41,4 @@ void Tableviewer::update()
     avgareasmodeldown->Downresidues = &table_core->residues["downside"];
     avgareasmodeldown->numbers = &table_core->ALLdownsideAnumbers;
     Downside->setModel(this->avgareasmodeldown);
-}
-
-
-unsigned int Tableviewer::get_mem_id()
-{
-    return this->memID;
 }

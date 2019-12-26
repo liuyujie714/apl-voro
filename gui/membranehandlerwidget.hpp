@@ -7,12 +7,12 @@
  * From the MembraneHandlerWidget you can open views for each respective membrane or close it.
  */
 
-class MembraneHandlerWidget : public QWidget
+class MembraneHandlerWidget : public QFrame
 {
     Q_OBJECT
 public:
-    MembraneHandlerWidget(unsigned int memID, QString name);
-
+    MembraneHandlerWidget(unsigned int memID, QString name, QWidget *parent=nullptr);
+    unsigned int mem_id() const {return memID;}
 
 private:
     // An ID to reference the membrane data.
@@ -22,11 +22,8 @@ private:
                 *plot2d_button,
                 *averages_button,
                 *properties_button,
-                *graph3d_button;
-
-    QLabel *membrane_name;
-
-
+                *graph3d_button,
+                *close_button;
     void connect_signals();
 
 private slots:
@@ -34,12 +31,14 @@ private slots:
     void create_2d_view();
     void create_averages_view();
     void create_properties_view();
+    void close_project();
 
 signals:
     void signal_voronoi_view(unsigned int memID);
     void signal_2d_view(unsigned int memID);
     void signal_averages_view(unsigned int memID);
     void signal_properties_view(unsigned int memID);
+    void signal_close_project(unsigned int memID, MembraneHandlerWidget *self);
 };
 
 #endif // MEMBRANEHANDLERWIDGET_HPP

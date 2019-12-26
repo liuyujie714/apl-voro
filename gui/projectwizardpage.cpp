@@ -62,17 +62,17 @@ void ProjectWizardPage::ui_setup()
     QHBoxLayout *horizontal_box_param_layout = new QHBoxLayout();
     QFormLayout *x_layout = new QFormLayout();
     x_spin_box = new QDoubleSpinBox(this);
-    x_spin_box->setMinimum(0.0);
+    x_spin_box->setRange(0.0, DBL_MAX);
     x_layout->addRow(new QLabel("X", this),
                      x_spin_box);
     QFormLayout *y_layout = new QFormLayout();
     y_spin_box = new QDoubleSpinBox(this);
-    y_spin_box->setMinimum(0.0);
+    y_spin_box->setRange(0.0, DBL_MAX);
     y_layout->addRow(new QLabel("Y", this),
                      y_spin_box);
     QFormLayout *z_layout = new QFormLayout();
     z_spin_box = new QDoubleSpinBox(this);
-    z_spin_box->setMinimum(0.0);
+    z_spin_box->setRange(0.0, DBL_MAX);
     z_layout->addRow(new QLabel("Z", this),
                      z_spin_box);
     horizontal_box_param_layout->addLayout(x_layout);
@@ -113,12 +113,12 @@ void ProjectWizardPage::ui_setup()
     // Widgets for frame selection.
     base_param_vlayout->addWidget(new QLabel("Frame selection:"));
     start_frame_spin_box = new QSpinBox(this);
-    start_frame_spin_box->setMinimum(0);
+    start_frame_spin_box->setRange(0, INT_MAX);
     last_frame_spin_box = new QSpinBox(this);
-    last_frame_spin_box->setMinimum(-1);
+    last_frame_spin_box->setRange(-1, INT_MAX);
     last_frame_spin_box->setValue(-1);
     stride_spin_box = new QSpinBox(this);
-    stride_spin_box->setMinimum(1);
+    stride_spin_box->setRange(1, INT_MAX);
     stride_spin_box->setValue(1);
     QFormLayout *frame_selection_layout = new QFormLayout();
     frame_selection_layout->addRow(new QLabel("First frame:"),

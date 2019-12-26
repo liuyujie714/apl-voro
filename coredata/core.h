@@ -42,7 +42,7 @@ class core
 {
 public:
     core(setup_parameters setup_params);
-    void clear();
+    ~core();
 
     friend QDataStream &operator<<(QDataStream &stream, const core &c)
     {
@@ -67,7 +67,7 @@ public:
     Pdbreader *reader;
     int vdwcheck;  /*!< Indicator if van der Waals radii are used */
     double uprighttpm, downrighttpm;   /*!< Absolute values if not vdwcheck */
-    QHash<int,Membran> framemembrans;   /*!< Absolute values if not vdwcheck */
+    QHash<int, Membran> framemembrans;   /*!< Absolute values if not vdwcheck */
     QHash<int,QList<int> > selectionIndex;
     std::vector<Molecule> mlist;
     QList<int> ALLupsideAnumbers;

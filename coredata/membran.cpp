@@ -67,8 +67,6 @@ Layer& Membran::getDOWN()
 
 void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
 {    
-//    Membran::calcLayerThickness(mode, upside, downside, true);
-//    Membran::calcLayerThickness(mode, downside, upside, false);
     upside->Minthick = 100000000;
     upside->Maxthick = 0;
     downside->Minthick = 100000000;
@@ -133,7 +131,17 @@ void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
                     x1 < 0 ? f2 = x1*-1: f2 = x1;
                     x1 = b->getZ()-f3z;
                     x1 < 0 ? f3 = x1*-1: f3 = x1;
-                    b->setThick(interpTriangle(b->getX(),b->getY(),tri.A.x(),tri.A.y(),f1,tri.B.x(),tri.B.y(),f2,tri.C.x(),tri.C.y(),f3));
+                    b->setThick(interpTriangle(b->getX(),
+                                               b->getY(),
+                                               tri.A.x(),
+                                               tri.A.y(),
+                                               f1,
+                                               tri.B.x(),
+                                               tri.B.y(),
+                                               f2,
+                                               tri.C.x(),
+                                               tri.C.y(),
+                                               f3));
                 }
             }
         }

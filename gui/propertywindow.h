@@ -14,6 +14,7 @@ class PropertyWindow: public QDockWidget
     Q_OBJECT
 public:
     PropertyWindow(QWidget *parent = nullptr);
+    unsigned int mem_id() const {return mem_id_;}
     void updatedat(Membran *mem,
                    QList<int> upsidenumbers,
                    QList<int> downsidenumbers);
@@ -31,6 +32,7 @@ private:
     selectedPropsmodell *selectUpmodell;
     selectedPropsmodell *selectDownmodell;
     void closeEvent(QCloseEvent *event);
+    unsigned int mem_id_;
 
 public slots:
   void UpdateRequested();

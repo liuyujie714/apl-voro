@@ -1,4 +1,3 @@
-
 #include "io/xdr/xdrreader.h"
 
 
@@ -24,44 +23,25 @@ double Xdrreader::Round(double Zahl, int Stellen)
 
 void Xdrreader::read(QHash<int, Membran> *_tlist, std::vector<Molecule> *_molecules, QHash< QString, QHash< int, Atom> > *_protein)
 {
-    //tlist =_tlist;
     molecules = _molecules;
     protein = _protein;
     QFileInfo fi(path);
     QString ending = fi.suffix();
     threadsafe_queue<Frame> queue;
 
-    int num = std::thread::hardware_concurrency()-1;
+    int num = signed(std::thread::hardware_concurrency()) - 1;
     if (num <=0)
          num =1;
-      std::thread t[num];
-      for(int i = 0; i < num; i++ )
-          t[i] = std::thread(&Xdrreader::consumer,this ,std::ref(queue), std::ref(*_tlist));
+    std::thread t[num];
+    for (int i = 0; i < num; i++)
+        t[i] = std::thread(&Xdrreader::consumer,this ,std::ref(queue), std::ref(*_tlist));
 
+    std::thread pt(&Xdrreader::producer, this ,std::ref(queue),ending);
+    for (int i = 0; i < num ; i++)
+        t[i].join();
 
-      std::thread pt(&Xdrreader::producer, this ,std::ref(queue),ending);
-
-
-      for(int i = 0; i < num ; i++ )
-          t[i].join();
-
-          pt.join();
-
-
-
-
-
-
-
-
-
-
-  // _tlist->resize(nframes);
-
-
-
+    pt.join();
 }
-
 
 
 void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
@@ -86,55 +66,50 @@ void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
             result = read_xtc(xd,natoms,&step,&time,box,x,&prec);
 
         if (ending.compare("trr") == 0)
-            result = read_trr(xd,natoms,&step,&time,&lambda,box,x,NULL,NULL);
+            result = read_trr(xd,natoms,&step,&time,&lambda,box,x, nullptr, nullptr);
 
         //Only load frame if it is within the specified range and account for stride
-        if (currentFrame >= firstFrame
-                && ((currentFrame - firstFrame) % stride) == 0)
+        if (currentFrame >= firstFrame && ((currentFrame - firstFrame) % stride) == 0)
         {
-            Membran mem;
+            Membran *mem = new Membran();
             nframes ++;
-            double boxx = box[0][0];
+            double boxx = double(box[0][0]);
             boxx = boxx*10;
 
-            double boxx4 = box[1][1];
+            double boxx4 = double(box[1][1]);
             boxx4 = boxx4*10;
 
-            double boxx5 = box[2][2];
+            double boxx5 = double(box[2][2]);
             boxx5 = boxx5*10;
-            mem.maxX = Round(boxx,3);
-            mem.maxY = Round(boxx4,3);
-            mem.maxZ = Round(boxx5,3);
+            mem->maxX = Round(boxx,3);
+            mem->maxY = Round(boxx4,3);
+            mem->maxZ = Round(boxx5,3);
             Frame frame;
-            mem.framenr = nframes;
+            mem->framenr = nframes;
 
             frame.nr = nframes;
 
             for (int i = 0; i< natoms; i++)
             {
-                double px = x[i][0] * 10;
-                double py = x[i][1] * 10;
-                double pz = x[i][2] * 10;
-                QVector3D pkt(Round(px,3),Round(py,3),Round(pz,3));
+                double px = double(x[i][0]) * 10;
+                double py = double(x[i][1]) * 10;
+                double pz = double(x[i][2]) * 10;
+                QVector3D pkt(float(Round(px,3)), float(Round(py,3)), float(Round(pz,3)));
                 frame.vec.push_back(pkt);
             }
 
-
             frame.molecules = *molecules;
-            mem.protein = *protein;
-            frame.mem = mem;
+            mem->protein = *protein;
+            frame.mem = *mem;
             frame.res = result;
 
             queue.push(frame);
+            delete  mem;
         }
         currentFrame++;
     }
-     queue.notified = true;
-     queue.notifyall();
-
-
-
-
+    queue.notified = true;
+    queue.notifyall();
 }
 
 
@@ -144,13 +119,9 @@ void  Xdrreader::consumer(threadsafe_queue<Frame> &queue, QHash<int,Membran> &ou
     {
         Frame data;// = data_queue.front();
         if(queue.wait_and_pop(data))
-        {
-          processdata(data, out);
-        }
-        else /*if(data.res !=0)*/
-        {
+            processdata(data, out);
+        else
             break;
-        }
     }
 }
 
@@ -160,7 +131,7 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
     QHash<QString,QHash<int,Atom> >::iterator it;
     QHash<int,Atom>::iterator it2;
 
-    for(it = frame.mem.protein.begin() ; it != frame.mem.protein.end(); it++)
+    for (it = frame.mem.protein.begin() ; it != frame.mem.protein.end(); it++)
     {
         for (it2 = it.value().begin(); it2 != it.value().end(); ++it2 )
         {
@@ -176,8 +147,7 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
         }
     }
 
-
-    for(unsigned int i=0; i<frame.molecules.size(); i++)
+    for (unsigned int i=0; i<frame.molecules.size(); i++)
     {
         Molecule mol;
         QList<int> keys = frame.molecules[i].list.keys();
@@ -194,7 +164,7 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
             mol.list[num] = a;
         }
 
-        if(mol.detectSide())
+        if (mol.detectSide())
         {
             for (int k = 0 ; k < frame.molecules[i].included.size();k++)
             {
@@ -202,7 +172,6 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
                 frame.mem.leaflets["upside"]->QHside.insert(number,mol.list[number]);
                 frame.mem.leaflets["upside"]->QHside[number].setSide(1);
             }
-
         }
         else
         {
@@ -217,8 +186,5 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
     frame.mem.leaflets["upside"]->framenr = frame.nr;
     frame.mem.leaflets["downside"]->framenr = frame.nr;
     frame.mem.time = double(time);
-    // qDebug()<<frame.nr;
     out.insert(frame.nr,frame.mem);
 }
-
-//EOF

@@ -50,8 +50,6 @@ class Xdrreader
 public:
     Xdrreader(char *pathline, int firstFrame, int stride, int lastFrame);
     void read(QHash<int,Membran> *_tlist, std::vector<Molecule> *_molecules, QHash<QString, QHash<int, Atom> > *_protein);
-    double Round(double Zahl, int Stellen) ;
-
     int result;
     int natoms;
     int nframes;
@@ -72,5 +70,6 @@ private:
     void producer(threadsafe_queue<Frame> &queue, QString ending);
     void consumer(threadsafe_queue<Frame> &queue, QHash<int,Membran> &out);
     void processdata(Frame &frame, QHash<int,Membran> &out);
+    double Round(double Zahl, int Stellen) ;
 };
 #endif // XDRREADER_H

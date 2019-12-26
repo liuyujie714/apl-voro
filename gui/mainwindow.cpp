@@ -25,14 +25,6 @@ MainWindow::MainWindow()
 {
     setWindowTitle("APL@Voro Version 3.1.0");
 
-    QRect available_geom = QDesktopWidget().availableGeometry();
-    QRect current_geom = frameGeometry();
-    setGeometry(available_geom.width() / 2 - current_geom.width() / 2,
-                             available_geom.height() / 2 - current_geom.height() / 2,
-                             current_geom.width(),
-                             current_geom.height());
-
-    doprecalculate = 0;
     framenum = 0;
     next_memID = 0;
     next_voronoi_view_id = 0;
@@ -73,18 +65,14 @@ void MainWindow::setupMenue()
     save_as_act->setShortcut(QKeySequence::Save);
     save_as_act->setStatusTip("Save current session.");
 
-    load_act = new QAction("Load", this);
+    load_act = new QAction("Open", this);
     load_act->setShortcut(QKeySequence::Open);
-    load_act->setStatusTip("Load session.");
+    load_act->setStatusTip("Open session.");
 
     quit = new QAction(tr("&Quit"),this);
     quit->setShortcuts(QKeySequence::Close);
 
-    read_selection = new QAction(tr("&Load selection index(.ndx)"),this);
-
-    propertiesAct = new QAction(tr("&Properties"),this);
-    propertiesAct->setCheckable(true);
-    propertiesAct->setEnabled(false);
+//    read_selection = new QAction(tr("&Load selection index(.ndx)"),this);
 
     manualhelp = new QAction(tr("&Manual"),this);
     about = new QAction(tr("&About"),this);
@@ -94,19 +82,9 @@ void MainWindow::setupMenue()
     filemenu->addAction(save_as_act);
     filemenu->addAction(load_act);
     filemenu->addAction(quit);
-    filemenu->addAction(read_selection);
-    read_selection->setEnabled(false);
+//    filemenu->addAction(read_selection);
+//    read_selection->setEnabled(false);
     menuBar->addMenu(filemenu);
-
-    optionmenu = new QMenu("&Options",menuBar);
-    menuBar->addMenu(optionmenu);
-
-    windowmenu = new QMenu("&Window",menuBar);
-    windowmenu->addAction(propertiesAct);
-    menuBar->addMenu(windowmenu);
-
-    plottingMenu = new QMenu("&Plot",menuBar);
-    menuBar->addMenu(plottingMenu);
 
     helpmenu = new QMenu("&Help",menuBar);
     helpmenu->addAction(manualhelp);
@@ -144,8 +122,7 @@ void MainWindow::create_project(setup_parameters setup_params)
 
     int size = coreHashList[next_memID]->framemembrans.size();
     framenum = size - 1;
-    propertiesAct->setEnabled(true);
-    read_selection->setEnabled(true);
+//    read_selection->setEnabled(true);
     if(framenum >= 1)
     {
         controller->play->setEnabled(true);
@@ -172,6 +149,7 @@ void MainWindow::create_project(setup_parameters setup_params)
     openMembranesList->setItemWidget(new_list_item, new_membrane_handler);
     connect(new_membrane_handler, SIGNAL(signal_voronoi_view(unsigned int)), this, SLOT(show_voronoi_view(unsigned int)));
     connect(new_membrane_handler, SIGNAL(signal_averages_view(unsigned int)), this, SLOT(show_averages_table(unsigned int)));
+    connect(new_membrane_handler, SIGNAL(signal_close_project(unsigned int, MembraneHandlerWidget*)), this, SLOT(close_project(unsigned int, MembraneHandlerWidget*)));
     connect(new_membrane_handler, SIGNAL(signal_2d_view(unsigned int)), this, SLOT(show_2d_plot()));
     connect(new_membrane_handler, SIGNAL(signal_properties_view(unsigned int)), this, SLOT(show_properties(unsigned int)));
     next_memID++;
@@ -182,12 +160,6 @@ void MainWindow::updatePlot3dWindow(int a)
 {
     plot3dwindow->actualframe = a;
     plot3dwindow->settheFunction();
-}
-
-
-void MainWindow::propertiesclosed()
-{
-    propertiesAct->setChecked(false);
 }
 
 
@@ -444,6 +416,45 @@ void MainWindow::update_selections(unsigned int view_id)
         if (VoronoiList[i]->view_id() == view_id)
             VoronoiList[i]->getSelectedNumbers(selections[view_id]->selection_indices);
     }
+}
+
+
+void MainWindow::close_project(unsigned int mem_id, MembraneHandlerWidget *mhw)
+{
+    for (int i = 0; i < VoronoiList.length(); i++)
+    {
+        if (VoronoiList[i]->mem_id() == mem_id)
+        {
+            delete VoronoiList[i];
+            VoronoiList.removeAt(i);
+        }
+    }
+    for (int i = 0; i < TableList.length(); i++)
+    {
+        if (TableList[i]->mem_id() == mem_id)
+        {
+            delete TableList[i];
+            TableList.removeAt(i);
+        }
+    }
+    for (int i = 0; i < properties_list.length(); i++)
+    {
+        if (properties_list[i]->mem_id() == mem_id)
+        {
+            delete properties_list[i];
+            PlotList.removeAt(i);
+        }
+    }
+    for (int i = 0; i < openMembranesList->count(); i++)
+    {
+        if (openMembranesList->itemWidget(openMembranesList->item(i)) == mhw)
+        {
+            delete mhw;
+            delete openMembranesList->item(i);
+        }
+    }
+    delete coreHashList[mem_id];
+    coreHashList.remove(mem_id);
 }
 
 

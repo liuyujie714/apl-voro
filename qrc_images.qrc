@@ -22,5 +22,6 @@
         <file>img/Properties_Icon.png</file>
         <file>img/Voro_Icon.png</file>
         <file>img/scale_markings.png</file>
+        <file>img/Close.png</file>
     </qresource>
 </RCC>

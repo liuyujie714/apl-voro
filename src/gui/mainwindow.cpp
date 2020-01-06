@@ -23,7 +23,7 @@
 
 MainWindow::MainWindow()
 {
-    setWindowTitle("APL@Voro Version 3.1.0");
+    setWindowTitle("APL@Voro Version 3.2.0 Beta");
 
     framenum = 0;
     next_memID = 0;
@@ -153,13 +153,6 @@ void MainWindow::create_project(setup_parameters setup_params)
     connect(new_membrane_handler, SIGNAL(signal_2d_view(unsigned int)), this, SLOT(show_2d_plot()));
     connect(new_membrane_handler, SIGNAL(signal_properties_view(unsigned int)), this, SLOT(show_properties(unsigned int)));
     next_memID++;
-}
-
-
-void MainWindow::updatePlot3dWindow(int a)
-{
-    plot3dwindow->actualframe = a;
-    plot3dwindow->settheFunction();
 }
 
 

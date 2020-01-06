@@ -1,4 +1,4 @@
-******************** APL@Voro Version 3.1.0 ********************
+******************** APL@Voro Version 3.2.0 Beta****************
 
   :) Written By Gunther Lukat and Martin Kern :(
 

@@ -5,7 +5,6 @@
 #include <QtWidgets>
 #include "coredata/core.h"
 #include "gui/plot2d/plottingmenuewindow.h"
-#include "gui/plot3d/plotwindow3d.h"
 #include "gui/plottingexporter.h"
 #include "gui/tableviewer.h"
 #include "gui/treeviewer.h"
@@ -68,8 +67,6 @@ private:
              *save_as_act,
              *load_act;
 
-    Plotwindow3D *plot3dwindow;
-
     // A list view containing an overview of opened membranes.
     QListWidget *openMembranesList;
     QMainWindow *central_dock_area;
@@ -103,6 +100,5 @@ private slots:
     void save_session();
     void showManual();
     void setColoringMethod();
-    void updatePlot3dWindow(int a);
 };
 #endif

@@ -38,19 +38,7 @@ class Layer
 {
 public:
 
-/*!
- \brief Constructor
-
-*/
     Layer();
-
-    /*!
-     \brief operator used to store layer in a binary file
-
-     \param stream
-     \param c
-     \return QDataStream &operator
-    */
     friend QDataStream &operator<<(QDataStream &stream, const Layer &c)
     {
          stream << c.QHside;
@@ -63,13 +51,6 @@ public:
          return stream;
     }
 
-    /*!
-     \brief operator used to load layer from a binary file
-
-     \param stream
-     \param c
-     \return QDataStream &operator >>
-    */
     friend QDataStream &operator>>(QDataStream &stream,Layer &c)
     {
         stream >> c.QHside;
@@ -93,164 +74,28 @@ public:
     int framenr; /*!< the Framenumber of this layer. */
     bool side;  /*!< Indicator for the side of this layer */
     QVector< QPair<int, int> > doubles; /*!< Helper field to close Voronoi cells of atoms on the periodic image boundary. */
-
-
-    /*!
-     \brief
-
-     \param atom
-     \param maxxX
-     \return QPointF2D
-    */
     QPointF2D pbcExtendSIDEX(const Atom &atom, double maxxX);
-
-
-    /*!
-     \brief
-
-     \param atom
-     \param maxY
-     \return QPointF2D
-    */
     QPointF2D pbcExtendSIDEY(const Atom &atom, double maxY);
-
-
-    /*!
-     \brief
-
-     \param atom
-     \param maxX
-     \param maxY
-    */
     void pbcpCorrectFrom(Atom &atom, double maxX, double maxY);
-
-
-
-    /*!
-     \brief
-
-     \param a
-     \param maxXBorder
-     \param maxYBorder
-     \param QHash<QString
-     \param QHash<int
-     \param protein
-     \param vdwcheck
-     \param upright
-     \param downright
-    */
     void graphit(int a, double maxXBorder, double maxYBorder, QHash< QString, QHash<int, Atom> > &protein, int vdwcheck, double upright, double downright);
-
-
-    /*!
-     \brief
-
-     \param columns
-     \param rows
-    */
     void precalc3dplots(int columns, int rows);
+    void matchCriterion_List(QList<Criterion> critlist , QList<int> &found, bool and_or);
+    double getAreaForResidue(QString Rname);
+    double getSumAreaForResidue(QString Rname);
+    double getThickForResidue(QString Rname);
+    int getNBForResidue(QString Rname);
+    double getAreaForList(QList<int> list);
+    double getAreaForIndexList(QList<int> list);
+    double getThickForList(QList<int> list);
+    double getThickForIndexList(QList<int> list);
+    int getNBForList(QList<int> list);
+    double getSumAreaForList(QList<int> list);
+    Triangulation *t;
 
-   /*!
-    \brief
-
-    \param critlist
-    \param found
-    \param and_or
-   */
-   void matchCriterion_List(QList<Criterion> critlist , QList<int> &found, bool and_or);
-
-
-   /*!
-    \brief
-
-    \param Rname
-    \return double
-   */
-   double getAreaForResidue(QString Rname);
-
-
-   /*!
-    \brief
-
-    \param Rname
-    \return double
-   */
-   double getSumAreaForResidue(QString Rname);
-
-
-
-   /*!
-    \brief
-
-    \param Rname
-    \return double
-   */
-   double getThickForResidue(QString Rname);
-
-   /*!
-    \brief
-
-    \param Rname
-    \return int
-   */
-   int getNBForResidue(QString Rname);
-
-
-   /*!
-    \brief Calculate the average area of all atoms with an atomnumber present in the list.
-
-    \param list  List of atom numbers
-    \return double Average area
-   */
-   double getAreaForList(QList<int> list);
- double getAreaForIndexList(QList<int> list);
-
-   /*!
-    \brief
-
-    \param list List of atom numbers
-    \return double Average thickness.
-   */
-   double getThickForList(QList<int> list);
-   double getThickForIndexList(QList<int> list);
-
-  /*!
-   \brief Calculate the average neighbor count of all atoms with an atomnumber present in the list.
-
-   \param list List of atom numbers
-   \return int  Average neighbor count
-  */
-  int getNBForList(QList<int> list);
-
-
-
-
-  /*!
-   \brief Calculate the sum area of a list of atoms
-
-   \param list List of atom numbers
-   \return double Sum of areas
-  */
-  double getSumAreaForList(QList<int> list);
-
-
-    Triangulation *t;  /*!< TODO */
 private:
-
-
-
-
-
 
 
 };
 
- /*!
-  \brief
-
-  \param a
-  \param b
-  \return bool
- */
  bool pbcSort(const PBCA &a,const PBCA &b );
 #endif

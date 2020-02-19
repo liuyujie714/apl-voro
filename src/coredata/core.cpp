@@ -20,7 +20,7 @@
 //**************************************************************
 
 #include "coredata/core.h"
-#include <omp.h>
+//#include <omp.h>
 #include "coredata/atom.h"
 #include "coredata/membran.h"
 #include "io/pdb/pdbreader.h"

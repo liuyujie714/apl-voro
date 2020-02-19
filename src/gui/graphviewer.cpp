@@ -172,7 +172,7 @@ void graphViewer::showgrid()
             QPointF bottomRight = mapToScene (this->width(), this->height());
 
             QRectF rect = QRectF (topLeft, bottomRight);
-            const int gridSize = gridspace*10;
+            const int gridSize = gridspace * 10;
 
             qreal left = qRound(rect.left()) - (qRound(rect.left()) % gridSize);
             qreal top = qRound(rect.top()) - (qRound(rect.top()) % gridSize);
@@ -186,7 +186,7 @@ void graphViewer::showgrid()
                 lines.push_back(line);
             }
             int i = 0;
-            for (qreal y = top; y < rect.bottom(); y += gridSize)
+            for (qreal y = top; y > rect.bottom(); y -= gridSize)
             {
                 QGraphicsLineItem *line = new QGraphicsLineItem(
                             QLineF(rect.left(), y, rect.right(), y));
@@ -194,8 +194,6 @@ void graphViewer::showgrid()
                 scene()->addItem(line);
                 lines.push_back(line);
                 i++;
-                if (i > 100)
-                    break;
             }
         }
         else
@@ -340,6 +338,7 @@ bool graphViewer::clear()
     scene()->clear();
 
     labellist.clear();
+    lines.clear();
     return true;
 }
 

@@ -3,7 +3,7 @@
 
 Voronoiview::Voronoiview(unsigned int memID,
                          unsigned int view_id,
-                         core *core,
+                         QHash<unsigned int, core*> *cores,
                          QString window_title,
                          int controller_frame,
                          int max_frame,
@@ -12,14 +12,14 @@ Voronoiview::Voronoiview(unsigned int memID,
 {
     this->memID = memID;
     view_id_ = view_id;
-    useglobalminthick = 0;
-    useglobalmaxthick = 0;
-    useglobalminarea  = 0;
-    useglobalmaxarea  = 0;
-    needrecolor = 0;
+    useglobalminthick = true;
+    useglobalmaxthick = true;
+    useglobalminarea  = true;
+    useglobalmaxarea  = true;
+    needrecolor = false;
     side = 0;
 
-    vcore = core;
+    vcores = cores;
     active_leaflet_ = "upside";
 
     setWindowTitle(window_title + " " + QString::number(view_id));
@@ -85,7 +85,7 @@ Voronoiview::Voronoiview(unsigned int memID,
     coloringmethod->setEnabled(true);
 
     leaflet_selection = new QComboBox(toolbar);
-    leaflet_selection->insertItems(0, vcore->get_leaflet_names());
+    leaflet_selection->insertItems(0, (*vcores)[memID]->get_leaflet_names());
     leaflet_selection->setEnabled(true);
 
     toolbar->addWidget(coloringlabel);
@@ -103,7 +103,7 @@ Voronoiview::Voronoiview(unsigned int memID,
     selectionTree = new SelectionTree(this);
     selectionTree->setEnabled(false);
     selectionTree->treeandCell = cellandTree;
-    selectionTree->makeParents(&core->lipids["upside"], &core->peptidenames);
+    selectionTree->makeParents(&(*vcores)[memID]->lipids["upside"], &(*vcores)[memID]->peptidenames);
 
     QSplitter *sdown = new QSplitter(Qt::Horizontal);
     sdown->addWidget(selectionTree);
@@ -144,7 +144,7 @@ Voronoiview::Voronoiview(unsigned int memID,
 void Voronoiview::update(int controller_frame, int max_frame)
 {
     int frame = 0;
-    unsigned int *sync_frames = vcore->get_sync_frames();
+    unsigned int *sync_frames = (*vcores)[memID]->get_sync_frames();
     if (max_frame != 0)
     {
         frame = int(sync_frames[0]) + controller_frame * int(sync_frames[1] - sync_frames[0]) / max_frame;
@@ -243,6 +243,21 @@ void Voronoiview::UpdateView()
 }
 
 
+void Voronoiview::update_globals(double glob_min_thick, double glob_max_thick, double glob_min_area, double glob_max_area)
+{
+    /* Update global max and minvalues when a new membrane is loaded.
+     */
+    if (glob_min_thick < globalminthick)
+        globalminthick = glob_min_thick;
+    if (glob_max_thick > globalmaxthick)
+        globalmaxthick = glob_max_thick;
+    if (glob_min_area < globalminarea)
+        globalminarea = glob_min_area;
+    if (glob_max_area > globalmaxarea)
+        globalmaxarea = glob_max_area;
+}
+
+
 void Voronoiview::UpdateTreeandView()
 {
     view->scene()->blockSignals(true);
@@ -250,16 +265,50 @@ void Voronoiview::UpdateTreeandView()
 
     getTreeSelections();
     int actualframenum = view->actualframenum;
-    setValues(vcore->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxarea,
-              vcore->framemembrans[actualframenum].leaflets[active_leaflet_]->Minarea,
-              vcore->max_area[active_leaflet_],
-              vcore->min_area[active_leaflet_],
-              vcore->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxthick,
-              vcore->framemembrans[actualframenum].leaflets[active_leaflet_]->Minthick,
-              vcore->max_thickness[active_leaflet_],
-              vcore->min_thickness[active_leaflet_]);
 
-    actuallayer = vcore->framemembrans[actualframenum].leaflets[active_leaflet_];
+    QHashIterator <unsigned int, core*> vcore_iter(*vcores);
+
+    double max_area, min_area, max_thick, min_thick, glob_max_area, glob_min_area, glob_max_thick, glob_min_thick;
+    max_area = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxarea;
+    min_area = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Minarea;
+    max_thick = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxthick;
+    min_thick = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Minthick;
+    glob_max_area = (*vcores)[memID]->max_area[active_leaflet_];
+    glob_min_area = (*vcores)[memID]->min_area[active_leaflet_];
+    glob_max_thick = (*vcores)[memID]->max_thickness[active_leaflet_];
+    glob_min_thick = (*vcores)[memID]->min_thickness[active_leaflet_];
+
+    while (vcore_iter.hasNext())
+    {
+        vcore_iter.next();
+        if (vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxarea > max_area)
+            max_area = vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxarea;
+        if (vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Minarea < min_area)
+            min_area = vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Minarea;
+        if (vcore_iter.value()->max_area[active_leaflet_] > glob_max_area)
+            glob_max_area = vcore_iter.value()->max_area[active_leaflet_];
+        if (vcore_iter.value()->min_area[active_leaflet_] < glob_min_area)
+            glob_min_area = vcore_iter.value()->min_area[active_leaflet_];
+        if (vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxthick > max_thick)
+            max_thick = vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxthick;
+        if (vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Minthick < min_thick)
+            min_thick = vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Minthick;
+        if (vcore_iter.value()->max_thickness[active_leaflet_] > glob_max_thick)
+            glob_max_thick = vcore_iter.value()->max_thickness[active_leaflet_];
+        if (vcore_iter.value()->min_thickness[active_leaflet_] < glob_min_thick)
+            glob_min_thick = vcore_iter.value()->min_thickness[active_leaflet_];
+    }
+
+    setValues(max_area,
+              min_area,
+              glob_max_area,
+              glob_min_area,
+              max_thick,
+              min_thick,
+              glob_max_thick,
+              glob_min_thick);
+
+    actuallayer = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_];
 
     int coloringMethod = coloringmethod->currentIndex();
 
@@ -779,11 +828,11 @@ void Voronoiview::exportDat()
     getTreeSelections();
     FramePrinterWidget *exportingwidget = new FramePrinterWidget;
     exportingwidget->populate(&allitems,
-                              vcore->framemembrans.size(),
+                              (*vcores)[memID]->framemembrans.size(),
                               currentframe,
                               criterias,
                               &numbers,
-                              vcore,
+                              (*vcores)[memID],
                               side);
     exportingwidget->show();
 }
@@ -802,6 +851,7 @@ void Voronoiview::set_leaflet()
     active_leaflet_ = leaflet_selection->currentText();
     view->clear();
     selectionTree->clear();
-    selectionTree->makeParents(&vcore->lipids[active_leaflet_], &vcore->peptidenames);
+    selectionTree->makeParents(&(*vcores)[memID]->lipids[active_leaflet_], &(*vcores)[memID]->peptidenames);
     UpdateTreeandView();
+    view->showgrid();
 }

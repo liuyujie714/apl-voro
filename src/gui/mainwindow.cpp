@@ -100,11 +100,11 @@ void MainWindow::setupConnections()
     connect(openAct, SIGNAL(triggered()), this, SLOT(setupProject()));
     connect(save_as_act, SIGNAL(triggered()), this, SLOT(save_session()));
     connect(load_act, SIGNAL(triggered()), this, SLOT(LoadSaved()));
-    connect(about,SIGNAL(triggered()),this,SLOT(aboutdialog()));
+    connect(about, SIGNAL(triggered()), this, SLOT(aboutdialog()));
 //    connect(read_selection,SIGNAL(triggered()),this,SLOT(read_selection_file()));
-    connect(quit,SIGNAL(triggered()),this,SLOT(close()));
-    connect(controller,SIGNAL(needredraw()),this,SLOT(setColoringMethod()));
-    connect(manualhelp,SIGNAL(triggered()),this,SLOT(showManual()));
+    connect(quit, SIGNAL(triggered()), this, SLOT(close()));
+    connect(controller, SIGNAL(needredraw()), this, SLOT(setColoringMethod()));
+    connect(manualhelp, SIGNAL(triggered()), this, SLOT(showManual()));
 }
 
 
@@ -385,7 +385,7 @@ void MainWindow::show_voronoi_view(unsigned int memID)
 {
     Voronoiview *new_voronoi_view = new Voronoiview(memID,
                                                     next_voronoi_view_id,
-                                                    coreHashList[memID],
+                                                    &coreHashList,
                                                     "Voronoi-View " + coreHashList[memID]->name(),
                                                     controller->getValue(),
                                                     controller->maxframes);

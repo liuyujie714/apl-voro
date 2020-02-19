@@ -35,12 +35,13 @@ MembraneHandlerWidget::MembraneHandlerWidget(unsigned int memID, QString name, Q
     properties_button->setStyleSheet("QToolButton { border: none }");
     properties_button->setIcon(QIcon(QPixmap(":img/Properties_Icon.png")));
     properties_button->setToolTip("new properties table");
-    graph3d_button = new QToolButton(this);
-    graph3d_button->setIconSize(QSize(30, 30));
-    graph3d_button->setFixedSize(32, 32);
-    graph3d_button->setStyleSheet("QToolButton { border: none }");
-    graph3d_button->setIcon(QIcon(QPixmap(":img/3d_Icon.png")));
-    graph3d_button->setToolTip("disabled");
+    // 3d graph is disabled for now.
+//    graph3d_button = new QToolButton(this);
+//    graph3d_button->setIconSize(QSize(30, 30));
+//    graph3d_button->setFixedSize(32, 32);
+//    graph3d_button->setStyleSheet("QToolButton { border: none }");
+//    graph3d_button->setIcon(QIcon(QPixmap(":img/3d_Icon.png")));
+//    graph3d_button->setToolTip("disabled");
     close_button = new QToolButton(this);
     close_button->setIconSize(QSize(15, 15));
     close_button->setFixedSize(17, 17);
@@ -55,7 +56,7 @@ MembraneHandlerWidget::MembraneHandlerWidget(unsigned int memID, QString name, Q
     buttons_splitter->addWidget(plot2d_button);
     buttons_splitter->addWidget(averages_button);
     buttons_splitter->addWidget(properties_button);
-    buttons_splitter->addWidget(graph3d_button);
+//    buttons_splitter->addWidget(graph3d_button);
     QHBoxLayout *name_and_close = new QHBoxLayout();
     name_and_close->addWidget(membrane_name, Qt::LeftEdge);
     name_and_close->addWidget(close_button, Qt::RightEdge);

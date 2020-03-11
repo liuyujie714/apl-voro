@@ -6,69 +6,33 @@
 #include <QtWidgets>
 #endif
 
-/*!
- \brief
-
-*/
 class CriterionWidget: public QWidget
 {
      Q_OBJECT
 public:
+    explicit CriterionWidget(QStringList wordlist,QHash<QString,Critall > &_criterialist, QWidget *parent = nullptr);
+    QHash<QString,Critall > *criterialist;
+    QStringList residues;
+    QLineEdit *criterionName;
 
-    /*!
-     \brief
-
-     \param wordlist
-     \param QHash<QString
-     \param _criterialist
-     \param parent
-    */
-    explicit CriterionWidget(QStringList wordlist,QHash<QString,Critall > &_criterialist, QWidget *parent = 0);
-QHash<QString,Critall > *criterialist; /*!< TODO */
-QStringList residues; /*!< TODO */
-QLineEdit *criterionName; /*!< TODO */
 private:
+    QLabel *descr1, *descr2;
+    QPushButton *ok;
+    QComboBox *and_or;
+    QHBoxLayout *layouttop;
+    CriterionSelector *choose1;
+    QVBoxLayout *centrallayout;
+    QVBoxLayout *layout;
+    QHash<int, CriterionSelector*> wlist;
+    int counter;
 
-     QLabel *descr1, *descr2; /*!< TODO */
-QPushButton *ok;  /*!< TODO */
-QComboBox *and_or;  /*!< TODO */
-QHBoxLayout *layouttop; /*!< TODO */
-CriterionSelector *choose1; /*!< TODO */
-QVBoxLayout *centrallayout;  /*!< TODO */
-QWidget *w0,*w1;  /*!< TODO */
-QVBoxLayout *layout; /*!< TODO */
-QHash<int,CriterionSelector*> wlist; /*!< TODO */
-
-int counter;  /*!< TODO */
 private slots:
+    void insertchooser();
+    void remchooser(int a);
+    void getCriterias();
 
-/*!
- \brief
-
-*/
-void insertchooser();
-
-/*!
- \brief
-
- \param a
-*/
-void remchooser(int a);
-
-
-/*!
- \brief
-
-*/
-void getCriterias();
 signals:
-
-/*!
- \brief
-
- \param a
-*/
-void  criteriacreated(QString a);
+    void  criteriacreated(QString a);
 };
 
 #endif // CRITERIONWIDGET_H

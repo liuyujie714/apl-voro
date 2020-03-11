@@ -18,6 +18,7 @@ Voronoiview::Voronoiview(unsigned int memID,
     useglobalmaxarea  = true;
     needrecolor = false;
     side = 0;
+    criterias = new QHash<QString, Critall>;
 
     vcores = cores;
     active_leaflet_ = "upside";

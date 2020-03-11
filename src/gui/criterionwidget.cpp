@@ -21,13 +21,13 @@
 
 #include "criterionwidget.h"
 
-CriterionWidget::CriterionWidget(QStringList wordlist,QHash<QString, Critall>& _criterialist, QWidget *parent)
+CriterionWidget::CriterionWidget(QStringList wordlist,QHash<QString, Critall>& _criterialist, QWidget *parent) : QWidget(parent)
 {
-        counter = 1;
-        criterialist = &_criterialist;
-        criterionName = new QLineEdit;
-   residues = wordlist;
-    w0 = new QWidget(this);
+    counter = 1;
+    criterialist = &_criterialist;
+    criterionName = new QLineEdit;
+    residues = wordlist;
+    QWidget *w0 = new QWidget(this);
     w0->setSizePolicy(QSizePolicy::Fixed,QSizePolicy::Fixed);
     descr1 = new QLabel(this);
     descr1->setText("Selection will match ");
@@ -55,16 +55,14 @@ CriterionWidget::CriterionWidget(QStringList wordlist,QHash<QString, Critall>& _
     choose1 = new CriterionSelector(residues,this);
     choose1->minus->hide();
     wlist.insert(counter,choose1);
-    connect(choose1->plus,SIGNAL(clicked()),this, SLOT(insertchooser()));
-
-
+    connect(choose1->plus, SIGNAL(clicked()), this, SLOT(insertchooser()));
 
     ok = new QPushButton(this);
     ok->setText("okay");
     ok->adjustSize();
-    connect(ok,SIGNAL(clicked()),this,SLOT(getCriterias()));
+    connect(ok, SIGNAL(clicked()), this, SLOT(getCriterias()));
 
-    w1 = new QWidget(this);
+    QWidget *w1 = new QWidget(this);
     layout = new QVBoxLayout;
     layout->addWidget(w0);
     layout->addWidget(choose1);
@@ -76,8 +74,6 @@ CriterionWidget::CriterionWidget(QStringList wordlist,QHash<QString, Critall>& _
     centrallayout->addWidget(ok);
 
     setLayout(centrallayout);
-
-
 }
 
 
@@ -90,69 +86,65 @@ void CriterionWidget::insertchooser()
     wlist.insert(counter,choosex);
     connect(choosex->plus,SIGNAL(clicked()),this, SLOT(insertchooser()));
     connect(choosex,SIGNAL(onclose(int)),this,SLOT(remchooser(int)));
-
-
-
 }
+
+
 void CriterionWidget::remchooser(int a)
 {
-
     wlist.remove(a);
     layout->activate();
     centrallayout->activate();
     adjustSize();
-
-
 }
 
 
 void CriterionWidget::getCriterias()
 {
-     QList<Criterion> critlist;
-     bool and_or_bool = and_or->currentIndex();
-     QString listname = criterionName->text();
-        Critall mycriteriafirst;
-        QHash<QString,Critall> aQhash;
-       aQhash.insert(listname,mycriteriafirst);
+    QList<Criterion> critlist;
+    bool and_or_bool = and_or->currentIndex();
+    QString listname = criterionName->text();
+    Critall mycriteriafirst;
+    QHash<QString,Critall> aQhash;
+    aQhash.insert(listname,mycriteriafirst);
 
-     for (QHash<int,CriterionSelector*>::iterator s = wlist.begin(); s != wlist.end(); ++s)
-         {
-          Criterion crit;
-          bool valt = s.value()->prime->currentIndex();
-          crit.isnot =  valt;
+    for (QHash<int, CriterionSelector*>::iterator s = wlist.begin(); s != wlist.end(); s++)
+    {
+        Criterion crit;
+        bool valt = s.value()->prime->currentIndex();
+        crit.isnot =  valt;
 
-          int type =  s.value()->type->currentIndex();
-          if(type == 0)
-          {
-              crit.name = true;
-              crit.resname=  s.value()->useredit->text();
-          }
-
-          if(type == 1 )
-          {   crit.area = true;
-              crit.d_val =  s.value()->useredit->text().toDouble();
-
-          }
-          if( type == 2)
-          {   crit.thick = true;
-              crit.d_val =  s.value()->useredit->text().toDouble();
-          }
-          if(type == 3)
-          {    crit.neighb = true;
-               crit.intval =  s.value()->useredit->text().toInt();
-          }
-          if(type == 4)
-          {    crit.select = true;
-               crit.boolval = true;
-          }
-          critlist.push_back(crit);
-
-         }
+        int type =  s.value()->type->currentIndex();
+        if(type == 0)
+        {
+            crit.name = true;
+            crit.resname=  s.value()->useredit->text();
+        }
+        if(type == 1 )
+        {
+            crit.area = true;
+            crit.d_val =  s.value()->useredit->text().toDouble();
+        }
+        if( type == 2)
+        {
+            crit.thick = true;
+            crit.d_val =  s.value()->useredit->text().toDouble();
+        }
+        if(type == 3)
+        {
+            crit.neighb = true;
+            crit.intval =  s.value()->useredit->text().toInt();
+        }
+        if(type == 4)
+        {
+            crit.select = true;
+            crit.boolval = true;
+        }
+        critlist.push_back(crit);
+    }
     Critall mycriteria;
     mycriteria.and_or = and_or_bool;
     mycriteria.critlist = critlist;
     criterialist->insert(listname,mycriteria);
     emit criteriacreated(listname);
     close();
-
 }

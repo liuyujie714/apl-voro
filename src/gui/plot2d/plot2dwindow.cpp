@@ -251,14 +251,8 @@ void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_n
 
 bool Plot2DWindow::exportGraphs()
 {
-    QList<QTreeWidgetItem*>selected =  residues->selectedItems();
-    if(selected.size() == 0)
-    {
-        QMessageBox msgBox;
-        msgBox.setText("No selected Graph....");
-        msgBox.exec();
-    }
-    else if(selected[0]->parent() == nullptr)
+    QList<QTreeWidgetItem*>selected = residues->selectedItems();
+    if(selected.size() == 0 || selected[0]->parent() == nullptr)
     {
         QMessageBox msgBox;
         msgBox.setText("No selected Graph....");
@@ -268,19 +262,20 @@ bool Plot2DWindow::exportGraphs()
     {
         QwtPlotCurve *mc = nullptr;
         QTreeWidgetItem *item = selected[0];
-        if(item->parent()->text(0) == "Area" && d_curvesArea->find(item->text(0))!= d_curvesArea->end())
-            mc = d_curvesArea->find(item->text(0)).value().first;
-        if(item->parent()->text(0) == "Thickness" && d_curvesThick->find(item->text(0))!=d_curvesThick->end())
-            mc =  d_curvesThick->find(item->text(0)).value().first;
-        if(item->parent()->text(0) == "SumArea" && d_curvesSumArea->find(item->text(0))!=d_curvesSumArea->end())
-            mc = d_curvesSumArea->find(item->text(0)).value().first;
+        mc = tree_mapper[item];
+//        if(item->parent()->text(0) == "Area" && d_curvesArea->find(item->text(0))!= d_curvesArea->end())
+//            mc = d_curvesArea->find(item->text(0)).value().first;
+//        if(item->parent()->text(0) == "Thickness" && d_curvesThick->find(item->text(0))!=d_curvesThick->end())
+//            mc =  d_curvesThick->find(item->text(0)).value().first;
+//        if(item->parent()->text(0) == "SumArea" && d_curvesSumArea->find(item->text(0))!=d_curvesSumArea->end())
+//            mc = d_curvesSumArea->find(item->text(0)).value().first;
         QString fp = currentDir;
         fp += "/graph.xvg";
 
         QString fileName = QFileDialog::getSaveFileName(this,
-                                                        tr("Save File"),
+                                                        "Save File",
                                                         fp,
-                                                        tr("Grace plots (*.xvg)"));
+                                                        "Grace plots (*.xvg)");
         if ( !fileName.isEmpty())
         {
             QDir *dir = new QDir(currentDir);

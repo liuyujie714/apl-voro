@@ -148,7 +148,7 @@ void Voronoiview::update(int controller_frame, int max_frame)
     unsigned int *sync_frames = (*vcores)[memID]->get_sync_frames();
     if (max_frame != 0)
     {
-        frame = int(sync_frames[0]) + controller_frame * int(sync_frames[1] - sync_frames[0]) / max_frame;
+        frame = (int(sync_frames[0]) + controller_frame * int(sync_frames[1] - sync_frames[0]) / max_frame);
     }
     view->actualframenum = frame;
     currentframe = frame;
@@ -175,7 +175,7 @@ void Voronoiview::UpdateView()
         nvt->cell->pencolor= view->linecolor;
         nvt->cell->brushcolor = view->selectcolor;
 
-        nvt->cell->setData(1,view->bgcolor);
+        nvt->cell->setData(1, view->bgcolor);
         QColor rcolor;
 
 

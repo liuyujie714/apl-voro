@@ -103,7 +103,6 @@ int controllerWidget::getValue()
 void controllerWidget::setValue(int a)
 {
     framechooser->setValue(a);
-
 }
 
 void controllerWidget::setChooser()
@@ -137,7 +136,7 @@ void controllerWidget::stopSlider()
 
 void controllerWidget::SliderUpdate()
 {
-    if(frameSlider->value()==maxframes)
+    if(frameSlider->value() == maxframes)
         timer->stop();
 
     else

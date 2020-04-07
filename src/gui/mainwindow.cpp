@@ -119,10 +119,11 @@ void MainWindow::setupProject()
 void MainWindow::create_project(setup_parameters setup_params)
 {
     coreHashList.insert(next_memID, new core(setup_params));
-
     int size = coreHashList[next_memID]->framemembrans.size();
     framenum = size - 1;
-//    read_selection->setEnabled(true);
+
+    //new Simulation(391, 2000);
+
     if(framenum >= 1)
     {
         controller->play->setEnabled(true);
@@ -131,7 +132,8 @@ void MainWindow::create_project(setup_parameters setup_params)
         controller->framechooser->setEnabled(true);
     }
 
-    controller->maxframes = size - 1;
+    if (size - 1 > controller->maxframes)
+        controller->maxframes = size - 1;
     controller->frameSlider->blockSignals(true);
     controller->frameSlider->setMaximum(framenum);
     controller->framechooser->blockSignals(true);
@@ -143,7 +145,7 @@ void MainWindow::create_project(setup_parameters setup_params)
 
 
     QListWidgetItem *new_list_item = new QListWidgetItem(openMembranesList);
-    MembraneHandlerWidget *new_membrane_handler = new MembraneHandlerWidget(next_memID, setup_params.name);
+    MembraneHandlerWidget *new_membrane_handler = new MembraneHandlerWidget(next_memID, setup_params.name, coreHashList[next_memID]);
     new_list_item->setSizeHint(new_membrane_handler->sizeHint());
     openMembranesList->addItem(new_list_item);
     openMembranesList->setItemWidget(new_list_item, new_membrane_handler);
@@ -152,6 +154,7 @@ void MainWindow::create_project(setup_parameters setup_params)
     connect(new_membrane_handler, SIGNAL(signal_close_project(unsigned int, MembraneHandlerWidget*)), this, SLOT(close_project(unsigned int, MembraneHandlerWidget*)));
     connect(new_membrane_handler, SIGNAL(signal_2d_view(unsigned int)), this, SLOT(show_2d_plot()));
     connect(new_membrane_handler, SIGNAL(signal_properties_view(unsigned int)), this, SLOT(show_properties(unsigned int)));
+    connect(new_membrane_handler, SIGNAL(update_controller()), this, SLOT(controller_span_update()));
     next_memID++;
 }
 
@@ -474,4 +477,20 @@ void MainWindow::show_properties(unsigned int memID)
     new_property_view->updatedat(&coreHashList[memID]->framemembrans[0], empty, empty);
     properties_list.append(new_property_view);
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_property_view);
+}
+
+
+void MainWindow::controller_span_update()
+{
+    int max_span = 0;
+    for (int i = 0; i < openMembranesList->count(); i++)
+    {
+        QListWidgetItem *a = openMembranesList->item(i);
+        MembraneHandlerWidget *b = static_cast<MembraneHandlerWidget*>(openMembranesList->itemWidget(a));
+        if (max_span < b->span())
+            max_span = b->span();
+    }
+    controller->frameSlider->setMaximum(max_span);
+    controller->framechooser->setMaximum(max_span);
+    controller->maxframes = max_span;
 }

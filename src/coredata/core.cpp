@@ -213,7 +213,7 @@ void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
 }
 
 
-void core::fillLayers(std::vector<Atom> &atoms,std::vector<Molecule> &molecules, Membran &mem)
+void core::fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem)
 {
     /* Decide wether Atom is on the Upperside or Downside of the
      * Membrane and Fill the HASHMAP and NUMBERLISTS. Decision is made
@@ -370,24 +370,21 @@ void core::setPreselection()
 }
 
 
-void core::setTrrLoadParameters(int firstFrame, int stride, int lastFrame)
-{
-    this->firstFrame = firstFrame;
-    this->stride = stride;
-    this->lastFrame = lastFrame;
-}
-
-
 unsigned int* core::get_sync_frames()
 {
     return sync_frames;
 }
 
 
-void core::set_sync_frames(unsigned int frame1, unsigned int frame2)
+void core::set_sync_frame_1(unsigned int frame)
 {
-    sync_frames[0] = frame1;
-    sync_frames[1] = frame2;
+    sync_frames[0] = frame;
+}
+
+
+void core::set_sync_frame_2(unsigned int frame)
+{
+    sync_frames[1] = frame;
 }
 
 

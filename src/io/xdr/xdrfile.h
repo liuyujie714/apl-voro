@@ -401,10 +401,7 @@ extern "C"
 	 *
 	 *  \return        Number of characters read, including end-of-string
 	 */
-	int
-	xdrfile_read_string(char *          ptr, 
-						int             maxlen, 
-						XDRFILE *       xfp);
+    unsigned int xdrfile_read_string(char *ptr, unsigned int maxlen, XDRFILE *xfp);
 
 
 
@@ -415,9 +412,7 @@ extern "C"
 	 *
 	 *  \return        Number of characters written, including end-of-string
 	 */
-	int
-	xdrfile_write_string(char *          ptr, 
-						 XDRFILE *       xfp);
+    unsigned int xdrfile_write_string(char *ptr, XDRFILE *xfp);
 
 
 
@@ -429,10 +424,7 @@ extern "C"
 	 *
 	 *  \return        Number of bytes read from file
 	 */
-	int
-	xdrfile_read_opaque(char *             ptr, 
-						int                nbytes, 
-						XDRFILE *          xfp);
+    unsigned int xdrfile_read_opaque(char *ptr, unsigned int nbytes, XDRFILE *xfp);
 
 
 
@@ -445,10 +437,7 @@ extern "C"
 	 *
 	 *  \return        Number of bytes written to file
 	 */
-	int
-	xdrfile_write_opaque(char *            ptr, 
-						 int               nbytes, 
-						 XDRFILE *         xfp);
+    unsigned int xdrfile_write_opaque(char *ptr, unsigned int nbytes, XDRFILE *xfp);
 
 
 

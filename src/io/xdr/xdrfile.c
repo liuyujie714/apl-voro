@@ -70,7 +70,7 @@ char *exdr_message[exdrNR] = {
 
 enum xdr_op
 {
-	XDR_ENCODE = 0,
+    XDR_ENCODE = 0,
 	XDR_DECODE = 1,
 	XDR_FREE   = 2
 };
@@ -171,8 +171,7 @@ struct XDRFILE
  * called from C - see further down for Fortran77 wrappers.  *
  *************************************************************/
 
-XDRFILE *
-xdrfile_open(const char *path, const char *mode)
+XDRFILE * xdrfile_open(const char *path, const char *mode)
 {
 	char newmode[5];
 	enum xdr_op xdrmode;
@@ -181,17 +180,20 @@ xdrfile_open(const char *path, const char *mode)
 	/* make sure XDR files are opened in binary mode... */
 	if(*mode=='w' || *mode=='W') 
     {
-		sprintf(newmode,"wb+");
+        sprintf(newmode,"wb+");
 		xdrmode=XDR_ENCODE;
-	} else if(*mode == 'a' || *mode == 'A') 
+    }
+    else if(*mode == 'a' || *mode == 'A')
     {
 		sprintf(newmode,"ab+");
 		xdrmode = XDR_ENCODE;
-	} else if(*mode == 'r' || *mode == 'R')
+    }
+    else if(*mode == 'r' || *mode == 'R')
     {
 		sprintf(newmode,"rb");
 		xdrmode = XDR_DECODE;
-	} else /* cannot determine mode */
+    }
+    else /* cannot determine mode */
 		return NULL;
   
 	if((xfp=(XDRFILE *)malloc(sizeof(XDRFILE)))==NULL)
@@ -214,8 +216,8 @@ xdrfile_open(const char *path, const char *mode)
 	return xfp;
 }
 
-int 
-xdrfile_close(XDRFILE *xfp)
+
+int xdrfile_close(XDRFILE *xfp)
 {
 	int ret=exdrCLOSE;
 	if(xfp) 
@@ -236,21 +238,18 @@ xdrfile_close(XDRFILE *xfp)
 }
 
 
-
-int 
-xdrfile_read_int(int *ptr, int ndata, XDRFILE* xfp) 
+int xdrfile_read_int(int *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
 
 	/* read write is encoded in the XDR struct */
-	while(i<ndata && xdr_int((XDR *)(xfp->xdr),ptr+i))
+    while(i<ndata && xdr_int((XDR *)(xfp->xdr), ptr+i))
 		i++;
   
 	return i;
 }
 
-int 
-xdrfile_write_int(int *ptr, int ndata, XDRFILE* xfp) 
+int xdrfile_write_int(int *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
   
@@ -261,8 +260,7 @@ xdrfile_write_int(int *ptr, int ndata, XDRFILE* xfp)
 }
 
 
-int 
-xdrfile_read_uint(unsigned int *ptr, int ndata, XDRFILE* xfp) 
+int xdrfile_read_uint(unsigned int *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
 
@@ -273,8 +271,8 @@ xdrfile_read_uint(unsigned int *ptr, int ndata, XDRFILE* xfp)
 	return i;
 }
 
-int 
-xdrfile_write_uint(unsigned int *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_write_uint(unsigned int *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
   
@@ -284,8 +282,8 @@ xdrfile_write_uint(unsigned int *ptr, int ndata, XDRFILE* xfp)
 	return i;
 }
 
-int 
-xdrfile_read_char(char *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_read_char(char *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
 
@@ -296,8 +294,8 @@ xdrfile_read_char(char *ptr, int ndata, XDRFILE* xfp)
 	return i;
 }
 
-int 
-xdrfile_write_char(char *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_write_char(char *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
   
@@ -308,8 +306,7 @@ xdrfile_write_char(char *ptr, int ndata, XDRFILE* xfp)
 }
 
 
-int 
-xdrfile_read_uchar(unsigned char *ptr, int ndata, XDRFILE* xfp) 
+int xdrfile_read_uchar(unsigned char *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
 
@@ -320,8 +317,8 @@ xdrfile_read_uchar(unsigned char *ptr, int ndata, XDRFILE* xfp)
 	return i;
 }
 
-int 
-xdrfile_write_uchar(unsigned char *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_write_uchar(unsigned char *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
   
@@ -331,8 +328,8 @@ xdrfile_write_uchar(unsigned char *ptr, int ndata, XDRFILE* xfp)
 	return i;
 }
 
-int 
-xdrfile_read_short(short *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_read_short(short *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
 
@@ -343,8 +340,8 @@ xdrfile_read_short(short *ptr, int ndata, XDRFILE* xfp)
 	return i;
 }
 
-int 
-xdrfile_write_short(short *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_write_short(short *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
   
@@ -355,8 +352,7 @@ xdrfile_write_short(short *ptr, int ndata, XDRFILE* xfp)
 }
 
 
-int 
-xdrfile_read_ushort(unsigned short *ptr, int ndata, XDRFILE* xfp) 
+int xdrfile_read_ushort(unsigned short *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
 
@@ -367,66 +363,66 @@ xdrfile_read_ushort(unsigned short *ptr, int ndata, XDRFILE* xfp)
 	return i;
 }
 
-int 
-xdrfile_write_ushort(unsigned short *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_write_ushort(unsigned short *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
   
 	/* read write is encoded in the XDR struct */  
-	while(i<ndata && xdr_u_short((XDR *)(xfp->xdr),ptr+i))
+    while(i<ndata && xdr_u_short((XDR *)(xfp->xdr), ptr+i))
 		i++;
 	return i;
 }
 
-int 
-xdrfile_read_float(float *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_read_float(float *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
 	/* read write is encoded in the XDR struct */
-	while(i<ndata && xdr_float((XDR *)(xfp->xdr),ptr+i))
+    while(i<ndata && xdr_float((XDR *)(xfp->xdr), ptr+i))
 		i++;
 	return i;
 }
 
-int 
-xdrfile_write_float(float *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_write_float(float *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
 	/* read write is encoded in the XDR struct */  
-	while(i<ndata && xdr_float((XDR *)(xfp->xdr),ptr+i))
+    while(i<ndata && xdr_float((XDR *)(xfp->xdr), ptr+i))
 		i++;
 	return i;
 }
 
-int 
-xdrfile_read_double(double *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_read_double(double *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
 	/* read write is encoded in the XDR struct */
-	while(i<ndata && xdr_double((XDR *)(xfp->xdr),ptr+i))
+    while(i<ndata && xdr_double((XDR *)(xfp->xdr), ptr+i))
 		i++;
 	return i;
 }
 
-int 
-xdrfile_write_double(double *ptr, int ndata, XDRFILE* xfp) 
+
+int xdrfile_write_double(double *ptr, int ndata, XDRFILE* xfp) 
 {
 	int i=0;
 	/* read write is encoded in the XDR struct */  
-	while(i<ndata && xdr_double((XDR *)(xfp->xdr),ptr+i))
+    while(i<ndata && xdr_double((XDR *)(xfp->xdr), ptr+i))
 		i++;
 	return i;
 }
 
-int
-xdrfile_read_string(char *ptr, int maxlen, XDRFILE* xfp)
+
+unsigned int xdrfile_read_string(char *ptr, unsigned int maxlen, XDRFILE* xfp)
 {
-	int i;
-	if(xdr_string((XDR *)(xfp->xdr),&ptr,maxlen)) {
+    unsigned int i;
+    if(xdr_string((XDR *)(xfp->xdr),&ptr, maxlen)) {
 		i=0;
-		while(i<maxlen && ptr[i]!=0)
+        while(i < maxlen && ptr[i]!=0)
 			i++;
-		if(i==maxlen)
+        if(i == maxlen)
 			return maxlen;
 		else
 			return i+1;
@@ -434,32 +430,30 @@ xdrfile_read_string(char *ptr, int maxlen, XDRFILE* xfp)
 		return 0;
 }
 
-int
-xdrfile_write_string(char *ptr, XDRFILE* xfp)
+
+unsigned int xdrfile_write_string(char *ptr, XDRFILE* xfp)
 {
-	int len=strlen(ptr)+1;
+    unsigned int len = (unsigned int)(strlen(ptr) + 1);
   
-	if(xdr_string((XDR *)(xfp->xdr),&ptr,len)) 
+    if(xdr_string((XDR *)(xfp->xdr), &ptr, len))
 		return len;
 	else
 		return 0;
 }
 
 
-int
-xdrfile_read_opaque(char *ptr, int cnt, XDRFILE* xfp)
+unsigned int xdrfile_read_opaque(char *ptr, unsigned int cnt, XDRFILE* xfp)
 {
-	if(xdr_opaque((XDR *)(xfp->xdr),ptr,cnt))
+    if(xdr_opaque((XDR *)(xfp->xdr), ptr, cnt))
 		return cnt;
 	else 
 		return 0;
 }
 
 
-int
-xdrfile_write_opaque(char *ptr, int cnt, XDRFILE* xfp)
+unsigned int xdrfile_write_opaque(char *ptr, unsigned int cnt, XDRFILE* xfp)
 {
-	if(xdr_opaque((XDR *)(xfp->xdr),ptr,cnt))
+    if(xdr_opaque((XDR *)(xfp->xdr), ptr, cnt))
 		return cnt;
 	else
 		return 0;
@@ -470,8 +464,7 @@ xdrfile_write_opaque(char *ptr, int cnt, XDRFILE* xfp)
  * sizeofint - calculate smallest number of bits necessary
  * to represent a certain integer.
  */
-static int 
-sizeofint(int size) {
+static int sizeofint(unsigned int size) {
     unsigned int num = 1;
     int num_of_bits = 0;
     
@@ -527,7 +520,6 @@ sizeofints(int num_of_ints, unsigned int sizes[])
 		num *= 2;
     }
     return num_of_bits + num_of_bytes * 8;
-
 }
     
 
@@ -2305,8 +2297,7 @@ xdr_opaque (XDR *xdrs, char *cp, unsigned int cnt)
 /*
  * XDR null terminated ASCII strings
  */
-static int
-xdr_string (XDR *xdrs, char **cpp, unsigned int maxsize)
+static int xdr_string (XDR *xdrs, char **cpp, unsigned int maxsize)
 {
 	char *sp = *cpp;	/* sp is the actual string pointer */
 	unsigned int size;

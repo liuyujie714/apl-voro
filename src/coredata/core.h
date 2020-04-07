@@ -64,11 +64,12 @@ public:
     QString name() const {return setup_params_.name;}
     setup_parameters setup_params() const {return setup_params_;}
 
+
     Pdbreader *reader;
     int vdwcheck;  /*!< Indicator if van der Waals radii are used */
     double uprighttpm, downrighttpm;   /*!< Absolute values if not vdwcheck */
     QHash<int, Membran> framemembrans;   /*!< Absolute values if not vdwcheck */
-    QHash<int,QList<int> > selectionIndex;
+    QHash<int, QList<int> > selectionIndex;
     std::vector<Molecule> mlist;
     QList<int> ALLupsideAnumbers;
     QList<int> ALLdownsideAnumbers;
@@ -113,12 +114,9 @@ public:
     int offset;  /*!< The pbc offset used for the calculation of the  Delaunay triangulation */
 
     void setPathTrr(QString Path);
-    void setTrrLoadParameters(int firstFrame,
-                              int stride,
-                              int lastFrame);
     unsigned int* get_sync_frames();
-    void set_sync_frames(unsigned int frame1,
-                         unsigned int frame2);
+    void set_sync_frame_1(unsigned int sync_frame);
+    void set_sync_frame_2(unsigned int sync_frame);
     QStringList get_leaflet_names();
 
 private:

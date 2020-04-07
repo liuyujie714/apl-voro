@@ -25,6 +25,8 @@
 #include "gui/indextree.h"
 #include "gui/membranehandlerwidget.hpp"
 
+#include "data/simulation.hpp"
+
 QT_FORWARD_DECLARE_CLASS(QGraphicsView)
 QT_FORWARD_DECLARE_CLASS(QGraphicsScene)
 QT_FORWARD_DECLARE_CLASS(QSplitter)
@@ -100,5 +102,6 @@ private slots:
     void save_session();
     void showManual();
     void setColoringMethod();
+    void controller_span_update();
 };
 #endif

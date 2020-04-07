@@ -30,8 +30,9 @@ isEmpty(PREFIX) {
 
 
 QMAKE_CXXFLAGS_RELEASE -= -O2
-QMAKE_CXXFLAGS += -std=c++17 -Ofast
-
+QMAKE_CXXFLAGS += -std=c++11 -Ofast
+QMAKE_CC = gcc-4.8
+QMAKE_CXX = g++-4.8
 macx {
 QMAKE_CC = gcc-4.7
 QMAKE_CXX = g++-4.7

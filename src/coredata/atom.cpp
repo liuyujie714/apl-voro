@@ -295,12 +295,6 @@ double Atom::distance(Atom &a)
 
 }
 
-void Atom::addPoints(const QPointF p1, const QPointF p2)
-{
-    poly.push_back(p1);
-    poly.push_back(p2);
-}
-
 
 void Atom::makeQpolygon(QPolygonF &qpoly)
 {

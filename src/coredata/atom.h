@@ -31,6 +31,7 @@
 #include <QPair>
 #include <iostream>
 #include <QDataStream>
+#include <QVector3D>
 
 
 
@@ -137,6 +138,9 @@ public:
         stream >> c.poly;
         return stream;
     }
+
+
+    QVector3D position() {return QVector3D(x, y, z);}
 
 
     /*!
@@ -395,16 +399,6 @@ public:
         \param qpoly
        */
        void makeQpolygon(QPolygonF &qpoly);
-
-
-      /*!
-       \brief  This will add the points p1, p2 to the Polygon. No check for correctnes. Just add.
-
-       \param p1
-       \param p2
-      */
-      void addPoints(const QPointF p1, const QPointF p2);
-
 
 
       /*!

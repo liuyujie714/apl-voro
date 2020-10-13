@@ -8,6 +8,7 @@
 
 include(coredata/core.pri)
 include(data/data.pri)
+include(logic/logic.pri)
 include(geom/geom.pri)
 include(io/pdb/io_pdb.pri)
 include(io/xml/io_xml.pri)

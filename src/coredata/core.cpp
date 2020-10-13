@@ -94,10 +94,7 @@ core::core(setup_parameters setup_params)
         atoms.push_back(key_atom);
     }
 
-    if (setup_params.trj.isEmpty())
-        makeWorkingSet(&atoms, x_box, y_box, z_box);
-    else
-        makeWorkingSetTrr(&atoms, x_box, y_box, z_box);
+    makeWorkingSetTrr(&atoms, x_box, y_box, z_box);
 
     int size = framemembrans.size();
     sync_frames[1] = unsigned(size - 1);
@@ -169,47 +166,39 @@ void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
                              double _maxZ)
 {
     std::vector<Molecule> molecules;
-
-    double maxX = 0;
-    double maxY = 0;
-    double maxZ = 0;
-
-    maxX =_maxX;
-    maxY =_maxY;
-    maxZ =_maxZ;
-    Membran *framemem = new Membran();
-
     reader->getWorkingset(*atoms, molecules, vdwradii);
+    Membran *mem = new Membran();
+
+
     if(peptides.size()>0)
     {
         QHash<QString, QList<int> > :: iterator it;
-        int id = 100000;
-
         for(it=peptides.begin(); it != peptides.end(); it++)
         {
-            id ++;
             QHash<int,Atom>atomlist;
             reader->getIndexedProtein(it.key(), it.value(), atomlist, vdwradii);
-            framemem->protein.insert(it.key(),atomlist);
+            mem->protein.insert(it.key(),atomlist);
             protein.insert(it.key(),atomlist);
         }
    }
+   mem->maxX = _maxX;
+   mem->maxY = _maxY;
+   mem->maxZ = _maxZ;
 
-   framemem->maxX=maxX;
-   framemem->maxY=maxY;
-   framemem->maxZ=maxZ;
+   fillLayers(*atoms,molecules,*mem);
+   framemembrans.insert(0,*mem);
 
-   fillLayers(*atoms,molecules,*framemem);
+   if (!setup_params_.trj.isEmpty())
+   {
+       Xdrreader *trrread = new Xdrreader(trrpath, firstFrame, stride, lastFrame);
+       trrread->read(&framemembrans,&molecules,&mem->protein);
+       delete(trrread);
+   }
 
-   Xdrreader *trrread = new Xdrreader(trrpath, firstFrame, stride, lastFrame);
-
-   framemembrans.insert(0,*framemem);
-   trrread->read(&framemembrans,&molecules,&framemem->protein);
-
-   delete(framemem);
+   delete(mem);
    delete(reader);
    reader = nullptr;
-   delete(trrread);
+
 }
 
 
@@ -257,36 +246,164 @@ void core::fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules
 }
 
 
-void core::makeWorkingSet(std::vector<Atom> *atoms, double _maxX, double _maxY, double _maxZ)
-{
-    std::vector<Molecule> molecules;
-    reader->getWorkingset(*atoms, molecules, vdwradii);
-    Membran *mem = new Membran();
+//void core::makeWorkingSet(std::vector<Atom> *atoms,
+//                          double _maxX,
+//                          double _maxY,
+//                          double _maxZ)
+//{
+//    std::vector<Molecule> molecules;
+//    reader->getWorkingset(*atoms, molecules, vdwradii);
+//    Membran *mem = new Membran();
 
-    if(peptides.size()>0)
+//    if(peptides.size()>0)
+//    {
+//        QHash<QString, QList<int> > :: iterator it;
+//        for(it=peptides.begin(); it != peptides.end(); it++)
+//        {
+//            QHash<int,Atom>atomlist;
+//            reader->getIndexedProtein(it.key(), it.value(), atomlist, vdwradii);
+//            mem->protein.insert(it.key(),atomlist);
+//            protein.insert(it.key(),atomlist);
+//        }
+//    }
+//    mem->maxX = _maxX;
+//    mem->maxY = _maxY;
+//    mem->maxZ = _maxZ;
+
+//    fillLayers(*atoms, molecules, *mem);
+
+//    framemembrans.insert(0,*mem);
+
+//    delete(mem);
+//    delete(reader);
+//    reader = nullptr;
+//}
+
+
+
+void core::make_working_set_2(setup_parameters setup_params)
+{
+    /* Create a Voronoi diagram for a single frame. */
+    QHash<int, Membran> framemembrans_2;
+
+    // Define VdW radii
+    QHash<QString, double> vdwradii_2;
+    vdwradii_2.insert("H", 1.1);
+    vdwradii_2.insert("B", 1.92);
+    vdwradii_2.insert("C", 1.70);
+    vdwradii_2.insert("N", 1.55);
+    vdwradii_2.insert("O", 1.52);
+    vdwradii_2.insert("F", 1.47);
+    vdwradii_2.insert("S", 1.80);
+    vdwradii_2.insert("P", 1.80);
+    vdwradii_2.insert("I", 1.98);
+    vdwradii_2.insert("Na", 2.27);
+    vdwradii_2.insert("Ca", 2.31);
+
+    QHash<QString, QHash<int, Atom> >protein_2;
+    std::vector<Atom> atoms;
+    for (int i = 0; i < setup_params.key_atoms.length(); i++)
+    {
+        QString residue_name = setup_params.key_atoms[i].split(" ")[0];
+        QString atom_name = setup_params.key_atoms[i].split(" ")[1];
+        Atom key_atom;
+        key_atom.setResname(residue_name);
+        key_atom.setName(atom_name);
+        atoms.push_back(key_atom);
+    }
+
+    QHash<QString, QList<int>> peptides_2;
+    if (!setup_params.index.isEmpty())
+    {
+        QFile index_file;
+        index_file.setFileName(setup_params.index);
+        index_parser *ndx_parser = new index_parser(index_file);
+        for (int i = 0; i < setup_params.protein_names.length(); i++)
+            ndx_parser->get_content_section(&peptides_2, setup_params.protein_names[i]);
+        delete  ndx_parser;
+        ndx_parser = nullptr;
+    }
+
+    std::vector<Molecule> molecules;
+    Membran *mem = new Membran();
+    Pdbreader *pdb_reader = new Pdbreader();
+    pdb_reader->setPath(setup_params.pdb);
+    pdb_reader->getResidues(atoms, molecules, vdwradii_2);
+
+    if(peptides_2.size()>0)
     {
         QHash<QString, QList<int> > :: iterator it;
-        int id = 100000;
-        for(it=peptides.begin(); it != peptides.end(); it++)
+        for(it=peptides_2.begin(); it != peptides_2.end(); it++)
         {
-            id ++;
             QHash<int,Atom>atomlist;
-            reader->getIndexedProtein(it.key(), it.value(), atomlist, vdwradii);
+
+            pdb_reader->getIndexedProtein(it.key(), it.value(), atomlist, vdwradii_2);
+
             mem->protein.insert(it.key(),atomlist);
-            protein.insert(it.key(),atomlist);
+            protein_2.insert(it.key(),atomlist);
         }
     }
-    mem->maxX=_maxX;
-    mem->maxY=_maxY;
-    mem->maxZ=_maxZ;
 
-    fillLayers(*atoms, molecules, *mem);
+    mem->maxX = setup_params.x_box;
+    mem->maxY = setup_params.y_box;
+    mem->maxZ = setup_params.z_box;
 
-    framemembrans.insert(0,*mem);
+    // Assign key atoms to leaflets
+    int sideindex;
+    for(unsigned int i = 0; i<molecules.size(); i++ )
+    {
+        sideindex = molecules[i].detectSide(); //0=downside, 1 = upside
 
-    if(reader == nullptr)
-       delete(reader);
+        QList<int> keys = molecules[i].list.keys();
+        qSort(keys.begin(), keys.end());
+        for(int i2 = 0; i2< keys.size(); i2++)
+        {
+            for(unsigned int i3 = 0; i3 < atoms.size(); i3++)
+            {
+                QString molname1(((molecules[i].list[keys[i2]]).getResname()));
+                QString molname2(((atoms)[i3].getResname()));
+                QString aname1((molecules[i].list[keys[i2]]).getName());
+                QString aname2(((atoms)[i3]).getName());
+                if(molname1.compare(molname2) == 0 && aname1.compare(aname2)== 0)
+                {
+                    if(sideindex ==0)
+                    {
+                        Atom a = molecules[i].list[keys[i2]];
+                        molecules[i].included.push_back(a.getNumber());
+                        a.setSide(0);
+                        mem->leaflets["downside"]->QHside[a.getNumber()]=a;
+                    }
+                    if(sideindex ==1)
+                    {
+                        Atom a = molecules[i].list[keys[i2]];
+                        molecules[i].included.push_back(a.getNumber());
+                        a.setSide(1);
+                        mem->leaflets["upside"]->QHside[a.getNumber()]=a;
+                    }
+                }
+            }
+        }
+    }
 
+    // Calculate Voronoi diagrams
+    mem->makeVoronoi(setup_params.pbc_cutoff,
+                     setup_params.modus,
+                     setup_params.vdw_check,
+                     setup_params.upright,
+                     setup_params.upright);
+
+    // Load simulation trajectory if applicable.
+    if (!setup_params.trj.isEmpty())
+    {
+        Xdrreader *trrread = new Xdrreader(setup_params.trj.toLocal8Bit().data(),
+                                           setup_params.first_frame,
+                                           setup_params.stride,
+                                           setup_params.last_frame);
+        trrread->read(&framemembrans_2, &molecules, &mem->protein);
+        delete(trrread);
+    }
+
+    delete(pdb_reader);
     delete(mem);
 }
 

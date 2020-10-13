@@ -100,12 +100,15 @@ public:
     std::string gracepath;
 
     void getAtoms();
-    void makeWorkingSet(std::vector<Atom> *atomnames,
-                        double maxX,
-                        double maxY,
-                        double maxZ);
+//    void makeWorkingSet(std::vector<Atom> *atomnames,
+//                        double maxX,
+//                        double maxY,
+//                        double maxZ);
     void fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem);
-    void makeWorkingSetTrr(std::vector<Atom> *atomnames, double _maxX, double _maxY, double _maxZ);
+    void makeWorkingSetTrr(std::vector<Atom> *atomnames,
+                           double _maxX,
+                           double _maxY,
+                           double _maxZ);
     bool getcontent( );
     void setGlobals();
     void set_leaflet_globals(QString leaflet_name);
@@ -118,6 +121,8 @@ public:
     void set_sync_frame_1(unsigned int sync_frame);
     void set_sync_frame_2(unsigned int sync_frame);
     QStringList get_leaflet_names();
+
+    static void make_working_set_2(setup_parameters setup_params);
 
 private:
     setup_parameters setup_params_;

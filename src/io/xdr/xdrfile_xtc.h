@@ -18,7 +18,10 @@
 extern "C" {
 #endif
 
+#include <stdlib.h>
 #include "xdrfile.h"
+
+#define MAGIC 1995
   
   /* All functions return exdrOK if succesfull. 
    * (error codes defined in xdrfile.h).

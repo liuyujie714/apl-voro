@@ -29,14 +29,14 @@ void Xdrreader::read(QHash<int, Membran> *_tlist, std::vector<Molecule> *_molecu
     QString ending = fi.suffix();
     threadsafe_queue<Frame> queue;
 
-    int num = signed(std::thread::hardware_concurrency()) - 1;
-    if (num <=0)
-         num =1;
-    std::thread t[num];
+    int num = signed(thread::hardware_concurrency()) - 1;
+    if (num <= 0)
+         num = 1;
+    thread t[num];
     for (int i = 0; i < num; i++)
-        t[i] = std::thread(&Xdrreader::consumer,this ,std::ref(queue), std::ref(*_tlist));
+        t[i] = thread(&Xdrreader::consumer, this ,ref(queue), ref(*_tlist));
 
-    std::thread pt(&Xdrreader::producer, this ,std::ref(queue),ending);
+    thread pt(&Xdrreader::producer, this, ref(queue), ending);
     for (int i = 0; i < num ; i++)
         t[i].join();
 
@@ -53,20 +53,20 @@ void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
         result = read_xtc_natoms(path,&natoms);
    
     if (ending.compare("trr") == 0)
-        result = read_trr_natoms(path,&natoms);
+        result = read_trr_natoms(path, &natoms);
     
     x = (float(*)[3])calloc(natoms, sizeof(x[0]));
-    xd = xdrfile_open(path,"r");
+
 
     int currentFrame = 0;
 
     while (result == 0 && (lastFrame == -1 || currentFrame <= lastFrame))
     {
         if (ending.compare("xtc") == 0)
-            result = read_xtc(xd,natoms,&step,&time,box,x,&prec);
+            result = read_xtc(xd, natoms, &step, &time, box, x, &prec);
 
         if (ending.compare("trr") == 0)
-            result = read_trr(xd,natoms,&step,&time,&lambda,box,x, nullptr, nullptr);
+            result = read_trr(xd, natoms, &step, &time, &lambda, box, x, nullptr, nullptr);
 
         //Only load frame if it is within the specified range and account for stride
         if (currentFrame >= firstFrame && ((currentFrame - firstFrame) % stride) == 0)
@@ -164,6 +164,7 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
             mol.list[num] = a;
         }
 
+        // Assign molecule to leaflet
         if (mol.detectSide())
         {
             for (int k = 0 ; k < frame.molecules[i].included.size();k++)
@@ -188,3 +189,98 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
     frame.mem.time = double(time);
     out.insert(frame.nr,frame.mem);
 }
+
+
+//bool Xdrreader::read(QString xdr_path, Simulation *simulation)
+//{
+//    threadsafe_queue<SimulationFrame> frame_queue;
+//    unsigned int thread_number = thread::hardware_concurrency();
+//    if (thread_number == 0)
+//         thread_number = 1;
+
+//    vector<thread> consumer_threads;
+//    for (int i = 0; i < thread_number; i++)
+//    {
+//        thread t;
+//        t.join();
+//    }
+//    char *c_xdr_path = xdr_path.toLocal8Bit().data();
+//    XDRFILE *xdr_file = xdrfile_open(c_xdr_path, "r");
+
+
+//    return true;
+//}
+
+
+//bool Xdrreader::producer_2(threadsafe_queue<SimulationFrame> &frame_queue, Simulation *simulation)
+//{
+//    setup_parameters setup_params = simulation->setup_params();
+//    char *c_xdr_path = setup_params.trj.toLocal8Bit().data();
+//    int atom_number;
+//    int err;
+//    if (setup_params.trj.endsWith(".xtc"))
+//        err = read_xtc_natoms(c_xdr_path, &atom_number);
+//    else if (setup_params.trj.endsWith(".trr"))
+//        err = read_trr_natoms(c_xdr_path, &atom_number);
+//    else
+//        return false;
+
+//    int step;
+//    float box[3][3];
+//    float precision;
+//    float lambda;
+//    rvec *atom_coordinates = static_cast<float(*)[3]>(calloc(unsigned(atom_number), sizeof(x[0])));
+//    XDRFILE *xdr_file = xdrfile_open(c_xdr_path, "r");
+//    int current_frame = 0;
+//    while (err == 0 && (setup_params.last_frame == -1 || current_frame <= setup_params.last_frame))
+//    {
+//        float time;
+//        if (setup_params.trj.endsWith(".xtc"))
+//            err = read_xtc(xdr_file, atom_number, &step, &time, box, atom_coordinates, &precision);
+//        else if (setup_params.trj.endsWith(".trr"))
+//            err = read_trr(xdr_file, atom_number, &step, &time, &lambda, box, atom_coordinates, nullptr, nullptr);
+
+//        //Only load frame if it is within the specified range and account for stride
+//        if (current_frame >= setup_params.first_frame && ((current_frame - setup_params.first_frame) % setup_params.stride) == 0)
+//        {
+//            SimulationFrame simulation_frame;
+//            simulation_frame.timestamp = time;
+//            simulation_frame.box_x = box[0][0];
+//            simulation_frame.box_y = box[1][1];
+//            simulation_frame.box_z = box[2][2];
+//            for (unsigned int i = 0; i <= simulation->atom_meta_information()->size(); i++)
+//            {
+//                int atom_id = simulation->atom_meta_information()->at(i).atom_number;
+//                QVector3D coordinate(atom_coordinates[atom_id][0] * 10,
+//                                     atom_coordinates[atom_id][1] * 10,
+//                                     atom_coordinates[atom_id][2] * 10);
+//                simulation_frame.atom_coordinates.push_back(coordinate);
+//            }
+//            frame_queue.push(simulation_frame);
+//        }
+//    }
+//    frame_queue.notified = true;
+//    frame_queue.notifyall();
+//}
+
+
+//bool Xdrreader::consumer_2(threadsafe_queue<SimulationFrame> &queue, Simulation &out)
+//{
+//    SimulationFrame frame;
+//    while (queue.wait_and_pop(frame))
+//    {
+//        vector<QVector3D> molecule;
+//        int molecule_id = (*out.atom_meta_information())[0].molecule_number;
+//        molecule.push_back(QVector3D(frame.atom_coordinates[0]));
+//        for (unsigned int i = 1; i < out.atom_meta_information()->size(); i++)
+//        {
+//            if (molecule_id == (*out.atom_meta_information())[i].molecule_number)
+//                molecule.push_back(QVector3D(frame.atom_coordinates[i]));
+//            else
+//            {
+////                LeafletDetector::lipid_orientation(molecule);
+//            }
+//        }
+//    }
+//    return true;
+//}

@@ -850,6 +850,10 @@ void Voronoiview::set_leaflet()
 {
     cellandTree->clear();
     active_leaflet_ = leaflet_selection->currentText();
+    if (active_leaflet_ == "upside")
+        side = 0;
+    else
+        side = 1;
     view->clear();
     selectionTree->clear();
     selectionTree->makeParents(&(*vcores)[memID]->lipids[active_leaflet_], &(*vcores)[memID]->peptidenames);

@@ -122,6 +122,7 @@ void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
                         }
                     }
                 }
+
                 else //use Lukat
                 {
                     double x1;

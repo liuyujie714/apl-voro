@@ -119,6 +119,7 @@ void MainWindow::setupProject()
 void MainWindow::create_project(setup_parameters setup_params)
 {
     coreHashList.insert(next_memID, new core(setup_params));
+//    Simulation test_sim(setup_params);
     int size = coreHashList[next_memID]->framemembrans.size();
     framenum = size - 1;
 

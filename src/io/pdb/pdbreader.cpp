@@ -1,35 +1,33 @@
-/*
- *  Pdbreader.cpp
- *  testsets
- *
- *  Created by Merlin on 19.08.11.
- *  Copyright 2011 __MyCompanyName__. All rights reserved.
- *
- */
+//**************************************************************
+//
+//           Copyright (c) 2012 - 2020 by Gunther Lukat, Martin Kern
+//
+//
+//    This program is free software; you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation; either version 2 of the License, or
+//    (at your option) any later version.
+//
+//    This program is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU General Public License for more details.
+//
+//    You should have received a copy of the GNU General Public License
+//    along with this program; if not, write to the Free Software
+//    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307
+//    USA or visit their web site at www.gnu.org .
+//**************************************************************
 
 #include "io/pdb/pdbreader.h"
-#include <string>
-#include <QStringList>
-
-#include <iostream>
-#include <fstream>
-#include "coredata/membran.h"
-#include "coredata/molecule.h"
-
 
 
 Pdbreader::Pdbreader()
 {
     mymolnumber = -1;
-    //mymol = new Molecule();
     linestartA="ATOM";
     linestartB="HETATOM";
 }
-
-
-
-
-
 
 
 Pdbreader::Pdbreader(QString pathline)
@@ -42,6 +40,77 @@ Pdbreader::Pdbreader(QString pathline)
         linestartB="HETATOM";
 
 }
+
+
+void Pdbreader::parse(setup_parameters s,
+                      std::vector<AtomMeta> *atom_meta,
+                      SimulationFrame *first_frame)
+{
+    // Extract the lipid names.
+    QStringList lipids;
+    for (int i = 0; i < s.key_atoms.length(); i++)
+        lipids.append(s.key_atoms[i].split(" ", QString::SkipEmptyParts)[0]);
+
+    QList<int> ndx_list;
+    index_parser::index_list(s.index, s.protein_names, &ndx_list);
+
+    std::vector<QVector3D> atom_coordinates;
+    QFile pdb_file(s.pdb);
+    QTextStream pdb_stram(&pdb_file);
+    int current_id = 0;
+    while (!pdb_stram.atEnd())
+    {
+        QString line = pdb_stram.readLine();
+        if (line.startsWith("ATOM") || line.startsWith("HETATOM"))
+        {
+            QString residue_name = line.mid(17, 3).trimmed();
+            if (lipids.contains(residue_name) || ndx_list.contains(current_id))
+            {
+                QVector3D atom_coordinate(line.mid(30, 8).trimmed().toFloat(),
+                                          line.mid(38, 8).trimmed().toFloat(),
+                                          line.mid(46, 8).trimmed().toFloat());
+                atom_coordinates.push_back(atom_coordinate);
+                AtomMeta a;
+                a.name = line.mid(12, 4).trimmed();
+                a.residue_name = residue_name;
+                a.atom_number = current_id;
+                a.molecule_number = line.mid(22, 4).trimmed().toInt();
+
+                QString element = line.mid(76, 2).trimmed();
+                if (element == "H")
+                    a.vdw_radius = 1.1f;
+                else if (element == "B")
+                    a.vdw_radius = 1.92f;
+                else if (element == "C")
+                    a.vdw_radius = 1.7f;
+                else if (element == "M")
+                    a.vdw_radius = 1.55f;
+                else if (element == "O")
+                    a.vdw_radius = 1.52f;
+                else if (element == "F")
+                    a.vdw_radius = 1.47f;
+                else if (element == "S")
+                    a.vdw_radius = 1.8f;
+                else if (element == "P")
+                    a.vdw_radius = 1.8f;
+                else if (element == "I")
+                    a.vdw_radius = 1.98f;
+                else if (element == "Na")
+                    a.vdw_radius = 2.27f;
+                else if (element == "Ca")
+                    a.vdw_radius = 2.31f;
+                else
+                    a.vdw_radius = 1.7f;
+                atom_meta->push_back(a);
+
+
+            }
+            current_id++;
+        }
+    }
+    first_frame->atom_coordinates = atom_coordinates;
+}
+
 
 bool Pdbreader::getBox(double &maxX, double &maxY, double &maxZ)
 {
@@ -189,7 +258,7 @@ void Pdbreader::getWorkingset(std::vector<Atom> &atoms,
                               std::vector<Molecule> &tlist,
                               const QHash<QString, double> &vdwradii)
 {
-   getResidues(atoms,tlist,vdwradii);
+   getResidues(atoms, tlist, vdwradii);
 }
 
 
@@ -206,7 +275,6 @@ bool Pdbreader::known(std::vector<Molecule> &list,Molecule &m)
 
 void Pdbreader::getIndexedProtein(QString protein, QList<int> numbers , QHash<int, Atom> &atomlist, const QHash<QString, double> &vdwradii)
 {
-
     QFile file(path);
     int atomnumber = 0;
 
@@ -216,70 +284,42 @@ void Pdbreader::getIndexedProtein(QString protein, QList<int> numbers , QHash<in
     QTextStream in(&file);
     while (!in.atEnd())
     {
-     QString line = in.readLine();
-     if(line.startsWith("ATOM"))
-    {
-       atomnumber +=1;
-
-     //  int atomnumber = line.mid(6,5).trimmed().toInt();
-
-        if(numbers.contains(atomnumber))
+        QString line = in.readLine();
+        if(line.startsWith("ATOM"))
         {
-            QString rname=protein;
-            QString atomname=line.mid(12,4).trimmed();
-            int molnumber = line.mid(22,4).trimmed().toInt();
-            double xwert= line.mid(30,8).trimmed().toDouble();
-            double ywert = line.mid(38,8).trimmed().toDouble();
-            double zwert = line.mid(46,8).trimmed().toDouble();
-          //  int atomnumber = line.mid(6,5).trimmed().toInt();
-            double vdwr = 1.5;
-            QString astart = atomname.left(1).toUpper();
-            if(vdwradii.find(astart) != vdwradii.end())
-               vdwr = vdwradii.find(astart).value();
+            atomnumber +=1;
+            if(numbers.contains(atomnumber))
+            {
+                QString rname=protein;
+                QString atomname=line.mid(12,4).trimmed();
+                int molnumber = line.mid(22,4).trimmed().toInt();
+                double xwert= line.mid(30,8).trimmed().toDouble();
+                double ywert = line.mid(38,8).trimmed().toDouble();
+                double zwert = line.mid(46,8).trimmed().toDouble();
+                double vdwr = 1.5;
+                QString astart = atomname.left(1).toUpper();
+                if(vdwradii.find(astart) != vdwradii.end())
+                   vdwr = vdwradii.find(astart).value();
 
-
-            Atom na;// = new Atom();
-            na.setVdw(vdwr);
-            na.setProteinName(protein);
-            na.setProt(true);
-            na.setName(atomname);
-            na.setX(xwert);
-            na.setY(ywert);
-            na.setZ(zwert);
-            na.setNumber(atomnumber);
-            na.setResname(rname);
-            na.setResNumber(molnumber);// = molnumber;
-            na.setTime(0.0);//time = 0.0;
-            na.setThick(100.0);//thick = 100.0;
-            //na.id = id;
-            atomlist.insert(atomnumber,na);
-
-
-
+                Atom na;
+                na.setVdw(vdwr);
+                na.setProteinName(protein);
+                na.setProt(true);
+                na.setName(atomname);
+                na.setX(xwert);
+                na.setY(ywert);
+                na.setZ(zwert);
+                na.setNumber(atomnumber);
+                na.setResname(rname);
+                na.setResNumber(molnumber);// = molnumber;
+                na.setTime(0.0);//time = 0.0;
+                na.setThick(100.0);//thick = 100.0;
+                //na.id = id;
+                atomlist.insert(atomnumber,na);
+            }
         }
-
-
     }
-
 }
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 void Pdbreader::getProtein(QStringList proteins,
@@ -440,38 +480,24 @@ bool Pdbreader::inreslist(std::vector<Atom> &atoms, QString resname)
     for (unsigned int i = 0 ; i < atoms.size(); i++)
     {
         QString nm(atoms[i].getResname());
-
         if(nm.compare(resname) == 0)
-        {
-            
             return true;
-            break;
-            
-        }
-          
     }
     return false;
 }
+
 
 bool Pdbreader::inProtlist(QHash<int, QVector<Atom> > &proteins, QString resname)
 {
     QHash<int, QVector<Atom> >::iterator it;
     for (it = proteins.begin(); it != proteins.end(); ++it)
     {
-
-    for (int i = 0 ; i <it.value().size(); i++)
-    {
-       QString rnm = it.value()[i].getResname();
-       if(rnm.compare(resname) == 0)
+        for (int i = 0 ; i <it.value().size(); i++)
         {
-
-            return true;
-            break;
-
+           QString rnm = it.value()[i].getResname();
+           if(rnm.compare(resname) == 0)
+               return true;
         }
-
-    }
-
     }
     return false;
 }

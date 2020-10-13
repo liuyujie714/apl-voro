@@ -7,8 +7,8 @@
 #include <condition_variable>
 #include <memory>
 #include <iostream>
-#include <queue>
-#include <omp.h>
+#include <vector>
+//#include <omp.h>
 #include <math.h>
 #include <queue>
 #include <QHash>
@@ -22,7 +22,11 @@
 #include "coredata/molecule.h"
 #include "coredata/membran.h"
 #include "io/xdr/ThreadQueue.h"
+#include "data/simulation.hpp"
+#include "logic/leafletdetector.hpp"
+#include "data/simulation.hpp"
 
+using namespace std;
 
 struct Frame
 {
@@ -45,10 +49,15 @@ struct Frame
     }
 };
 
+
 class Xdrreader
 {
 public:
     Xdrreader(char *pathline, int firstFrame, int stride, int lastFrame);
+
+//    static bool read(QString xdr_path, Simulation *simulation);
+
+
     void read(QHash<int,Membran> *_tlist, std::vector<Molecule> *_molecules, QHash<QString, QHash<int, Atom> > *_protein);
     int result;
     int natoms;
@@ -63,6 +72,9 @@ public:
     std::vector<Molecule> *molecules;
 
 private:
+//    static bool producer_2(threadsafe_queue<SimulationFrame> &frame_queue, Simulation *simulation);
+//    static bool consumer_2(threadsafe_queue<SimulationFrame> &queue, Simulation &out);
+
     char *path;
     int framenumber;
     int notified;

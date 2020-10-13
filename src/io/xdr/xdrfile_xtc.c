@@ -11,21 +11,20 @@
  * of the License, or (at your option) any later version.
  */
  
-#include <stdlib.h>
-#include "xdrfile.h"
+
 #include "xdrfile_xtc.h"
 	
-#define MAGIC 1995
+
 
 enum { FALSE, TRUE };
 
-static int xtc_header(XDRFILE *xd,int *natoms,int *step,float *time,mybool bRead)
+static int xtc_header(XDRFILE *xd,int *natoms,int *step, float *time, mybool bRead)
 {
-	int result,magic,n=1;
+    int magic, n=1;
 	
-	/* Note: read is same as write. He he he */
+    /* Note: read is same as write. */
 	magic  = MAGIC;
-	if ((result = xdrfile_write_int(&magic,n,xd)) != n)
+    if ((xdrfile_write_int(&magic, n, xd)) != n)
 		{
 			if (bRead)
 				return exdrENDOFFILE;
@@ -34,53 +33,53 @@ static int xtc_header(XDRFILE *xd,int *natoms,int *step,float *time,mybool bRead
 		}
 	if (magic != MAGIC)
 		return exdrMAGIC;
-	if ((result = xdrfile_write_int(natoms,n,xd)) != n)
+    if ((xdrfile_write_int(natoms, n, xd)) != n)
 		return exdrINT;
-	if ((result = xdrfile_write_int(step,n,xd)) != n)
+    if ((xdrfile_write_int(step, n, xd)) != n)
 		return exdrINT;
-	if ((result = xdrfile_write_float(time,n,xd)) != n)
+    if ((xdrfile_write_float(time, n, xd)) != n)
 		return exdrFLOAT;
 	
 	return exdrOK;
 }
 
-static int xtc_coord(XDRFILE *xd,int *natoms,matrix box,rvec *x,float *prec,
+static int xtc_coord(XDRFILE *xd,int *natoms, matrix box, rvec *x, float *prec,
 					 mybool bRead)
 {
     int result;
     
 	/* box */
-	result = xdrfile_read_float(box[0],DIM*DIM,xd);
+    result = xdrfile_read_float(box[0], DIM*DIM, xd);
 	if (DIM*DIM != result)
 		return exdrFLOAT;
 	else 
-		{
-			if (bRead)
-				{
-					result = xdrfile_decompress_coord_float(x[0],natoms,prec,xd); 
-					if (result != *natoms)
-						return exdr3DX;
-				}
-			else
-				{
-					result = xdrfile_compress_coord_float(x[0],*natoms,*prec,xd); 
-					if (result != *natoms)
-						return exdr3DX;
-				}
-		}
+    {
+        if (bRead)
+        {
+            result = xdrfile_decompress_coord_float(x[0], natoms, prec, xd);
+            if (result != *natoms)
+                return exdr3DX;
+        }
+        else
+        {
+            result = xdrfile_compress_coord_float(x[0], *natoms, *prec, xd);
+            if (result != *natoms)
+                return exdr3DX;
+        }
+    }
 	return exdrOK;
 }
 
-int read_xtc_natoms(char *fn,int *natoms)
+int read_xtc_natoms(char *fn, int *natoms)
 {
 	XDRFILE *xd;
-	int step,result;
+    int step, result;
 	float time;
 	
-	xd = xdrfile_open(fn,"r");
+    xd = xdrfile_open(fn, "r");
 	if (NULL == xd)
 		return exdrFILENOTFOUND;
-	result = xtc_header(xd,natoms,&step,&time,TRUE);
+    result = xtc_header(xd, natoms, &step, &time, TRUE);
 	xdrfile_close(xd);
 	
 	return result;

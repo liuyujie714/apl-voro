@@ -31,6 +31,7 @@ class index_parser
 {
 public:
     index_parser(QFile &file);
+    static bool index_list(QString ndx_path, QStringList sections, QList<int> *ndx_list);
     bool get_content(QStringList *list);
     bool get_content_section(QHash < QString, QList <int>  > *intlist, QString section);
     bool isSection(QString section, QString line);

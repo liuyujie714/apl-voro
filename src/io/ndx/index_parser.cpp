@@ -29,6 +29,37 @@ index_parser::index_parser(QFile &file)
 }
 
 
+bool index_parser::index_list(QString ndx_path, QStringList sections, QList<int> *ndx_list)
+{
+    QFile ndx_file(ndx_path);
+    bool read = false;
+    if (!ndx_file.exists())
+        return false;
+    QTextStream ndx_stream(&ndx_file);
+    while (!ndx_stream.atEnd())
+    {
+        QString line = ndx_stream.readLine();
+        if (line.trimmed().startsWith("["))
+        {
+            int line_length = line.trimmed().length();
+            QString section_name = line.trimmed().mid(1, line_length - 2).trimmed();
+            if (sections.contains(section_name))
+                read = true;
+            else
+                read = false;
+        }
+
+        if (!line.trimmed().startsWith("[") && read)
+        {
+            QStringList indices = line.trimmed().split(" ", QString::SkipEmptyParts);
+            for (int i = 0; i < indices.length(); i++)
+                ndx_list->append(indices[i].toInt());
+        }
+    }
+    return true;
+}
+
+
 bool index_parser::get_content(QStringList *list)
 {
     if (!index_file->open(QIODevice::ReadOnly | QIODevice::Text))

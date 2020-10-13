@@ -91,7 +91,7 @@ void SelectionTree::makeParents(QStringList *Lipidlist, QStringList *chainnames)
 
     for(int i  = 0 ; i < chainnames->size() ; i++)
     {
-        QString mname = (*chainnames)[i];;
+        QString mname = (*chainnames)[i];
 
         QTreeWidgetItem *top = new QTreeWidgetItem;
         top->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);

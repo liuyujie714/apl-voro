@@ -1,0 +1,27 @@
+<RCC>
+    <qresource prefix="/">
+        <file>img/Button-Add-icon.png</file>
+        <file>img/Marke.png</file>
+        <file>img/ColorOption.png</file>
+        <file>img/graph.png</file>
+        <file>img/graphexport.png</file>
+        <file>img/legende.png</file>
+        <file>img/lupe.png</file>
+        <file>img/lupecross.png</file>
+        <file>img/minus.png</file>
+        <file>img/pause.png</file>
+        <file>img/play.png</file>
+        <file>img/raster.png</file>
+        <file>img/xmltxt.png</file>
+        <file>img/imagexport.png</file>
+        <file>pixmaps/591x591/aplvoro.png</file>
+        <file>pixmaps/64x64/aplvoro.png</file>
+        <file>img/3d_Icon.png</file>
+        <file>img/Average_Icon.png</file>
+        <file>img/Graph_Icon.png</file>
+        <file>img/Properties_Icon.png</file>
+        <file>img/Voro_Icon.png</file>
+        <file>img/scale_markings.png</file>
+        <file>img/Close.png</file>
+    </qresource>
+</RCC>

@@ -6,8 +6,8 @@ and different types of plots are presented in an interactive environment. When y
 * Gunther Lukat, Jens Krüger, Björn Sommer: [APL@Voro: A Voronoi-Based Membrane Analysis Tool for GROMACS Trajectories](https://pubs.acs.org/doi/10.1021/ci400172g), J. Chem. Inf. Model.201353112908-2925
 
 # Installation
-## Binaries
-Installation via binary packages is not available for now. For an older version of APL@Voro binary packages for various Linux distributions and Mac OSX can be found [here](https://sourceforge.net/projects/aplvoro2/files/).
+## Debian
+https://bitbucket.org/martin-kern/apl-voro/raw/331799c9048bb9af32bfdc3ceafa5e36f921a4e2/aplvoro_3.2.1_x64.deb
 
 ## Install from source
 
@@ -27,9 +27,6 @@ By default APL@Voro will be installed in `/usr/`.
     make install
 ```
 
-### Apple
-Coming soon.
-
 # Team
 Maintainer since 2018:
 
@@ -45,6 +42,15 @@ Supervisors:
 * Jens Krüger, Uni. of Tübingen
 
 # Changelog 
+
+## Version 3.2.1
+### New features
+* Load multiple simulations and compare them in one session
+* Synchronize simulations along specific frames.
+
+### Known issues
+* Massive memory leaks
+* Image export of the Voronoi view will not include the legend.
 
 ## Version 3.1.0
 ### New features

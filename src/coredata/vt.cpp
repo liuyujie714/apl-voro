@@ -68,14 +68,15 @@ void  VT::CalcColors(QColor rescolor,
         minthickintern = minthick;
 
     if(atom->isProt())
+    {
         Areacolor= Qt::white;
-    else
-        Areacolor = ColorGradients::colorAtValue(atomarea, minareaintern, maxareaintern);
-
-    Thickcolor = ColorGradients::colorAtValue(atomthick, minthickintern, maxthickintern);
-
-    if (atom->isProt())
         NcColor= Qt::white;
+        Thickcolor = Qt::white;
+    }
     else
+    {
+        Areacolor = ColorGradients::colorAtValue(atomarea, minareaintern, maxareaintern);
+        Thickcolor = ColorGradients::colorAtValue(atomthick, minthickintern, maxthickintern);
         NcColor = ColorGradients::colorAtValue(atomneighbors, 3, 10);
+    }
 }

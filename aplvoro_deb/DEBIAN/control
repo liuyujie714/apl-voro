@@ -1,0 +1,15 @@
+Package: aplvoro
+Version: 3.2.1
+Maintainer: Martin Kern
+Architecture: amd64
+Depends: qt5-qmake, libqt5opengl5, libgcc1 (>= 1:4.1.1), libgomp1 (>= 4.2.1), libqt5core5a, libqt5gui5, libstdc++6 (>=4.6.0), libqt5printsupport5
+Section: science
+Priority: extra
+Homepage: https://bitbucket.org/martin-kern/apl-voro/src/master/
+Description: A tool for the analysis of Gromacs cell membrane simulations.
+ Features:
+ - reading .pdb files and runtime trajectories in .xtc/.trr format
+ - calculating the area per lipid and bilayer thickness
+ - calculating the bilayer thickness
+ - generate 2D
+ - export files for Grace/Xmgrace and GnuPlot

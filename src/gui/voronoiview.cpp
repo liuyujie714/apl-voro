@@ -222,17 +222,17 @@ void Voronoiview::UpdateView()
 
         switch (coloringMethod) {
         case 1:
-            nvt->cell->setData(1,nvt->Residuecolor);
+            nvt->cell->setData(1, nvt->Residuecolor);
             break;
         case 2:
-            nvt->cell->setData(1,nvt->Areacolor);
+            nvt->cell->setData(1, nvt->Areacolor);
             break;
         case 3:
             if (!nvt->cell->isSelected())
-                nvt->cell->setData(1,nvt->NcColor);
+                nvt->cell->setData(1, nvt->NcColor);
             break;
         case 4:
-            nvt->cell->setData(1,nvt->Thickcolor);
+            nvt->cell->setData(1, nvt->Thickcolor);
             break;
         }
 
@@ -721,10 +721,10 @@ void Voronoiview::settingglobals(int minareabool,
                                  int minthickbool,
                                  int maxthickbool)
 {
-    useglobalminarea = minareabool;
-    useglobalmaxarea= maxareabool;
-    useglobalminthick = minthickbool;
-    useglobalmaxthick = maxthickbool;
+    useglobalminarea = !minareabool;
+    useglobalmaxarea= !maxareabool;
+    useglobalminthick = !minthickbool;
+    useglobalmaxthick = !maxthickbool;
     needrecolor = 1;
 }
 

@@ -9,99 +9,27 @@
 #endif
 #include "coredata/core.h"
 
-/**
- * @brief
- *
- */
-/*!
- \brief
-
-*/
 class Plottingexporter:public QWidget
 {
         Q_OBJECT
-
 public:
-/**
- * @brief
- *
- * @param parent
- */
-/*!
- \brief
-
- \param parent
-*/
     Plottingexporter(QWidget *parent = 0);
     QVector<int> Upsidenumbers, Downsidenumbers;//selection /**< TODO */ /*!< TODO */
     int mode;//0 = printGNUSelectedThickOneFrame, 1 = printGraceSelectedThick,2=printGraceAllThick,3=printGraceSelectedArea,4=printGraceAllArea /**< TODO */ /*!< TODO */
-    int MaxFramenum; /**< TODO */ /*!< TODO */
-    int Framenum; /**< TODO */ /*!< TODO */
-    core *mycore; /**< TODO */ /*!< TODO */
-    /**
-     * @brief
-     *
-     * @param current
-     * @param max
-     */
-    /*!
-     \brief
+    int MaxFramenum;
+    int Framenum;
+    core *mycore;
 
-     \param current
-     \param max
-    */
     void setFrames(int current, int max);
+    QString fileName;
 
-
-
-
-    QString fileName; /**< TODO */ /*!< TODO */
 private:
-    /**
-     * @brief
-     *
-     * @param numbers
-     * @return bool
-     */
-    /*!
-     \brief
-
-     \param numbers
-     \return bool
-    */
     bool plotALL(QList<int> numbers);
-    /**
-     * @brief
-     *
-     * @param numbers
-     * @return bool
-     */
-    /*!
-     \brief
-
-     \param numbers
-     \return bool
-    */
     bool plotArea(QList<int> numbers );
-    /**
-     * @brief
-     *
-     * @param numbers
-     * @return bool
-     */
-    /*!
-     \brief
-
-     \param numbers
-     \return bool
-    */
     bool plotThick(QList<int> numbers );
 
-    QPushButton *ChooseUpsideFile; /**< TODO */ /*!< TODO */
-
-    QPushButton *closeB; /**< TODO */ /*!< TODO */
-
-
+    QPushButton *ChooseUpsideFile;
+    QPushButton *closeB;
     QLabel *checksidelabel; /**< TODO */ /*!< TODO */
     QLabel *typelabel; /**< TODO */ /*!< TODO */
     QLabel *contentlabel; /**< TODO */ /*!< TODO */
@@ -134,125 +62,19 @@ private:
     QComboBox *side; /**< TODO */ /*!< TODO */
 
 private slots:
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void closeit();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void singleAreaXToggled();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void singleAreaYToggled();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void singleAreaXYToggled();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void checkallToggled();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void checkselectToggled();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void checkAreaToggled();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void checkThickToggled();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void allFramesToggled();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void beginFrameChanged();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void endFrameChanged();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void chooseDir();
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
     void selectFramesToggled();
-
-
 };
 
 

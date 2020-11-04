@@ -140,7 +140,6 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
             a.setX(double(frame.vec[num-1].x()));
             a.setY(double(frame.vec[num-1].y()));
             a.setZ(double(frame.vec[num-1].z()));
-            a.setTime(double(time));
             a.setThick(100);
 
             frame.mem.protein[it.key()][num]=a;
@@ -159,7 +158,6 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
             a.setX(double(frame.vec[num-1].x()));
             a.setY(double(frame.vec[num-1].y()));
             a.setZ(double(frame.vec[num-1].z()));
-            a.setTime(double(time));
             a.setThick(100);
             mol.list[num] = a;
         }

@@ -43,41 +43,34 @@ bool compQPointFforSort(const QPointF &s1, const QPointF &s2)
  }
 Atom::Atom()
 {
-    //closed = true;
     area = 0.0;
     prot = false;
     preselect=false;
     id = 0;
-    //dupplette = 0;
-
-};
-
-Atom::~Atom()
-{
 }
 
-Atom::Atom(const float &a,const float &b)
+Atom::~Atom(){}
+
+Atom::Atom(const float &a, const float &b)
 {
     id = 0;
     x = a;
     y = b;
     area = 0.0;
-    //closed = true;
     thick =0.0;
     prot = false;
-     preselect=false;
-    //dupplette = 0;
+    preselect=false;
 }
+
 Atom::Atom(const double &a, const double &b)
-{   id = 0;
-    x = a;
-    y = b;
+{
+    id = 0;
+    x = float(a);
+    y = float(b);
     area = 0.0;
-    //closed = true;
     thick =0.0;
     prot = false;
-     preselect=false;
-    //dupplette = 0;
+    preselect=false;
 }
 
 double Atom::getX() const
@@ -96,22 +89,18 @@ double Atom::getZ() const
 }
 void Atom::setX(const double &a)
 {
-    x=a;
+    x = float(a);
 };
 
 void Atom::setY(const double &a)
 {
-    y = a;
+    y = float(a);
 };
 
 
 void Atom::setZ(const double &a)
 {
-    z = a;
-};
-void Atom::setTime(const double &t)
-{
-   time = t;
+    z = float(a);
 }
 
 void Atom::setNumber(const int &a)
@@ -132,11 +121,6 @@ void Atom::setResNumber(const int &a)
 int Atom::getResNumber() const
 {
     return molnumber;
-}
-
-double Atom::getTime() const
-{
-    return time;
 }
 
 
@@ -322,7 +306,7 @@ bool Atom::matchCriterion(const Criterion crit)
              if(crit.isnot)
              {
 
-                 if( !crit.resname.compare(this->getResname())==0)
+                 if(!crit.resname.compare(this->getResname()) == false)
                     return true;
 
              }

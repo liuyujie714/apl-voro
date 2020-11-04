@@ -10,19 +10,10 @@ Plottingexporter::Plottingexporter(QWidget *parent)
     : QWidget(parent)
 {
     setWindowTitle("Plot..");
-
-
-
     ChooseUpsideFile = new QPushButton(this);
     ChooseUpsideFile->setText("Save");
-
     closeB = new QPushButton(this);
     closeB->setText("Close");
-
-
-
-
-
     checksidelabel= new QLabel;
     checksidelabel->setText("Side");
 
@@ -38,11 +29,9 @@ Plottingexporter::Plottingexporter(QWidget *parent)
     chooseFrameslabel=new QLabel;
     chooseFrameslabel->setText("Range:");
 
-
     checkarealabel= new QLabel;
     checkarealabel->setText("Area");
     checkArea= new QCheckBox(this);
-
 
     checkthickabel= new QLabel;
     checkthickabel->setText("Thickness");
@@ -54,19 +43,13 @@ Plottingexporter::Plottingexporter(QWidget *parent)
     areaandThicklayout->addWidget(checkthickabel);
     areaandThicklayout->addWidget(checkThick);
 
-
-
-
-
     checkalllabel = new QLabel;
     checkalllabel->setText("All");
     checkallMol= new QCheckBox(this);
 
-
     checkselectlabel= new QLabel;
     checkselectlabel->setText("Selection");
     checkselectMol= new QCheckBox(this);
-
 
     QHBoxLayout *checkallANDselectlayout = new QHBoxLayout;
     checkallANDselectlayout->addWidget(checkalllabel);
@@ -74,11 +57,9 @@ Plottingexporter::Plottingexporter(QWidget *parent)
     checkallANDselectlayout->addWidget(checkselectlabel);
     checkallANDselectlayout->addWidget(checkselectMol);
 
-
     checkallFrameslabel= new QLabel;
     checkallFrameslabel->setText("All Frames");
     allFrames= new QCheckBox(this);
-
 
     checkSelectFrameslabel= new QLabel;
     checkSelectFrameslabel->setText("Select range");
@@ -94,13 +75,10 @@ Plottingexporter::Plottingexporter(QWidget *parent)
     side->addItem("Upside");
     side->addItem("Downside");
 
-
-
     checkbeginlabel= new QLabel;
     checkbeginlabel->setText("Begin");
     beginframe= new QComboBox(this);
     beginframe->setEnabled(false);
-
 
     checkendlabel= new QLabel;
     checkendlabel->setText("End");
@@ -127,17 +105,13 @@ Plottingexporter::Plottingexporter(QWidget *parent)
     righcheckboxLayout->addLayout(checkallFrameslayout);
     righcheckboxLayout->addLayout(checkbeginANDendlayout);
 
-
-
-     QHBoxLayout *leftTOrightlayout = new QHBoxLayout;
-     leftTOrightlayout->addLayout(labelleft);
-     leftTOrightlayout->addLayout(righcheckboxLayout);
+    QHBoxLayout *leftTOrightlayout = new QHBoxLayout;
+    leftTOrightlayout->addLayout(labelleft);
+    leftTOrightlayout->addLayout(righcheckboxLayout);
 
     QHBoxLayout *buttonField = new QHBoxLayout;
     buttonField->addWidget(closeB);
     buttonField->addWidget(ChooseUpsideFile);
-
-
 
     SingleArea = new QLabel;
     SingleArea->setText("Options for plotting a single frame: ");
@@ -162,11 +136,9 @@ Plottingexporter::Plottingexporter(QWidget *parent)
     AreaOptionsLayout->addWidget(SingleArea);
     AreaOptionsLayout->addLayout(SingleXYCHECK);
 
-
     QFrame *singleoptFrame = new QFrame;
     singleoptFrame->setFrameStyle(QFrame::Box);
     singleoptFrame->setLayout(AreaOptionsLayout);
-
 
     QVBoxLayout *layout = new QVBoxLayout;
     layout->addLayout(leftTOrightlayout);
@@ -175,7 +147,6 @@ Plottingexporter::Plottingexporter(QWidget *parent)
     setLayout(layout);
 
     connect(ChooseUpsideFile,SIGNAL(clicked()),this,SLOT(chooseDir()));
-
     connect(closeB,SIGNAL(clicked()),this,SLOT(closeit()));
     connect(SingleAreaX,SIGNAL(toggled(bool)),this,SLOT(singleAreaXToggled()));
     connect(SingleAreaY,SIGNAL(toggled(bool)),this,SLOT(singleAreaYToggled()));
@@ -193,115 +164,93 @@ Plottingexporter::Plottingexporter(QWidget *parent)
 
 void Plottingexporter::chooseDir()
 {
-
     QList<int> numbers;
-    if(side->currentIndex()==0)//UP
+    if(side->currentIndex() == 0)  // UP
     {
+        if(!checkArea->isChecked() && !checkThick->isChecked())
+        {
+            QMessageBox::StandardButton ret;
+            ret = QMessageBox::warning(this, tr("Application"), tr("Please select a type!"), QMessageBox::Ok);
+            if (ret == QMessageBox::Ok)
+                return;
+        }
 
-    if(!checkArea->isChecked() && !checkThick->isChecked())
-    {
-QMessageBox::StandardButton ret;
-        ret = QMessageBox::warning(this, tr("Application"),
-                     tr("Please select a type!"),
-                     QMessageBox::Ok);
-        if (ret == QMessageBox::Ok)
-            return;
-    }
-    if(!checkallMol->isChecked() && !checkselectMol->isChecked())
-    {
-        QMessageBox::StandardButton ret;
-        ret = QMessageBox::warning(this, tr("Application"),
-                     tr("Please select a content!"),
-                     QMessageBox::Ok);
-        if (ret == QMessageBox::Ok)
-            return;
-    }
-    if(checkselectMol->isChecked() && Upsidenumbers.size() == 0)
-    {
-        QMessageBox::StandardButton ret;
-        ret = QMessageBox::warning(this, tr("Application"),
-                     tr("There is no active selection!"),
-                     QMessageBox::Ok);
-        if (ret == QMessageBox::Ok)
-            return;
-    }
-   if(checkselectMol->isChecked() && !Upsidenumbers.size() == 0)
-     {
-        numbers = Upsidenumbers.toList();
-     }
-   if(!allFrames->isChecked() && !selectFrames->isChecked())
-    {
-        QMessageBox::StandardButton ret;
-        ret = QMessageBox::warning(this, tr("Application"),
-                     tr("Please select a set of frames!"),
-                     QMessageBox::Ok);
-        if (ret == QMessageBox::Ok)
-            return;
-    }
-    if(selectFrames->isChecked() && !SingleAreaX->isChecked() && !SingleAreaY->isChecked() && !SingleAreaXY->isChecked()&& (beginframe->currentIndex()==endframe->currentIndex()))
-    {
-        QMessageBox::StandardButton ret;
-        ret = QMessageBox::warning(this, tr("Application"),
-                     tr("Please select options for single frame plotting!"),
-                     QMessageBox::Ok);
-        if (ret == QMessageBox::Ok)
-            return;
+        if(!checkallMol->isChecked() && !checkselectMol->isChecked())
+        {
+            QMessageBox::StandardButton ret;
+            ret = QMessageBox::warning(this, tr("Application"), tr("Please select a content!"), QMessageBox::Ok);
+            if (ret == QMessageBox::Ok)
+                return;
+        }
+
+        if(checkselectMol->isChecked() && Upsidenumbers.size() == 0)
+        {
+            QMessageBox::StandardButton ret;
+            ret = QMessageBox::warning(this, tr("Application"), tr("There is no active selection!"), QMessageBox::Ok);
+            if (ret == QMessageBox::Ok)
+                return;
+        }
+
+        if(checkselectMol->isChecked() && Upsidenumbers.size() > 0)
+            numbers = Upsidenumbers.toList();
+
+        if(!allFrames->isChecked() && !selectFrames->isChecked())
+        {
+            QMessageBox::StandardButton ret;
+            ret = QMessageBox::warning(this, tr("Application"), tr("Please select a set of frames!"), QMessageBox::Ok);
+            if (ret == QMessageBox::Ok)
+                return;
+        }
+
+        if(selectFrames->isChecked() && !SingleAreaX->isChecked() && !SingleAreaY->isChecked() && !SingleAreaXY->isChecked()&& (beginframe->currentIndex()==endframe->currentIndex()))
+        {
+            QMessageBox::StandardButton ret;
+            ret = QMessageBox::warning(this, tr("Application"), tr("Please select options for single frame plotting!"), QMessageBox::Ok);
+            if (ret == QMessageBox::Ok)
+                return;
+        }
     }
 
+    if(side->currentIndex()==1)  // Down
+    {
+        if(!checkArea->isChecked() && !checkThick->isChecked())
+        {
+            QMessageBox::StandardButton ret;
+            ret = QMessageBox::warning(this, tr("Application"), tr("Please select a type!"), QMessageBox::Ok);
+            if (ret == QMessageBox::Ok)
+                return;
+        }
+        if(!checkallMol->isChecked() && !checkselectMol->isChecked())
+        {
+            QMessageBox::StandardButton ret;
+            ret = QMessageBox::warning(this, tr("Application"), tr("Please select a content!"), QMessageBox::Ok);
+            if (ret == QMessageBox::Ok)
+                return;
+        }
+        if(checkselectMol->isChecked() && Downsidenumbers.size() == 0)
+        {
+            QMessageBox::StandardButton ret;
+            ret = QMessageBox::warning(this, tr("Application"), tr("There is no active selection!"), QMessageBox::Ok);
+            if (ret == QMessageBox::Ok)
+                return;
+        }
+        if(checkselectMol->isChecked() && Downsidenumbers.size() > 0)
+            numbers = Downsidenumbers.toList();
 
-    }
-    if(side->currentIndex()==1)//Down
-    {
-    if(!checkArea->isChecked() && !checkThick->isChecked())
-    {
-        QMessageBox::StandardButton ret;
-        ret = QMessageBox::warning(this, tr("Application"),
-                     tr("Please select a type!"),
-                     QMessageBox::Ok);
-        if (ret == QMessageBox::Ok)
-            return;
-    }
-   if(!checkallMol->isChecked() && !checkselectMol->isChecked())
-    {
-        QMessageBox::StandardButton ret;
-        ret = QMessageBox::warning(this, tr("Application"),
-                     tr("Please select a content!"),
-                     QMessageBox::Ok);
-        if (ret == QMessageBox::Ok)
-            return;
-    }
-    if(checkselectMol->isChecked() && Downsidenumbers.size() == 0)
-    {
-        QMessageBox::StandardButton ret;
-        ret = QMessageBox::warning(this, tr("Application"),
-                     tr("There is no active selection!"),
-                     QMessageBox::Ok);
-        if (ret == QMessageBox::Ok)
-            return;
-    }
-    if(checkselectMol->isChecked() && !Downsidenumbers.size() == 0)
-      {
-         numbers = Downsidenumbers.toList();
-      }
-   if(!allFrames->isChecked() && !selectFrames->isChecked())
-    {
-        QMessageBox::StandardButton ret;
-        ret = QMessageBox::warning(this, tr("Application"),
-                     tr("Please select a set of frames!"),
-                     QMessageBox::Ok);
-        if (ret == QMessageBox::Ok)
-            return;
-    }
-    if(selectFrames->isChecked() && !SingleAreaX->isChecked() && !SingleAreaY->isChecked() && !SingleAreaXY->isChecked() && (beginframe->currentIndex()==endframe->currentIndex()))
-    {
-        QMessageBox::StandardButton ret;
-       QMessageBox::warning(this, tr("Application"),
-                     tr("Please select options for single frame plotting!"),
-                     QMessageBox::Ok);
-        if (ret == QMessageBox::Ok)
-            return;
-    }
-
+        if(!allFrames->isChecked() && !selectFrames->isChecked())
+        {
+            QMessageBox::StandardButton ret;
+            ret = QMessageBox::warning(this, tr("Application"), tr("Please select a set of frames!"), QMessageBox::Ok);
+            if (ret == QMessageBox::Ok)
+                return;
+        }
+        if(selectFrames->isChecked() && !SingleAreaX->isChecked() && !SingleAreaY->isChecked() && !SingleAreaXY->isChecked() && (beginframe->currentIndex()==endframe->currentIndex()))
+        {
+            QMessageBox::StandardButton ret;
+            ret = QMessageBox::warning(this, tr("Application"), tr("Please select options for single frame plotting!"), QMessageBox::Ok);
+            if (ret == QMessageBox::Ok)
+                return;
+        }
     }
 
     if (plotALL(numbers))
@@ -312,54 +261,40 @@ QMessageBox::StandardButton ret;
         QPushButton *nolButton = msgBox.addButton(tr("No"), QMessageBox::ActionRole);
         msgBox.exec();
         if (msgBox.clickedButton() == yesButton)
-        {
-        msgBox.close();
-        }
+            msgBox.close();
         else if (msgBox.clickedButton() == nolButton)
         {
-        msgBox.close();
-        closeit();
+            msgBox.close();
+            closeit();
         }
-
-    }else
+    }
+    else
     {
         QMessageBox::StandardButton ret;
-       QMessageBox::critical(this, tr("Application"),
-                     tr("An error occured while saving!"),
-                     QMessageBox::Ok);
+        ret = QMessageBox::critical(this, tr("Application"), tr("An error occured while saving!"), QMessageBox::Ok);
         if (ret == QMessageBox::Ok)
             return;
     }
-
-
-
-
 }
+
 
 bool Plottingexporter::plotALL(QList<int> numbers)
 {
     if(checkArea->isChecked())
     {
         if(checkallMol->isChecked())
-        {
-       return plotArea(numbers);
-        }
-        else if(checkselectMol->isChecked())
-        {
-        return plotArea(numbers);
-        }
-
+            return plotArea(numbers);
+        if(checkselectMol->isChecked())
+            return plotArea(numbers);
     }
     else if(checkThick->isChecked())
     {
-
         if(checkallMol->isChecked())
-      return  plotThick(numbers);
+            return  plotThick(numbers);
         if(checkselectMol->isChecked())
-        return plotThick(numbers);
-     }
+            return plotThick(numbers);
+    }
     return true;
-
 }
 
 
@@ -367,369 +302,287 @@ bool Plottingexporter::plotALL(QList<int> numbers)
 bool Plottingexporter::plotArea(QList<int> nums)
 {
     QList<int> numbers = nums;
-   QString fp = QDir::homePath();
-   fp += "/untitled.xvg";
+    QString fp = QDir::homePath();
+    fp += "/untitled.xvg";
     if(allFrames->isChecked())
     {
-        fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                    fp,
-                                    tr("gracefiles (*.xvg)"));
+        fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gracefiles (*.xvg)"));
         QFile file(fileName);
-             if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                 return false;
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+            return false;
 
-             QTextStream out(&file);
-             out << "@type xy " <<"\n";
-             out << "@xaxis  label \"Time (ps)\""<<"\n";
-             out << "@yaxis  label \"Area \\c\\E\\C\\S2\""<<"\n";
+         QTextStream out(&file);
+         out << "@type xy " <<"\n";
+         out << "@xaxis  label \"Time (ps)\""<<"\n";
+         out << "@yaxis  label \"Area \\c\\E\\C\\S2\""<<"\n";
 
-                 for (int i = 0 ; i < mycore->framemembrans.size(); i++)
+         for (int i = 0 ; i < mycore->framemembrans.size(); i++)
+         {
+             if(side->currentIndex() == 0) // UP
+             {
+                 if(checkallMol->isChecked())
+                     numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
+                 int div = numbers.size();
+                 double myarea =0;
+                 double time = mycore->framemembrans[i].time;
+                 for (int j = 0 ; j < div; j++)
                  {
-                     if(side->currentIndex() ==0)//UP
-                     {
-                         if(checkallMol->isChecked())
-                           {
-                              numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
-                           }
-                         int div = numbers.size();
-                         double myarea =0;
-                         double time = 0;
-                         for (int j = 0 ; j < div; j++)
-                         {
-                           if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
-                             {
-                              myarea += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getArea();
-                              time = mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getTime();
-                             }
-                         }
-                         double val = myarea/div;
-                         out <<time <<"   "<<val<<"\n";
-
-                     }
-                     if(side->currentIndex() ==1)//down
-                     {
-                         if(checkallMol->isChecked())
-                           {
-                              numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
-                           }
-                         int div = numbers.size();
-                         double myarea =0;
-                         double time = 0;
-                         for (int j = 0 ; j < div; j++)
-                         {
-                             if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
-                               {
-                             myarea += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getArea();
-                             time = mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getTime();
-                             }
-                         }
-                         out <<time<<"   "<<myarea/div<<"\n";
-
-                     }
-
+                     if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
+                         myarea += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getArea();
                  }
-                 file.close();
-                 return true;
-
-
+                 double val = myarea/div;
+                 out << time <<"   "<<val<<"\n";
+             }
+             if(side->currentIndex() == 1)  // down
+             {
+                 if(checkallMol->isChecked())
+                     numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
+                 int div = numbers.size();
+                 double myarea =0;
+                 double time = mycore->framemembrans[i].time;
+                 for (int j = 0 ; j < div; j++)
+                 {
+                     if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
+                         myarea += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getArea();
+                 }
+                 out << time << "   " << myarea/div << "\n";
+             }
+         }
+         file.close();
+         return true;
     }
     else if (selectFrames->isChecked())
     {
-    if(beginframe->currentIndex() == endframe->currentIndex())
-    {
-
-        if(SingleAreaX->isChecked())
+        if(beginframe->currentIndex() == endframe->currentIndex())
         {
+            if(SingleAreaX->isChecked())
+            {
+                QList< QPair<double, double> >XAREA;
+                if(side->currentIndex()==0)  // UP
+                {
+                    QString fp = QDir::homePath();
+                    fp += "/untitled.xvg";
+                    fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gracefiles (*.xvg)"));
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
 
-            QList< QPair<double, double> >XAREA;
-            if(side->currentIndex()==0)//UP
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
+                        {
+                            QPair<double, double> pair;
+                            pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
+                            pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getArea();
+                            XAREA.push_back(pair);
+                        }
+                    }
+                }
+                if(side->currentIndex()==1)//down
+                {
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
+
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
+                        {
+                            QPair<double, double> pair;
+                            pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
+                            pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getArea();
+                            XAREA.push_back(pair);
+                        }
+                    }
+                }
+                qSort(XAREA.begin(),XAREA.end(),PairsSorting);
+                QFile file(fileName);
+                if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+                    return false;
+
+                QTextStream out(&file);
+                out << "@type xy " <<"\n";
+                out << "@xaxis  label \"X(\\c\\E\\C)\""<<"\n";
+                out << "@yaxis  label \"Area \\c\\E\\C\\S 2\""<<"\n";
+                for(int i = 0 ; i < XAREA.size(); i++)
+                    out<< XAREA[i].first<<"   "<<XAREA[i].second<<"\n";
+                file.close();
+                return true;
+            }
+            else if(SingleAreaY->isChecked())
             {
                 QString fp = QDir::homePath();
                 fp += "/untitled.xvg";
-                fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                            fp,
-                                            tr("gracefiles (*.xvg)"));
-
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
-                  }
-                for (int i = 0 ;i < numbers.size(); i++)
+                QList< QPair<double, double> >YAREA;
+                if(side->currentIndex()==0) //UP
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
-                      {
-                    QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getArea();
-                   XAREA.push_back(pair);
+                    fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gracefiles (*.xvg)"));
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        QPair<double, double> pair;
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
+                        {
+                            pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
+                            pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getArea();
+                            YAREA.push_back(pair);
+                        }
                     }
                 }
-            }
-            if(side->currentIndex()==1)//down
+            if(side->currentIndex()==1) //down
             {
-
+                QString fp = QDir::homePath();
+                fp += "/untitled.xvg";
+                fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gracefiles (*.xvg)"));
                 if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
-                  }
+                    numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
                 for (int i = 0 ;i < numbers.size(); i++)
                 {
                     if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
-                      {
-                    QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getArea();
-                   XAREA.push_back(pair);
+                    {
+                        QPair<double, double> pair;
+                        pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
+                        pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getArea();
+                        YAREA.push_back(pair);
                     }
                 }
             }
+            qSort(YAREA.begin(),YAREA.end(),PairsSorting);
+            QFile file(fileName);
+            if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+                return false;
+            QTextStream out(&file);
+            out << "@type xy " <<"\n";
+            out << "@xaxis  label \"Y(\\c\\E\\C)\""<<"\n";
+            out << "@yaxis  label \"Area \\c\\E\\C\\S 2\""<<"\n";
+            for(int i = 0 ; i < YAREA.size(); i++)
+                out<< YAREA[i].first<<"   "<<YAREA[i].second<<"\n";
+            file.close();
+            return true;
+            }
+            else if(SingleAreaXY->isChecked())
+            {
+                if(side->currentIndex()==0)  // UP
+                {
+                    QString fp = QDir::homePath();
+                    fp += "/untitled.dat";
+                    fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gnuplot (*.dat)"));
+                    QFile file(fileName);
+                    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+                        return false;
 
-            qSort(XAREA.begin(),XAREA.end(),PairsSorting);
+                    QTextStream out(&file);
+                    out<<"# this data was written with APL@VORO"<<"\n";
+                    out<<"# example commands for visualizing with gnuplot:"<<"\n";
+                    out<<"# >plot set style data lines"<<"\n";
+                    out<<"# >plot set contour base"<<"\n";
+                    out<<"# >plot set surface"<<"\n";
+                    out<<"# >plot set dgrid3d 60,50,1"<<"\n";
+                    out<<"# >plot show contour"<<"\n";
+                    out<<"# >plot set surface"<<"\n";
+                    out<<"# >plot set pm3d"<<"\n";
+                    out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
+                        {
+                            double x = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
+                            double y= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
+                            double area = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getArea();
+                            out << x << "   " << y << "   " << area << "\n";
+                        }
+                    }
+                    file.close();
+                    return true;
+                }
+                if(side->currentIndex()==1) //down
+                {
+                    QString fp = QDir::homePath();
+                    fp += "/untitled.dat";
+                    fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gnuplot (*.dat)"));
+                    QFile file(fileName);
+                    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+                        return false;
 
-                QFile file(fileName);
-                     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                         return false;
-
-                     QTextStream out(&file);
-                     out << "@type xy " <<"\n";
-                     out << "@xaxis  label \"X(\\c\\E\\C)\""<<"\n";
-                     out << "@yaxis  label \"Area \\c\\E\\C\\S 2\""<<"\n";
-                     for(int i = 0 ; i < XAREA.size(); i++)
-                     {
-                         out<< XAREA[i].first<<"   "<<XAREA[i].second<<"\n";
-                     }
-                      file.close();
-                      return true;
-
-
-
+                    QTextStream out(&file);
+                    out<<"# this data was written with APL@VORO"<<"\n";
+                    out<<"# example commands for visualizing with gnuplot:"<<"\n";
+                    out<<"# >plot set style data lines"<<"\n";
+                    out<<"# >plot set contour base"<<"\n";
+                    out<<"# >plot set surface"<<"\n";
+                    out<<"# >plot set dgrid3d 60,50,1"<<"\n";
+                    out<<"# >plot show contour"<<"\n";
+                    out<<"# >plot set surface"<<"\n";
+                    out<<"# >plot set pm3d"<<"\n";
+                    out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
+                        {
+                            double X= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
+                            double Y= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
+                            double area= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getArea();
+                            out << X << "   " << Y << "   " << area << "\n";
+                        }
+                    }
+                    file.close();
+                    return true;
+                }
+            }
         }
-        else if(SingleAreaY->isChecked())
+        else if(beginframe->currentIndex() < endframe->currentIndex())
         {
-
             QString fp = QDir::homePath();
             fp += "/untitled.xvg";
-            QList< QPair<double, double> >YAREA;
-            if(side->currentIndex()==0) //UP
-            {
+            fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gracefiles (*.xvg)"));
+            QFile file(fileName);
+            if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+                return false;
 
-                fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                            fp,
-                                            tr("gracefiles (*.xvg)"));
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
-                  }
-                for (int i = 0 ;i < numbers.size(); i++)
+            QTextStream out(&file);
+            out << "@type xy " <<"\n";
+            out << "@xaxis  label \"Time (ps)\""<<"\n";
+            out << "@yaxis  label \"Area \\c\\E\\C\\S 2\""<<"\n";
+            for (int i = beginframe->currentIndex() ; i < endframe->currentIndex(); i++)
+            {
+                if(side->currentIndex()==0) //UP
                 {
-                    QPair<double, double> pair;
-                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
-                      {
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getArea();
-                   YAREA.push_back(pair);
-                    }
-                }
-            }
-            if(side->currentIndex()==1) //down
-            {
-
-                QString fp = QDir::homePath();
-                fp += "/untitled.xvg";
-                fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                            fp,
-                                            tr("gracefiles (*.xvg)"));
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
-                  }
-                for (int i = 0 ;i < numbers.size(); i++)
-                {
-                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
-                      {
-                    QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getArea();
-                   YAREA.push_back(pair);
-                    }
-                }
-            }
-
-            qSort(YAREA.begin(),YAREA.end(),PairsSorting);
-
-                QFile file(fileName);
-                     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                         return false;
-
-                     QTextStream out(&file);
-                     out << "@type xy " <<"\n";
-                     out << "@xaxis  label \"Y(\\c\\E\\C)\""<<"\n";
-                     out << "@yaxis  label \"Area \\c\\E\\C\\S 2\""<<"\n";
-                     for(int i = 0 ; i < YAREA.size(); i++)
-                     {
-                         out<< YAREA[i].first<<"   "<<YAREA[i].second<<"\n";
-                     }
-                      file.close();
-                      return true;
-        }
-        else if(SingleAreaXY->isChecked())
-        {
-
-            if(side->currentIndex()==0) //UP
-            {
-
-                QString fp = QDir::homePath();
-                fp += "/untitled.dat";
-                fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                            fp,
-                                            tr("gnuplot (*.dat)"));
-
-
-                QFile file(fileName);
-                     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                         return false;
-
-                     QTextStream out(&file);
-                out<<"# this data was written with APL@VORO"<<"\n";
-                out<<"# example commands for visualizing with gnuplot:"<<"\n";
-                out<<"# >plot set style data lines"<<"\n";
-                out<<"# >plot set contour base"<<"\n";
-                out<<"# >plot set surface"<<"\n";
-                out<<"# >plot set dgrid3d 60,50,1"<<"\n";
-                out<<"# >plot show contour"<<"\n";
-                out<<"# >plot set surface"<<"\n";
-                out<<"# >plot set pm3d"<<"\n";
-                out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
-                  }
-                for (int i = 0 ;i < numbers.size(); i++)
-                {
-                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
-                      {
-
-                   double x = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
-                   double y= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
-                   double area = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getArea();
-
-                   out<<x<<"   "<<y<<"   "<<area<<"\n";
-                    }
-                }
-                  file.close();
-                  return true;
-            }
-            if(side->currentIndex()==1) //down
-            {
-                QString fp = QDir::homePath();
-                fp += "/untitled.dat";
-                fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                            fp,
-                                            tr("gnuplot (*.dat)"));
-
-                QFile file(fileName);
-                     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                         return false;
-
-                     QTextStream out(&file);
-                out<<"# this data was written with APL@VORO"<<"\n";
-                out<<"# example commands for visualizing with gnuplot:"<<"\n";
-                out<<"# >plot set style data lines"<<"\n";
-                out<<"# >plot set contour base"<<"\n";
-                out<<"# >plot set surface"<<"\n";
-                out<<"# >plot set dgrid3d 60,50,1"<<"\n";
-                out<<"# >plot show contour"<<"\n";
-                out<<"# >plot set surface"<<"\n";
-                out<<"# >plot set pm3d"<<"\n";
-                out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
-                  }
-                for (int i = 0 ;i < numbers.size(); i++)
-                {
-                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
-                      {
-                  double X= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
-                  double Y= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
-                   double area= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getArea();
-                    out<<X<<"   "<<Y<<"   "<<area<<"\n";
-                    }
-                }
-                 file.close();
-                 return true;
-            }
-
-        }
-    }
-
-    else if(beginframe->currentIndex() < endframe->currentIndex())
-    {
-        QString fp = QDir::homePath();
-        fp += "/untitled.xvg";
-        fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                    fp,
-                                    tr("gracefiles (*.xvg)"));
-        QFile file(fileName);
-             if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                 return false;
-
-             QTextStream out(&file);
-             out << "@type xy " <<"\n";
-             out << "@xaxis  label \"Time (ps)\""<<"\n";
-             out << "@yaxis  label \"Area \\c\\E\\C\\S 2\""<<"\n";
-        for (int i = beginframe->currentIndex() ; i < endframe->currentIndex(); i++)
-        {
-
-            if(side->currentIndex()==0) //UP
-            {
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
-                  }
-                int div = numbers.size();
-                double myarea =0;
-                double time = 0;
-                for (int j = 0 ; j < div; j++)
-                { if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
+                    int div = numbers.size();
+                    double myarea =0;
+                    double time = mycore->framemembrans[i].time;
+                    for (int j = 0 ; j < div; j++)
                     {
-                    myarea += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getArea();
-                    time = mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getTime();
+                        if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
+                            myarea += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getArea();
                     }
+                    out << time << "   " << myarea/div << "\n";
                 }
-                out <<time<<"   "<<myarea/div<<"\n";
-                 // out <<time<<"   "<<myarea<<"\n";
-
-            }
-            if(side->currentIndex()==1) //down
-            {
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
-                  }
-                int div = numbers.size();
-                double myarea =0;
-                double time = 0;
-                for (int j = 0 ; j < div; j++)
+                if(side->currentIndex()==1) //down
                 {
-                    if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
-                      {
-                    myarea += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getArea();
-                    time = mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getTime();
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
+                    int div = numbers.size();
+                    double myarea =0;
+                    double time = mycore->framemembrans[i].time;
+                    for (int j = 0 ; j < div; j++)
+                    {
+                        if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
+                            myarea += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getArea();
+
                     }
+                    out <<time <<"   "<<myarea/div<<"\n";
                 }
-                out <<time <<"   "<<myarea/div<<"\n";
             }
-
+            file.close();
+            return true;
         }
-        file.close();
-        return true;
-
-    }
-
     }
     return true;
-
 }
 
 
@@ -740,371 +593,293 @@ bool Plottingexporter::plotThick(QList<int> nums)
     {
         QString fp = QDir::homePath();
         fp += "/untitled.xvg";
-        fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                    fp,
-                                    tr("gracefiles (*.xvg)"));
+        fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gracefiles (*.xvg)"));
         QFile file(fileName);
-             if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                 return false;
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+            return false;
 
-             QTextStream out(&file);
-             out << "@type xy " <<"\n";
-             out << "@xaxis  label \"Time (ps)\""<<"\n";
-             out << "@yaxis  label \"(\\c\\E\\C)\""<<"\n";
+        QTextStream out(&file);
+        out << "@type xy " <<"\n";
+        out << "@xaxis  label \"Time (ps)\""<<"\n";
+        out << "@yaxis  label \"(\\c\\E\\C)\""<<"\n";
 
-                 for (int i = 0 ; i < mycore->framemembrans.size(); i++)
-                 {
-                     if(side->currentIndex() ==0) //UP
-                     {
-                         if(checkallMol->isChecked())
-                           {
-                              numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
-                           }
-                         int div = numbers.size();
-                         double mythick =0;
-                         double time = 0;
-                         for (int j = 0 ; j < div; j++)
-                         { if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
-                             {
-                             mythick += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getThick();
-                             time = mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getTime();
-                             }
-                         }
-                         out <<time<<"   "<<mythick/div<<"\n";
+        for (int i = 0 ; i < mycore->framemembrans.size(); i++)
+        {
+            if(side->currentIndex() ==0) //UP
+            {
+                if(checkallMol->isChecked())
+                    numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
+                int div = numbers.size();
+                double mythick =0;
+                double time = mycore->framemembrans[i].time;
+                for (int j = 0 ; j < div; j++)
+                {
+                    if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
+                        mythick += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getThick();
+                }
+                out <<time<<"   "<<mythick/div<<"\n";
+            }
+            if(side->currentIndex() ==1) //DOWN
+            {
+                if(checkallMol->isChecked())
+                    numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
+                int div = numbers.size();
+                double mythick =0;
+                double time = mycore->framemembrans[i].time;
+                for (int j = 0 ; j < div; j++)
+                {
+                    if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
+                        mythick += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getThick();
 
-                     }
-                     if(side->currentIndex() ==1) //DOWN
-                     {
-                         if(checkallMol->isChecked())
-                           {
-                              numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
-                           }
-                         int div = numbers.size();
-                         double mythick =0;
-                         double time = 0;
-                         for (int j = 0 ; j < div; j++)
-                         {
-                             if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
-                               {
-                             mythick += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getThick();
-                             time = mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getTime();
-                             }
-                         }
-                         out <<time<<"   "<<mythick/div<<"\n";
-
-                     }
-
-                 }
-                 file.close();
-                 return true;
-
-
-
+                }
+                out <<time<<"   "<<mythick/div<<"\n";
+            }
+        }
+        file.close();
+        return true;
     }
     else if(selectFrames->isChecked())
     {
-
-
-    if(beginframe->currentIndex() == endframe->currentIndex())
-    {
-        if(!SingleAreaX->isChecked() && !SingleAreaY->isChecked() && !SingleAreaXY->isChecked())
+        if(beginframe->currentIndex() == endframe->currentIndex())
         {
-            QMessageBox::StandardButton ret;
-            ret = QMessageBox::warning(this, tr("Application"),
-                         tr("Please select a type!"),
-                         QMessageBox::Ok);
-            if (ret == QMessageBox::Ok)
-                return false;
-        }
-        else if(SingleAreaX->isChecked())
-        {
-            QString fp = QDir::homePath();
-            fp += "/untitled.xvg";
-            fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                        fp,
-                                        tr("gracefiles (*.xvg)"));
-            QList< QPair<double, double> >XTHICK;
-
-            if(side->currentIndex()==0)//UP
+            if(!SingleAreaX->isChecked() && !SingleAreaY->isChecked() && !SingleAreaXY->isChecked())
             {
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
-                  }
-                for (int i = 0 ;i < numbers.size(); i++)
+                QMessageBox::StandardButton ret;
+                ret = QMessageBox::warning(this, tr("Application"), tr("Please select a type!"), QMessageBox::Ok);
+                if (ret == QMessageBox::Ok)
+                    return false;
+            }
+            else if(SingleAreaX->isChecked())
+            {
+                QString fp = QDir::homePath();
+                fp += "/untitled.xvg";
+                fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gracefiles (*.xvg)"));
+                QList< QPair<double, double> >XTHICK;
+                if(side->currentIndex()==0)//UP
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
-                      {
-
-                    QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getThick();
-                   XTHICK.push_back(pair);
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
+                        {
+                            QPair<double, double> pair;
+                            pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
+                            pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getThick();
+                            XTHICK.push_back(pair);
+                        }
                     }
                 }
-            }
-            if(side->currentIndex()==1)//DOWN
-            {
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
-                  }
-                for (int i = 0 ;i < numbers.size(); i++)
+                if(side->currentIndex()==1)//DOWN
                 {
-                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
-                      {
-
-                    QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getThick();
-                   XTHICK.push_back(pair);
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
+                        {
+                            QPair<double, double> pair;
+                            pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
+                            pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getThick();
+                            XTHICK.push_back(pair);
+                        }
                     }
                 }
-            }
-
-            qSort(XTHICK.begin(),XTHICK.end(),PairsSorting);
-
+                qSort(XTHICK.begin(),XTHICK.end(),PairsSorting);
                 QFile file(fileName);
-                     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                         return false;
+                if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+                    return false;
 
-                     QTextStream out(&file);
-                     out << "@type xy " <<"\n";
-                     out << "@xaxis  label \"X (\\c\\E\\C)\""<<"\n";
-                     out << "@yaxis  label \"Distance (\\c\\E\\C)\""<<"\n";
-                     for(int i = 0 ; i < XTHICK.size(); i++)
-                     {
-                         out<< XTHICK[i].first<<"   "<<XTHICK[i].second<<"\n";
-                     }
-                      file.close();
-                      return true;
-
-
-
-        }
-        else if(SingleAreaY->isChecked())
-        {
-            QString fp = QDir::homePath();
-            fp += "/untitled.xvg";
-            fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                        fp,
-                                        tr("gracefiles (*.xvg)"));
-            QList< QPair<double, double> >THICK;
-            if(side->currentIndex()==0)//UP
-            {
-
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
-                  }
-                for (int i = 0 ;i < numbers.size(); i++)
-                {
-                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
-                      {
-
-                    QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getThick();
-                   THICK.push_back(pair);
-                    }
-                }
-            }
-            if(side->currentIndex()==1)//DOWN
-            {
-                if(checkallMol->isChecked())
-                  {
-                     numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
-                  }
-                for (int i = 0 ;i < numbers.size(); i++)
-                {
-                    if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
-                      {
-                    QPair<double, double> pair;
-                   pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
-                   pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getThick();
-                   THICK.push_back(pair);
-                    }
-                }
+                 QTextStream out(&file);
+                 out << "@type xy " <<"\n";
+                 out << "@xaxis  label \"X (\\c\\E\\C)\""<<"\n";
+                 out << "@yaxis  label \"Distance (\\c\\E\\C)\""<<"\n";
+                 for(int i = 0 ; i < XTHICK.size(); i++)
+                     out<< XTHICK[i].first<<"   "<<XTHICK[i].second<<"\n";
+                 file.close();
+                 return true;
             }
 
-            qSort(THICK.begin(),THICK.end(),PairsSorting);
-
+            else if(SingleAreaY->isChecked())
+            {
+                QString fp = QDir::homePath();
+                fp += "/untitled.xvg";
+                fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gracefiles (*.xvg)"));
+                QList< QPair<double, double> >THICK;
+                if(side->currentIndex()==0)//UP
+                {
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
+                        {
+                            QPair<double, double> pair;
+                            pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
+                            pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getThick();
+                            THICK.push_back(pair);
+                        }
+                    }
+                }
+                if(side->currentIndex()==1)//DOWN
+                {
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
+                        {
+                            QPair<double, double> pair;
+                            pair.first= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
+                            pair.second= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getThick();
+                            THICK.push_back(pair);
+                        }
+                    }
+                }
+                qSort(THICK.begin(),THICK.end(),PairsSorting);
                 QFile file(fileName);
-                     if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                         return false;
+                if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+                    return false;
 
-                     QTextStream out(&file);
-                     out << "@type xy " <<"\n";
-                     out << "@xaxis  label \"Y (\\c\\E\\C)\""<<"\n";
-                     out << "@yaxis  label \"Distance (\\c\\E\\C)\""<<"\n";
-                     for(int i = 0 ; i < THICK.size(); i++)
-                     {
-                         out<< THICK[i].first<<"   "<<THICK[i].second<<"\n";
-                     }
-                      file.close();
-                      return true;
-        }
-        else if(SingleAreaXY->isChecked())
-        {
-            QString fp = QDir::homePath();
-            fp += "/untitled.dat";
-            fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                                 fp,
-                                                 tr("gnuplot (*.dat)"));
+                QTextStream out(&file);
+                out << "@type xy " <<"\n";
+                out << "@xaxis  label \"Y (\\c\\E\\C)\""<<"\n";
+                out << "@yaxis  label \"Distance (\\c\\E\\C)\""<<"\n";
+                for(int i = 0 ; i < THICK.size(); i++)
+                    out<< THICK[i].first<<"   "<<THICK[i].second<<"\n";
+                file.close();
+                return true;
+            }
+            else if(SingleAreaXY->isChecked())
+            {
+                QString fp = QDir::homePath();
+                fp += "/untitled.dat";
+                fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gnuplot (*.dat)"));
 
-                     if(side->currentIndex()==0)//UP
-                     {
+                if(side->currentIndex()==0)//UP
+                {
+                    QFile file(fileName);
+                    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+                        return false;
+                    QTextStream out(&file);
+                    out<<"# this data was written with APL@VORO"<<"\n";
+                    out<<"# example commands for visualizing with gnuplot:"<<"\n";
+                    out<<"# >plot set style data lines"<<"\n";
+                    out<<"# >plot set contour base"<<"\n";
+                    out<<"# >plot set surface"<<"\n";
+                    out<<"# >plot set dgrid3d 60,50,1"<<"\n";
+                    out<<"# >plot show contour"<<"\n";
+                    out<<"# >plot set surface"<<"\n";
+                    out<<"# >plot set pm3d"<<"\n";
+                    out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
 
-                         QFile file(fileName);
-                              if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                                  return false;
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
 
-                              QTextStream out(&file);
-                         out<<"# this data was written with APL@VORO"<<"\n";
-                         out<<"# example commands for visualizing with gnuplot:"<<"\n";
-                         out<<"# >plot set style data lines"<<"\n";
-                         out<<"# >plot set contour base"<<"\n";
-                         out<<"# >plot set surface"<<"\n";
-                         out<<"# >plot set dgrid3d 60,50,1"<<"\n";
-                         out<<"# >plot show contour"<<"\n";
-                         out<<"# >plot set surface"<<"\n";
-                         out<<"# >plot set pm3d"<<"\n";
-                         out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
-
-                         if(checkallMol->isChecked())
-                           {
-                              numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.keys();
-                           }
-                         for (int i = 0 ;i < numbers.size(); i++)
-                         {
-
-                             if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
-                               {
-
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside.end())
+                        {
                             double x = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getX();
                             double y= mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getY();
                             double area = mycore->framemembrans[beginframe->currentIndex()].leaflets["upside"]->QHside[numbers[i]].getThick();
-
                             out<<x<<"   "<<y<<"   "<<area<<"\n";
-                             }
-                         }
-                           file.close();
-                           return true;
-                     }
-                     if(side->currentIndex()==1)//DOWN
-                     {
+                        }
+                    }
+                    file.close();
+                    return true;
+                }
+                if(side->currentIndex()==1)//DOWN
+                {
+                    QFile file(fileName);
+                    if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+                        return false;
 
-                         QFile file(fileName);
-                              if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                                  return false;
-
-                              QTextStream out(&file);
-                         out<<"# this data was written with APL@VORO"<<"\n";
-                         out<<"# example commands for visualizing with gnuplot:"<<"\n";
-                         out<<"# >plot set style data lines"<<"\n";
-                         out<<"# >plot set contour base"<<"\n";
-                         out<<"# >plot set surface"<<"\n";
-                         out<<"# >plot set dgrid3d 60,50,1"<<"\n";
-                         out<<"# >plot show contour"<<"\n";
-                         out<<"# >plot set surface"<<"\n";
-                         out<<"# >plot set pm3d"<<"\n";
-                         out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
-                         if(checkallMol->isChecked())
-                           {
-                              numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
-                           }
-                         for (int i = 0 ;i < numbers.size(); i++)
-                         {
-                             if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
-                               {
-                           double X= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
-                           double Y= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
+                    QTextStream out(&file);
+                    out<<"# this data was written with APL@VORO"<<"\n";
+                    out<<"# example commands for visualizing with gnuplot:"<<"\n";
+                    out<<"# >plot set style data lines"<<"\n";
+                    out<<"# >plot set contour base"<<"\n";
+                    out<<"# >plot set surface"<<"\n";
+                    out<<"# >plot set dgrid3d 60,50,1"<<"\n";
+                    out<<"# >plot show contour"<<"\n";
+                    out<<"# >plot set surface"<<"\n";
+                    out<<"# >plot set pm3d"<<"\n";
+                    out<<"# X"<<"   "<<"Y"<<"   "<<"Z"<<"\n";
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.keys();
+                    for (int i = 0 ;i < numbers.size(); i++)
+                    {
+                        if(mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.find(numbers[i]) != mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside.end())
+                        {
+                            double X= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getX();
+                            double Y= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getY();
                             double area= mycore->framemembrans[beginframe->currentIndex()].leaflets["downside"]->QHside[numbers[i]].getThick();
-                             out<<X<<"   "<<Y<<"   "<<area<<"\n";
-                             }
-                         }
-                          file.close();
-                          return true;
-                     }
+                            out<<X<<"   "<<Y<<"   "<<area<<"\n";
+                        }
+                    }
+                    file.close();
+                    return true;
+                }
+            }
+        }
+        else if(beginframe->currentIndex() < endframe->currentIndex())
+        {
+            QString fp = QDir::homePath();
+            fp += "/untitled.xvg";
+            fileName = QFileDialog::getSaveFileName(this, tr("Save File"), fp, tr("gracefiles (*.xvg)"));
+            QFile file(fileName);
+            if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
+                return false;
 
-         }
-     }
-
-    else if(beginframe->currentIndex() < endframe->currentIndex())
-    {
-        QString fp = QDir::homePath();
-        fp += "/untitled.xvg";
-        fileName = QFileDialog::getSaveFileName(this, tr("Save File"),
-                                              fp,
-                                              tr("gracefiles (*.xvg)"));
-                  QFile file(fileName);
-                       if (!file.open(QIODevice::WriteOnly | QIODevice::Text))
-                           return false;
-
-                       QTextStream out(&file);
-                       out << "@type xy " <<"\n";
-                       out << "@xaxis  label \"Time (ps)\""<<"\n";
-                       out << "@yaxis  label \"Distance (\\c\\E\\C)\""<<"\n";
-                  for (int i = beginframe->currentIndex() ; i < endframe->currentIndex(); i++)
-                  {
-
-                      if(side->currentIndex()==0)//UP
-                      {
-                          if(checkallMol->isChecked())
-                            {
-                               numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
-                            }
-                          int div = numbers.size();
-                          double myarea =0;
-                          double time = 0;
-                          for (int j = 0 ; j < div; j++)
-                          { if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
-                              {
-                              myarea += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getThick();
-                              time = mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getTime();
-                              }
-                          }
-                          out <<time <<"   "<<myarea/div<<"\n";
-
-                      }
-                      if(side->currentIndex()==1)//DOWN
-                      {
-                          if(checkallMol->isChecked())
-                            {
-                               numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
-                            }
-                          int div = numbers.size();
-                          double myarea =0;
-                          double time = 0;
-                          for (int j = 0 ; j < div; j++)
-                          {
-                              if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
-                                {
-                              myarea += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getThick();
-                              time = mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getTime();
-                              }
-                          }
-                          out <<time<<"   "<<myarea/div<<"\n";
-                      }
-
-                  }
-                  file.close();
-                  return true;
-
-      }
-
+            QTextStream out(&file);
+            out << "@type xy " <<"\n";
+            out << "@xaxis  label \"Time (ps)\""<<"\n";
+            out << "@yaxis  label \"Distance (\\c\\E\\C)\""<<"\n";
+            for (int i = beginframe->currentIndex() ; i < endframe->currentIndex(); i++)
+            {
+                if(side->currentIndex()==0)//UP
+                {
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[i].leaflets["upside"]->QHside.keys();
+                    int div = numbers.size();
+                    double myarea =0;
+                    double time = mycore->framemembrans[i].time;
+                    for (int j = 0 ; j < div; j++)
+                    {
+                        if(mycore->framemembrans[i].leaflets["upside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["upside"]->QHside.end())
+                            myarea += mycore->framemembrans[i].leaflets["upside"]->QHside[numbers[j]].getThick();
+                    }
+                    out <<time <<"   "<<myarea/div<<"\n";
+                }
+                if(side->currentIndex()==1)//DOWN
+                {
+                    if(checkallMol->isChecked())
+                        numbers = mycore->framemembrans[i].leaflets["downside"]->QHside.keys();
+                    int div = numbers.size();
+                    double myarea =0;
+                    double time = mycore->framemembrans[i].time;
+                    for (int j = 0 ; j < div; j++)
+                    {
+                        if(mycore->framemembrans[i].leaflets["downside"]->QHside.find(numbers[j]) != mycore->framemembrans[i].leaflets["downside"]->QHside.end())
+                            myarea += mycore->framemembrans[i].leaflets["downside"]->QHside[numbers[j]].getThick();
+                    }
+                    out <<time<<"   "<<myarea/div<<"\n";
+                }
+            }
+            file.close();
+            return true;
+        }
     }
-  return true;
+    return true;
 }
-
-
-
 
 
 void Plottingexporter::closeit()
 {
    close();
 }
+
 
 void Plottingexporter::setFrames(int current, int max)
 {
@@ -1122,7 +897,6 @@ void Plottingexporter::setFrames(int current, int max)
     endframe->setCurrentIndex(MaxFramenum);
     if(MaxFramenum == 0)
     {
-
         selectFrames->setCheckState(Qt::Checked);
         allFrames->setDisabled(true);
         beginframe->setDisabled(true);
@@ -1131,13 +905,13 @@ void Plottingexporter::setFrames(int current, int max)
         SingleAreaY->setEnabled(true);
         SingleAreaXY->setEnabled(true);
 
-    }else
+    }
+    else
     {
         SingleAreaX->setDisabled(true);
         SingleAreaY->setDisabled(true);
         SingleAreaXY->setDisabled(true);
     }
-
 }
 
 
@@ -1187,9 +961,7 @@ void Plottingexporter::checkallToggled()
 {
     checkselectMol->blockSignals(true);
     if(checkallMol->isChecked())
-    {
         checkselectMol->setCheckState(Qt::Unchecked);
-    }
      checkselectMol->blockSignals(false);
 }
 
@@ -1198,9 +970,7 @@ void Plottingexporter::checkselectToggled()
 {
     checkallMol->blockSignals(true);
     if(checkselectMol->isChecked())
-    {
-       checkallMol->setCheckState(Qt::Unchecked);
-    }
+        checkallMol->setCheckState(Qt::Unchecked);
      checkallMol->blockSignals(false);
 }
 
@@ -1209,9 +979,7 @@ void Plottingexporter::checkAreaToggled()
 {
     checkThick->blockSignals(true);
     if(checkArea->isChecked())
-    {
-       checkThick->setCheckState(Qt::Unchecked);
-    }
+        checkThick->setCheckState(Qt::Unchecked);
      checkThick->blockSignals(false);
 }
 
@@ -1220,9 +988,7 @@ void Plottingexporter::checkThickToggled()
 {
     checkArea->blockSignals(true);
     if(checkThick->isChecked())
-    {
-       checkArea->setCheckState(Qt::Unchecked);
-    }
+        checkArea->setCheckState(Qt::Unchecked);
     checkArea->blockSignals(false);
 }
 
@@ -1243,17 +1009,16 @@ void Plottingexporter::allFramesToggled()
         beginframe->setDisabled(false);
         endframe->setDisabled(false);
     }
-
-selectFrames->blockSignals(false);
+    selectFrames->blockSignals(false);
 }
 
 
 void Plottingexporter::selectFramesToggled()
 {
-
     allFrames->blockSignals(true);
     if(selectFrames->isChecked())
-    {   allFrames->setCheckState(Qt::Unchecked);
+    {
+        allFrames->setCheckState(Qt::Unchecked);
         beginframe->setDisabled(false);
         endframe->setDisabled(false);
     }
@@ -1262,11 +1027,8 @@ void Plottingexporter::selectFramesToggled()
         allFrames->setCheckState(Qt::Checked);
         beginframe->setDisabled(true);
         endframe->setDisabled(true);
-
-
     }
-
-allFrames->blockSignals(false);
+    allFrames->blockSignals(false);
 }
 
 
@@ -1283,7 +1045,6 @@ void Plottingexporter::beginFrameChanged()
     }
     if(beginframe->currentIndex() == endframe->currentIndex())
     {
-
         SingleAreaX->blockSignals(true);
         SingleAreaY->blockSignals(true);
         SingleAreaXY->blockSignals(true);
@@ -1302,7 +1063,6 @@ void Plottingexporter::beginFrameChanged()
     }
     if(beginframe->currentIndex() < endframe->currentIndex())
     {
-
         SingleAreaX->blockSignals(true);
         SingleAreaY->blockSignals(true);
         SingleAreaXY->blockSignals(true);
@@ -1335,7 +1095,6 @@ void Plottingexporter::endFrameChanged()
     }
     if(beginframe->currentIndex() == endframe->currentIndex())
     {
-
         SingleAreaX->blockSignals(true);
         SingleAreaY->blockSignals(true);
         SingleAreaXY->blockSignals(true);
@@ -1354,7 +1113,6 @@ void Plottingexporter::endFrameChanged()
     }
     if(beginframe->currentIndex() < endframe->currentIndex())
     {
-
         SingleAreaX->blockSignals(true);
         SingleAreaY->blockSignals(true);
         SingleAreaXY->blockSignals(true);

@@ -99,11 +99,11 @@ viewPreferences::viewPreferences(graphViewer &view_1,
     editlayout->addLayout(buttonslayout);
 
     QStringList minlist;
-    minlist.append("localmin");
     minlist.append("globalmin");
+    minlist.append("localmin");
     QStringList maxlist;
-    maxlist.append("localmax");
     maxlist.append("globalmax");
+    maxlist.append("localmax");
 
     Upminthick = new QComboBox;
     Upminthick->addItems(minlist);
@@ -250,7 +250,10 @@ void viewPreferences::changegridsize()
 void viewPreferences::changemargins()
 {
     view1->blockSignals(true);
-    emit setglobals(Upminarea->currentIndex(),Upmaxarea->currentIndex(),Upminthick->currentIndex(),Upmaxthick->currentIndex());
+    emit setglobals(Upminarea->currentIndex(),
+                    Upmaxarea->currentIndex(),
+                    Upminthick->currentIndex(),
+                    Upmaxthick->currentIndex());
     emit needredraw(coloringmethod);
     view1->blockSignals(false);
 }

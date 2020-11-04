@@ -12,7 +12,6 @@
 #include "gui/datamodels/treecellmodell.h"
 #include "gui/graphicobjects/legend.h"
 #include "gui/criterionwidget.h"
-#include "io/xml/writesavexml.h"
 #include "frameprinterwidget.h"
 
 

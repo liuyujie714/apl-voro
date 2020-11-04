@@ -100,10 +100,7 @@ public:
     std::string gracepath;
 
     void getAtoms();
-//    void makeWorkingSet(std::vector<Atom> *atomnames,
-//                        double maxX,
-//                        double maxY,
-//                        double maxZ);
+
     void fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem);
     void makeWorkingSetTrr(std::vector<Atom> *atomnames,
                            double _maxX,

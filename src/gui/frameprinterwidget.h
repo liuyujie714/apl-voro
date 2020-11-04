@@ -9,8 +9,7 @@
 
 class FramePrinterWidget :public QWidget
 {
-        Q_OBJECT
-
+    Q_OBJECT
 public:
     FramePrinterWidget(QWidget *parent = 0);
     void populate(QStringList *_list,int maxframe, int currentframe, QHash<QString,Critall > *_criterias,QList<int> *numbers, core *_vcore,int side);
@@ -27,15 +26,12 @@ private:
     QList<int> *current;
     QHash<QString,Critall > *criterias;
     QXmlStreamWriter xmlw;
+
+    QString leaflet;
 private slots:
-
-
     void okaypressed();
-
     void browsepressed();
-
     void cancelpressed();
-
     void currentselected();
 };
 

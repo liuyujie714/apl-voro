@@ -42,18 +42,15 @@
  */
 struct Criterion
 {
-
     bool isnot; /*!<  True if the criteria shoud be negated */
     bool name, area, neighb, thick, select;  /*!< Identifier which kind of criterias schould be matched */
     QString resname; /*!<  residue name (Atom.getresname()) that should be matched */
     double d_val;  /*!< Thickness or area that shoud be matched */
     int intval;  /*!< number of neighbors that should be matched */
     bool boolval;
-
-    Criterion() : isnot(false), name(false), area(false), neighb(false), thick(false), select(false)
-            {
-            }
+    Criterion() : isnot(false), name(false), area(false), neighb(false), thick(false), select(false){}
 };
+
 /*!
  \brief  This structure is helper structure for queries made in the Voronoi views.
 
@@ -78,7 +75,6 @@ struct PBCA
 };
 
 /*!
- *
   \brief This class stores all information available for an atom.
  */
 class Atom
@@ -108,9 +104,7 @@ public:
         stream << c.thick;
         stream << c.atomnumber;
         stream << c.molnumber;
-        stream << c.time;
         stream << c.side;
-        //stream << c.neighbours;
         stream << c.poly;
         return stream;
     }
@@ -133,7 +127,6 @@ public:
         stream >> c.thick;
         stream >> c.atomnumber;
         stream >> c.molnumber;
-        stream >> c.time;
         stream >> c.side;
         stream >> c.poly;
         return stream;
@@ -189,23 +182,6 @@ public:
      \param a
     */
     void setZ(const double &a);
-
-
-     /*!
-      \brief get the time (ps) of the atom.
-
-      \return double
-     */
-     double getTime() const;
-
-
-    /*!
-     \brief set the time (ps) of the atom.
-
-     \param t
-    */
-    void setTime(const double &t);
-
 
     /*!
      \brief get the area value (nm^2) of the atom.
@@ -436,22 +412,23 @@ public:
       void setpreselect(bool a);
 
 private:
-    double vdw; /*!< Van der Waals radius of this atom */
-    double area;  /*!< the calculated area of this Atom */
-    QString name;  /*!< Name  (C, P, N, ....)  */
-    QString resname;  /*!< Name of the molecule this Atom belongs to */
-    QString proteinName; /*!< The name of the protein this atom belpongs to. (If the Atom is part of a protein) */
     float x;  /*!< X Position */
     float y;  /*!< Y Position */
     float z;  /*!< Z Poition */
-    int atomnumber;  /*!< The number of this atom as it appears in the PDB file */
-    int molnumber; /*!< The moleculen number of this atom as it appears in the PDB file */
-    float time; /*!< The timestamp for this atom as appeared in the trajectory */
+    QVector< QPointF > poly; /*!< the Polygon/Voronoi cell created for this atom */
     double thick;  /*!< The calculated thickness */
     int side; /*!< 0 = bottom, 1 = top */
-    QVector< QPointF > poly; /*!< the Polygon/Voronoi cell created for this atom */
+    double area;  /*!< the calculated area of this Atom */
+
+
+    int atomnumber;  /*!< The number of this atom as it appears in the PDB file */
+    int molnumber; /*!< The moleculen number of this atom as it appears in the PDB file */
     int id;  /*!< TODO */
     bool prot; /*!< TODO */
+    double vdw; /*!< Van der Waals radius of this atom */
+    QString name;  /*!< Name  (C, P, N, ....)  */
+    QString resname;  /*!< Name of the molecule this Atom belongs to */
+    QString proteinName; /*!< The name of the protein this atom belpongs to. (If the Atom is part of a protein) */
 
 
     /*!

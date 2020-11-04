@@ -20,7 +20,6 @@
 #include "data/setup_parameters.hpp"
 #include "data/selection.hpp"
 
-#include "io/xml/writesavexml.h"
 #include "io/apl/aplreadwrite.hpp"
 #include "gui/indextree.h"
 #include "gui/membranehandlerwidget.hpp"

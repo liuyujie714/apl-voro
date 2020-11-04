@@ -273,7 +273,11 @@ bool Pdbreader::known(std::vector<Molecule> &list,Molecule &m)
 }
 
 
-void Pdbreader::getIndexedProtein(QString protein, QList<int> numbers , QHash<int, Atom> &atomlist, const QHash<QString, double> &vdwradii)
+void Pdbreader::getIndexedProtein(QString protein,
+                                  QList<int> numbers,
+
+                                  QHash<int, Atom> &atomlist,
+                                  const QHash<QString, double> &vdwradii)
 {
     QFile file(path);
     int atomnumber = 0;
@@ -312,7 +316,6 @@ void Pdbreader::getIndexedProtein(QString protein, QList<int> numbers , QHash<in
                 na.setNumber(atomnumber);
                 na.setResname(rname);
                 na.setResNumber(molnumber);// = molnumber;
-                na.setTime(0.0);//time = 0.0;
                 na.setThick(100.0);//thick = 100.0;
                 //na.id = id;
                 atomlist.insert(atomnumber,na);
@@ -367,7 +370,6 @@ void Pdbreader::getProtein(QStringList proteins,
                 na.setNumber(atomnumber);
                 na.setResname(rname);
                 na.setResNumber(molnumber);
-                na.setTime(0.0);
                 na.setThick(100.0);
 
                 if(molnumber == mymolnumber)
@@ -444,7 +446,6 @@ void Pdbreader::getResidues(std::vector<Atom> &atoms,
                 na.setNumber(atomnumber);
                 na.setResname(residuename);
                 na.setResNumber(molnumber);
-                na.setTime(0.0);
                 na.setThick(100.0);
 
                 if(molnumber == mymolnumber)

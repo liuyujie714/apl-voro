@@ -7,57 +7,27 @@
 #include <QTreeWidget>
 #include <QColorDialog>
 
-/*!
- \brief
 
-*/
 class customtree : public QTreeWidget
 {
      Q_OBJECT
 
 public:
+    customtree(QWidget*);
+    QMenu *menu;
+    QAction *coloract;
+    void mousePressEvent(QMouseEvent *event);
+    void mouseDoubleClickEvent(QMouseEvent *event);
+    QList<QTreeWidgetItem*> allitems();
+    QStringList residues;
 
-/*!
- \brief
+private:
+    bool ctrl, shift;
+    void keyPressEvent(QKeyEvent *event);
+    void keyReleaseEvent(QKeyEvent *event);
 
- \param
-*/
-        customtree(QWidget*);
-        QMenu *menu; /*!< TODO */
-        QAction *coloract;/*!< TODO */
-
-        /*!
-         \brief
-
-         \param event
-        */
-        void mousePressEvent(QMouseEvent *event);
-
-
-        /*!
-         \brief
-
-         \param event
-        */
-        void mouseDoubleClickEvent(QMouseEvent *event);
-
-        /*!
-         \brief
-
-         \return QList<QTreeWidgetItem *>
-        */
-        QList<QTreeWidgetItem*> allitems();
-        QStringList residues; /**< TODO */ /*!< TODO */
 signals:
-
-    /*!
-     \brief
-
-    */
     void showItemMenu();
-
-
-
 };
 
 #endif // CUSTOMTREE_H

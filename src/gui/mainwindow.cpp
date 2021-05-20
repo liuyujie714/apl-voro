@@ -23,7 +23,7 @@
 
 MainWindow::MainWindow()
 {
-    setWindowTitle("APL@Voro Version 3.2.0 Beta");
+    setWindowTitle("APL@Voro Version 3.2.2");
 
     framenum = 0;
     next_memID = 0;
@@ -119,11 +119,9 @@ void MainWindow::setupProject()
 void MainWindow::create_project(setup_parameters setup_params)
 {
     coreHashList.insert(next_memID, new core(setup_params));
-//    Simulation test_sim(setup_params);
     int size = coreHashList[next_memID]->framemembrans.size();
     framenum = size - 1;
 
-    //new Simulation(391, 2000);
 
     if(framenum >= 1)
     {
@@ -141,8 +139,7 @@ void MainWindow::create_project(setup_parameters setup_params)
     controller->framechooser->setMaximum(framenum);
     controller->frameSlider->blockSignals(false);
     controller-> framechooser->blockSignals(false);
-    QPoint P = pos();
-    move(P.rx() + 2, P.ry() + 2);
+
 
 
     QListWidgetItem *new_list_item = new QListWidgetItem(openMembranesList);
@@ -210,8 +207,11 @@ void MainWindow::clear()
 
 void MainWindow::setColoringMethod()
 {
-    for (int i = 0; i < VoronoiList.length(); i++)
-        VoronoiList[i]->update(controller->getValue(), controller->maxframes);
+    for (int i = 0; i < voro_dock_list.length(); i++)
+    {
+//        VoronoiList[i]->update(controller->getValue(), controller->maxframes);
+        voro_dock_list[i]->update(controller->getValue(), controller->maxframes);
+    }
     for (int i = 0; i < PlotList.length(); i++)
         PlotList[i]->set_marker(controller->getValue());
 }
@@ -387,7 +387,23 @@ void MainWindow::aboutdialog()
 
 void MainWindow::show_voronoi_view(unsigned int memID)
 {
-    Voronoiview *new_voronoi_view = new Voronoiview(memID,
+//    Voronoiview *new_voronoi_view = new Voronoiview(memID,
+//                                                    next_voronoi_view_id,
+//                                                    &coreHashList,
+//                                                    "Voronoi-View " + coreHashList[memID]->name(),
+//                                                    controller->getValue(),
+//                                                    controller->maxframes);
+//    selections[next_voronoi_view_id] = new selection();
+//    selections[next_voronoi_view_id]->mem_id = memID;
+//    selections[next_voronoi_view_id]->view_id = next_voronoi_view_id;
+//    selections[next_voronoi_view_id]->leaflet = new_voronoi_view->active_leaflet();
+//    connect(new_voronoi_view, SIGNAL(selection_changed(unsigned int)), this, SLOT(update_selections(unsigned int)));
+//    central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_voronoi_view);
+//    VoronoiList.append(new_voronoi_view);
+//    next_voronoi_view_id++;
+
+
+    VoronoiDock *new_voronoi_view = new VoronoiDock(memID,
                                                     next_voronoi_view_id,
                                                     &coreHashList,
                                                     "Voronoi-View " + coreHashList[memID]->name(),
@@ -397,9 +413,9 @@ void MainWindow::show_voronoi_view(unsigned int memID)
     selections[next_voronoi_view_id]->mem_id = memID;
     selections[next_voronoi_view_id]->view_id = next_voronoi_view_id;
     selections[next_voronoi_view_id]->leaflet = new_voronoi_view->active_leaflet();
-    connect(new_voronoi_view, SIGNAL(selection_changed(unsigned int)), this, SLOT(update_selections(unsigned int)));
+//    connect(new_voronoi_view, SIGNAL(selection_changed(unsigned int)), this, SLOT(update_selections(unsigned int)));
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_voronoi_view);
-    VoronoiList.append(new_voronoi_view);
+    voro_dock_list.append(new_voronoi_view);
     next_voronoi_view_id++;
 }
 
@@ -494,4 +510,5 @@ void MainWindow::controller_span_update()
     controller->frameSlider->setMaximum(max_span);
     controller->framechooser->setMaximum(max_span);
     controller->maxframes = max_span;
+    this->setColoringMethod();
 }

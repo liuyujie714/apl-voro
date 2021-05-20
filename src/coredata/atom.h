@@ -32,6 +32,7 @@
 #include <iostream>
 #include <QDataStream>
 #include <QVector3D>
+#include "data/atom_meta.hpp"
 
 
 
@@ -82,334 +83,90 @@ class Atom
 
 public:
     Atom();
-    Atom(const double &a,const double &b);
-    Atom(const float &a,const float &b);
+    Atom(const double &x_coord,const double &y_coord);
+    Atom(double x_coord, double y_coord, double z_coord, QString atom_name, int atom_number, int mol_number, QString resname);
+    Atom(const float &x_coord,const float &y_coord);
     ~Atom();
-
-    /*!
-     \brief   operator used to store atom in a binary file.
-     \param stream
-     \param c
-     \return QDataStream &operator
-    */
-    friend QDataStream &operator<<(QDataStream &stream, const Atom &c)
-    {
-        stream <<c.id;
-        stream << c.area;
-        stream << c.name;
-        stream<< c.resname;
-        stream << c.x;
-        stream << c.y;
-        stream << c.z;
-        stream << c.thick;
-        stream << c.atomnumber;
-        stream << c.molnumber;
-        stream << c.side;
-        stream << c.poly;
-        return stream;
-    }
-
-    /*!
-      \brief operator used to read atom from a binary file.
-      \param stream
-      \param c
-      \return QDataStream &operator
-     */
-
-    friend QDataStream &operator>>(QDataStream &stream, Atom &c)
-    {   stream >> c.id;
-        stream >> c.area;
-        stream >> c.name;
-        stream >> c.resname;
-        stream >> c.x;
-        stream >> c.y;
-        stream >> c.z;
-        stream >> c.thick;
-        stream >> c.atomnumber;
-        stream >> c.molnumber;
-        stream >> c.side;
-        stream >> c.poly;
-        return stream;
-    }
 
 
     QVector3D position() {return QVector3D(x, y, z);}
 
 
-    /*!
-     \brief get x value (Coordinate) of the atom.
-
-     \return double
-    */
     double getX() const;
-
-
-    /*!
-     \brief set x value (Coordinate) of the atom.
-
-     \param a
-    */
-    void setX(const double &a);
-
-
-     /*!
-      \brief get y value (Coordinate) of the atom.
-
-      \return double
-     */
-     double getY() const;
-
-
-    /*!
-     \brief set y value (Coordinate) of the atom.
-
-     \param a
-    */
-    void setY(const double &a);
-
-
-     /*!
-      \brief get z value (Coordinate) of the atom.
-
-      \return double
-     */
-     double getZ() const;
-
-
-    /*!
-     \brief set z value (Coordinate) of the atom.
-
-     \param a
-    */
-    void setZ(const double &a);
-
-    /*!
-     \brief get the area value (nm^2) of the atom.
-
-     \return double
-    */
+    void setX(const float &a);
+    double getY() const;
+    void setY(const float &a);
+    double getZ() const;
+    void setZ(const float &a);
     double getArea() const;
-
-
-    /*!
-     \brief set the area value (nm^2) of the atom.
-
-     \param t
-    */
     void setArea(const double &t);
-
-
-     /*!
-      \brief get the van der Waals radius (nm) of the atom.
-
-      \return double
-     */
-     double getVdw() const;
-
-     /*!
-      \brief sets the van der Waals radius (nm) of the atom.
-
-      \return double
-     */
-    void setVdw(const double &t);
-
-
-     /*!
-      \brief get the local thickness (nm) of the atom.
-
-      \return double
-     */
-     double getThick() const;
-
-
-    /*!
-     \brief sets the local thickness (nm) of the atom.
-
-     \param t
-    */
+    double getThick() const;
     void setThick(const double &t);
-
-
-    /*!
-     \brief get the residue name of the atom.
-
-     \return const QString
-    */
-    const QString &getResname() const;
-
-
-   /*!
-    \brief sets the residue name of the atom.
-
-    \param _resname
-   */
-   void setResname(const QString &_resname);
-
-
-   /*!
-    \brief get the number of the atom.
-
-    \return int
-   */
-   int getNumber() const;
-
-
-    /*!
-     \brief set the number of the atom.
-
-     \param a
-    */
+    int getNumber() const;
     void setNumber(const int &a);
+    int getSide() const;
+    void setSide(const int &a);
+    const  QVector<QPointF> &getVcell()const;
+    void setVcell(const QVector< QPointF > &_cell);
+    int getNeighbors() const;
 
 
-
-  /*!
-   \brief get the side of the lipid the atom belongs to.
-
-   \return int
-  */
-  int getSide() const;
-
-
-   /*!
-    \brief set the side of the lipid the atom belongs to.
-
-    \param a
-   */
-   void setSide(const int &a);
-
-
-   /*!
-    \brief get the residue number of the atom.
-
-    \return int
-   */
-   int getResNumber() const;
-
-
-    /*!
-     \brief set the residue number of the atom.
-
-     \param a
-    */
+    double getVdw() const;
+    void setVdw(const double &t);
+    const QString &getResname() const;
+    void setResname(const QString &_resname);
+    int getResNumber() const;
     void setResNumber(const int &a);
+    const QString &getName()const;
+    void setName(const QString &_name);
+    const bool &isProt()const;
+    void setProt(const bool &_protein);
+
+
 
 
     /*!
-     \brief get the name of the atom.
+     \brief  For Convenience
 
-     \return const QString
+     \param qpoly
     */
-    const QString &getName()const;
+    void makeQpolygon(QPolygonF &qpoly);
+
+    /*!
+     \brief used for debugging
+
+    */
+    void printAtom();
 
 
-     /*!
-      \brief set the name of the atom.
+    /*!
+     \brief  Will return true if this atom matches the given criterion
 
-      \param _name
-     */
-     void setName(const QString &_name);
+     \param crit
+     \return bool
+    */
+    bool matchCriterion(const Criterion crit);
 
+    /*!
+     \brief  Will return true if this atom matches ALL the given criteria.
 
-     /*!
-      \brief get the protein's name the atom belongs to.
+     \param critlist
+     \return bool
+    */
+    bool matchCriterion_list_all(const QList<Criterion> critlist);
 
-      \return const QString
-     */
-     const QString &getProteinName()const;
+    /*!
+     \brief Will return true if this atom matches ONE of the given criteria.
 
+     \param critlist
+     \return bool
+    */
+    bool matchCriterion_list_single(const QList<Criterion> critlist);
 
-      /*!
-       \brief set the protein's name the atom belongs to.
+    bool preselect;
+    void setpreselect(bool a);
 
-       \param _name
-      */
-      void setProteinName(const QString &_name);
-
-
-
-      /*!
-       \brief Is this Atom part of a protein? default no
-
-       \return const bool
-      */
-      const bool &isProt()const;
-
-
-       /*!
-        \brief If this atom is part of a protein setProt(true) must be called.
-
-        \param _protein
-       */
-       void setProt(const bool &_protein);
-
-
-
-       /*!
-        \brief the Voronoi Cell for this Atom
-
-        \return const QVector<QPointF>
-       */
-       const  QVector<QPointF> &getVcell()const;
-
-
-        /*!
-         \brief Set the Voronoi Cell for this Atom
-
-         \param _cell
-        */
-        void setVcell(const QVector< QPointF > &_cell);
-
-
-      /*!
-       \brief The Number of neighbors for this atom. The number of Edges of the Voronoi Cell
-
-       \return int
-      */
-      int getNeighbors() const;
-
-
-       /*!
-        \brief  For Convenience
-
-        \param qpoly
-       */
-       void makeQpolygon(QPolygonF &qpoly);
-
-
-      /*!
-       \brief used for debugging
-
-      */
-      void printAtom();
-
-
-      /*!
-       \brief  Will return true if this atom matches the given criterion
-
-       \param crit
-       \return bool
-      */
-      bool matchCriterion(const Criterion crit);
-
-      /*!
-       \brief  Will return true if this atom matches ALL the given criteria.
-
-       \param critlist
-       \return bool
-      */
-      bool matchCriterion_list_all(const QList<Criterion> critlist);
-
-      /*!
-       \brief Will return true if this atom matches ONE of the given criteria.
-
-       \param critlist
-       \return bool
-      */
-      bool matchCriterion_list_single(const QList<Criterion> critlist);
-
-      bool preselect;
-      void setpreselect(bool a);
+//    atom_meta *meta_info;
 
 private:
     float x;  /*!< X Position */
@@ -428,40 +185,11 @@ private:
     double vdw; /*!< Van der Waals radius of this atom */
     QString name;  /*!< Name  (C, P, N, ....)  */
     QString resname;  /*!< Name of the molecule this Atom belongs to */
-    QString proteinName; /*!< The name of the protein this atom belpongs to. (If the Atom is part of a protein) */
 
 
-    /*!
-     \brief
-
-     \param a
-    */
     void toQpoint(QPointF &a);
-
-
-    /*!
-     \brief
-
-    */
     void constructthepolygon();
-
-    /*!
-     \brief
-
-    */
     void polyArea();
-
-    /*!
-     \brief
-
-     \param a
-     \return double
-    */
     double distance(Atom &a);
-
-
-
-
-
 };
 #endif

@@ -40,6 +40,12 @@ Membran::Membran()
 }
 
 
+Membran::~Membran()
+{
+    leaflets.clear();
+}
+
+
 void Membran::makeVoronoi(int a, int mode, bool vdwcheck, double upright, double downright)
 {
     double X = this->maxX;
@@ -226,6 +232,8 @@ void Membran::calcThickness(int mode, Layer *upside, Layer *downside)
         if(dist >upside->Maxthick)
             upside->Maxthick=dist;
     }
+    upside->calculate_avg_thickness();
+    downside->calculate_avg_thickness();
 }
 
 

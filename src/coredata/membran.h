@@ -26,6 +26,9 @@
 #include "layer.h"
 #include <QDataStream>
 #include <cmath>
+#include <vector>
+
+using std::vector;
 
 
 class Membran
@@ -33,40 +36,22 @@ class Membran
 public:
 
     Membran();
-
-    friend QDataStream &operator<<(QDataStream &stream, const Membran &c)
-    {
-        stream << *(c.leaflets["upside"]) << *(c.leaflets["downside"])<<c.maxX<<c.maxY<<c.maxZ;
-        return stream;
-    }
-
-    friend QDataStream &operator>>(QDataStream &stream,Membran &c)
-    {
-        stream >> *(c.leaflets["upside"]) >> *(c.leaflets["downside"])>>c.maxX>>c.maxY>>c.maxZ;
-        return stream;
-    }
-
-    void addSites(std::vector<Atom> alist, int &a);
-
-    void makeVoronoi(int a,int mode, bool vdwcheck, double upright, double downright);
-
-    void calcThickness(int mode, Layer *upside, Layer *downside);
-
-    void calcLayerThickness(int mode, Layer *layer_1, Layer *layer_2, bool up);
-
-    double BinPolygonsOfA(Atom *a, Atom *b);
-
-    void calculate3dplots();
-
-    Layer& getUP();
-
-    Layer& getDOWN();
+    ~Membran();
 
     QHash<QString, Layer*> leaflets;
-    QHash<QString, QHash<int, Atom> >protein;  /*!< TODO */
-    double maxX,maxY,maxZ; /*!< TODO */
+    QHash<QString, QHash<int, Atom>> protein;
+    double maxX, maxY, maxZ;
+    int framenr;
+    double time;
+    vector<float> polynomial;
 
-    int framenr;  /*!< TODO */
-    double time;  /*!< TODO */
+    void addSites(std::vector<Atom> alist, int &a);
+    void makeVoronoi(int a,int mode, bool vdwcheck, double upright, double downright);
+    void calcThickness(int mode, Layer *upside, Layer *downside);
+    void calcLayerThickness(int mode, Layer *layer_1, Layer *layer_2, bool up);
+    double BinPolygonsOfA(Atom *a, Atom *b);
+    void calculate3dplots();
+    Layer& getUP();
+    Layer& getDOWN();
 };
 #endif

@@ -68,6 +68,7 @@ PlottingMenueWindow::PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_l
     connect(ChooseUpsideFile, SIGNAL(clicked()), this, SLOT(chooseDir()));
     connect(closeB, SIGNAL(clicked()), this, SLOT(closeit()));
     connect(leaflet, SIGNAL(currentIndexChanged(QString)), this, SLOT(sideChosen(QString)));
+    connect(project, SIGNAL(currentIndexChanged(int)), this, SLOT(change_project()));
 }
 
 

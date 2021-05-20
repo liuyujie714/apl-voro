@@ -39,7 +39,7 @@
 
 bool compQPointFforSort(const QPointF &s1, const QPointF &s2)
  {
-     return (s1==s2);
+    return (s1==s2);
  }
 Atom::Atom()
 {
@@ -49,28 +49,44 @@ Atom::Atom()
     id = 0;
 }
 
-Atom::~Atom(){}
 
-Atom::Atom(const float &a, const float &b)
+Atom::Atom(double x_coord, double y_coord, double z_coord, QString atom_name, int atom_number, int mol_number, QString resname)
 {
-    id = 0;
-    x = a;
-    y = b;
-    area = 0.0;
-    thick =0.0;
-    prot = false;
-    preselect=false;
+    x = float(x_coord);
+    y = float(y_coord);
+    z = float(z_coord);
+    name = atom_name;
+    atomnumber = atom_number;
+    molnumber = mol_number;
+    this->resname = resname;
 }
 
-Atom::Atom(const double &a, const double &b)
+
+Atom::~Atom()
+{
+
+}
+
+Atom::Atom(const float &x_coord, const float &y_coord)
 {
     id = 0;
-    x = float(a);
-    y = float(b);
+    x = x_coord;
+    y = y_coord;
     area = 0.0;
-    thick =0.0;
+    thick = 0.0;
     prot = false;
-    preselect=false;
+    preselect = false;
+}
+
+Atom::Atom(const double &x_coord, const double &y_coord)
+{
+    id = 0;
+    x = float(x_coord);
+    y = float(y_coord);
+    area = 0.0;
+    thick = 0.0;
+    prot = false;
+    preselect = false;
 }
 
 double Atom::getX() const
@@ -87,50 +103,20 @@ double Atom::getZ() const
 {
     return z;
 }
-void Atom::setX(const double &a)
+void Atom::setX(const float &a)
 {
-    x = float(a);
+    x = a;
 };
 
-void Atom::setY(const double &a)
+void Atom::setY(const float &a)
 {
-    y = float(a);
+    y = a;
 };
 
 
-void Atom::setZ(const double &a)
+void Atom::setZ(const float &a)
 {
-    z = float(a);
-}
-
-void Atom::setNumber(const int &a)
-{
-    atomnumber = a;
-}
-
-int Atom::getNumber() const
-{
-    return atomnumber;
-}
-
-void Atom::setResNumber(const int &a)
-{
-    molnumber = a;
-}
-
-int Atom::getResNumber() const
-{
-    return molnumber;
-}
-
-
-double Atom::getVdw() const
-{
-    return vdw;
-}
-void Atom::setVdw(const double &a)
-{
-    vdw = a;
+    z = a;
 }
 
 double Atom::getArea() const
@@ -150,61 +136,74 @@ void Atom::setThick(const double &a)
     thick = a;
 }
 
-void Atom::setName(const QString &_name)
+
+
+int Atom::getNumber() const
 {
- name = _name;
+    return atomnumber;
+//    return meta_info->atom_number;
 }
 
-
-void Atom::setProteinName(const QString &_resname)
+int Atom::getResNumber() const
 {
-    proteinName = _resname;
+    return molnumber;
+//    return meta_info->molnumber;
 }
 
-
-const QString &Atom::getProteinName() const
+double Atom::getVdw() const
 {
-    return proteinName;
-};
-
-
-void Atom::setResname(const QString &_resname)
-{
-
-    resname = _resname;
-
-
+    return vdw;
+//    return double(meta_info->vdw);
 }
-
 
 const QString &Atom::getName() const
 {
     return name;
+//    return meta_info->name;
 };
 
 const QString &Atom::getResname() const
 {
   return resname;
+//    return meta_info->resname;
 }
 
-
-/*!
- * Getter function:
- * returns true if atom is part of a protein.
- */
 const bool &Atom::isProt()const
 {
     return prot;
+//    return meta_info->prot;
 }
 
-/*!
- * Setter function:
- * sets if the atom is part of a protein.
- */
- void Atom::setProt(const bool &_protein)
- {
-     prot = _protein;
- }
+
+
+
+// MARKED FOR DELETION
+void Atom::setResNumber(const int &a)
+{
+    molnumber = a;
+}
+void Atom::setVdw(const double &a)
+{
+    vdw = a;
+}
+void Atom::setNumber(const int &a)
+{
+    atomnumber = a;
+}
+void Atom::setName(const QString &_name)
+{
+ name = _name;
+}
+void Atom::setResname(const QString &_resname)
+{
+    resname = _resname;
+}
+void Atom::setProt(const bool &_protein)
+{
+    prot = _protein;
+}
+
+
 
  /*!
   * Getter function:

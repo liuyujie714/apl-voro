@@ -11,11 +11,11 @@
 #include "gui/propertywindow.h"
 
 #include "gui/projectwidget.h"
-#include "gui/preferences.h"
 #include "gui/selectiontree.h"
 #include "gui/plot2d/plot2dwindow.h"
 #include "gui/customtree.h"
 #include "gui/voronoiview.h"
+#include "gui/voronoidock.hpp"
 #include "gui/controllerwidget.h"
 #include "data/setup_parameters.hpp"
 #include "data/selection.hpp"
@@ -24,7 +24,6 @@
 #include "gui/indextree.h"
 #include "gui/membranehandlerwidget.hpp"
 
-#include "data/simulation.hpp"
 
 QT_FORWARD_DECLARE_CLASS(QGraphicsView)
 QT_FORWARD_DECLARE_CLASS(QGraphicsScene)
@@ -74,6 +73,7 @@ private:
     QHash<unsigned int, core*> coreHashList;
 
     QList<Voronoiview*> VoronoiList; // List handling all voronoi views.
+    QList<VoronoiDock*> voro_dock_list;
     QList<Tableviewer*> TableList;
     QList<Plot2DWindow*> PlotList;
     QList<PropertyWindow*> properties_list;
@@ -94,7 +94,6 @@ private slots:
     void show_properties(unsigned int memID);
     void close_project(unsigned int mem_id, MembraneHandlerWidget *mhw);
     void update_selections(unsigned int view_id);
-//    void read_selection_file();
     void aboutdialog();
     void setupProject();
     void LoadSaved();

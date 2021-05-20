@@ -26,6 +26,8 @@
 #ifndef Molecule_h
 #define Molecule_h 1
 
+using namespace std;
+
 /*!
  \brief
 
@@ -54,6 +56,7 @@ public:
     virtual Atom& getAtom(int n);
     virtual Atom& getFirst();
     virtual Atom& getLast();
-    int detectSide();
+    bool detectSide();
+    vector<float> ref_pos();
 };
 #endif

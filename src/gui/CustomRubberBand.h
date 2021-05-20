@@ -7,55 +7,16 @@
 #include <QGraphicsItem>
 
 
-/*!
- \brief
-
-*/
 class CustomRubberBand : public QGraphicsItem
 {
 public:
-
-/*!
- \brief
-
- \param shapestyle
- \param orig
- \param size
-*/
-CustomRubberBand(int shapestyle,QPoint orig, QPoint size);
-
-/*!
- \brief
-
- \return QPainterPath
-*/
-QPainterPath shape() const;
-
-/*!
- \brief
-
- \return QRectF
-*/
-QRectF boundingRect() const;
-
-/*!
- \brief
-
- \param painter
- \param item
- \param widget
-*/
-void paint(QPainter *painter, const QStyleOptionGraphicsItem *item, QWidget *widget);
-
-/*!
- \brief
-
- \param newpoint
-*/
-void resize(QPoint newpoint);
-private:
-int style;  /*!< TODO */
-QPoint a, b; /*!< TODO */
-
+    CustomRubberBand(int shapestyle,QPoint orig, QPoint size);
+    QPainterPath shape() const;
+    QRectF boundingRect() const;
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *item, QWidget *widget);
+    void resize(QPoint newpoint);
+    private:
+    int style;
+    QPoint a, b;
 };
 #endif // CUSTOMRUBBERBAND_H

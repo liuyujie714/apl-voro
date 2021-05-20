@@ -1,7 +1,7 @@
 HEADERS += \
     $$PWD/leafletdetector.hpp \
-    $$PWD/voronoi.hpp
+    $$PWD/regression.hpp
 
 SOURCES += \
     $$PWD/leafletdetector.cpp \
-    $$PWD/voronoi.cpp
+    $$PWD/regression.cpp

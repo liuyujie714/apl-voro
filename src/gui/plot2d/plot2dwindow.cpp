@@ -263,12 +263,6 @@ bool Plot2DWindow::exportGraphs()
         QwtPlotCurve *mc = nullptr;
         QTreeWidgetItem *item = selected[0];
         mc = tree_mapper[item];
-//        if(item->parent()->text(0) == "Area" && d_curvesArea->find(item->text(0))!= d_curvesArea->end())
-//            mc = d_curvesArea->find(item->text(0)).value().first;
-//        if(item->parent()->text(0) == "Thickness" && d_curvesThick->find(item->text(0))!=d_curvesThick->end())
-//            mc =  d_curvesThick->find(item->text(0)).value().first;
-//        if(item->parent()->text(0) == "SumArea" && d_curvesSumArea->find(item->text(0))!=d_curvesSumArea->end())
-//            mc = d_curvesSumArea->find(item->text(0)).value().first;
         QString fp = currentDir;
         fp += "/graph.xvg";
 

@@ -22,7 +22,9 @@ void AplReadWrite::write(QString file_name, QHash<unsigned int, core *> *core_ha
         core_object["trj"] = sp.trj;
         core_object["index"] = sp.index;
         core_object["pbc_cutoff"] = sp.pbc_cutoff;
+        core_object["polynomial_degree"] = signed(sp.p_degree);
         core_object["mode"] = sp.modus;
+        core_object["leaflet_detection"] = sp.leaflet_detection;
         core_object["first_frame"] = sp.first_frame;
         core_object["stride"] = sp.stride;
         core_object["last_frame"] = sp.last_frame;
@@ -65,7 +67,9 @@ QList<setup_parameters> AplReadWrite::read(QString file_name)
         sp.trj = core_object["trj"].toString();
         sp.index = core_object["index"].toString();
         sp.pbc_cutoff = core_object["pbc_cutoff"].toInt();
+        sp.p_degree = unsigned(core_object["polynomial_degree"].toInt());
         sp.modus = core_object["mode"].toInt();
+        sp.leaflet_detection = core_object["leaflet_detection"].toInt();
         sp.first_frame = core_object["first_frame"].toInt();
         sp.stride = core_object["stride"].toInt();
         sp.last_frame = core_object["last_frame"].toInt();

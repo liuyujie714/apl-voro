@@ -30,12 +30,12 @@ MembraneHandlerWidget::MembraneHandlerWidget(unsigned int memID, QString name, c
     averages_button->setStyleSheet("QToolButton { border: none }");
     averages_button->setIcon(QIcon(QPixmap(":img/Average_Icon.png")));
     averages_button->setToolTip("new averages table");
-    QToolButton *properties_button = new QToolButton(this);
-    properties_button->setIconSize(QSize(30, 30));
-    properties_button->setFixedSize(32, 32);
-    properties_button->setStyleSheet("QToolButton { border: none }");
-    properties_button->setIcon(QIcon(QPixmap(":img/Properties_Icon.png")));
-    properties_button->setToolTip("new properties table");
+//    QToolButton *properties_button = new QToolButton(this);
+//    properties_button->setIconSize(QSize(30, 30));
+//    properties_button->setFixedSize(32, 32);
+//    properties_button->setStyleSheet("QToolButton { border: none }");
+//    properties_button->setIcon(QIcon(QPixmap(":img/Properties_Icon.png")));
+//    properties_button->setToolTip("new properties table");
     QToolButton *close_button = new QToolButton(this);
     close_button->setIconSize(QSize(15, 15));
     close_button->setFixedSize(17, 17);
@@ -58,7 +58,7 @@ MembraneHandlerWidget::MembraneHandlerWidget(unsigned int memID, QString name, c
     buttons_splitter->addWidget(voronoi_view_button);
     buttons_splitter->addWidget(plot2d_button);
     buttons_splitter->addWidget(averages_button);
-    buttons_splitter->addWidget(properties_button);
+//    buttons_splitter->addWidget(properties_button);
     QHBoxLayout *name_and_close = new QHBoxLayout();
     name_and_close->addWidget(membrane_name, Qt::LeftEdge);
     name_and_close->addWidget(close_button, Qt::RightEdge);
@@ -72,7 +72,7 @@ MembraneHandlerWidget::MembraneHandlerWidget(unsigned int memID, QString name, c
     connect(voronoi_view_button, SIGNAL(clicked()), this, SLOT(create_voronoi_view()));
     connect(plot2d_button, SIGNAL(clicked()), this, SLOT(create_2d_view()));
     connect(averages_button, SIGNAL(clicked()), this, SLOT(create_averages_view()));
-    connect(properties_button, SIGNAL(clicked()), this, SLOT(create_properties_view()));
+//    connect(properties_button, SIGNAL(clicked()), this, SLOT(create_properties_view()));
     connect(close_button, SIGNAL(clicked()), this, SLOT(close_project()));
     connect(sb_sync_frame_1, SIGNAL(valueChanged(int)), this, SLOT(update_sync_frame_1(int)));
     connect(sb_sync_frame_2, SIGNAL(valueChanged(int)), this, SLOT(update_sync_frame_2(int)));

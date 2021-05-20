@@ -12,12 +12,10 @@ Voronoiview::Voronoiview(unsigned int memID,
 {
     this->memID = memID;
     view_id_ = view_id;
-    useglobalminthick = true;
-    useglobalmaxthick = true;
-    useglobalminarea  = true;
-    useglobalmaxarea  = true;
     needrecolor = false;
     side = 0;
+    area_mode = 0;
+    thickness_mode = 0;
     criterias = new QHash<QString, Critall>;
 
     vcores = cores;
@@ -27,8 +25,7 @@ Voronoiview::Voronoiview(unsigned int memID,
 
     setContextMenuPolicy(Qt::NoContextMenu);
     cellandTree = new TreeCellModell;
-    view = new graphViewer(this);
-    view->setEnabled(false);
+    view = new graphViewer((*vcores)[memID], this);
     view->treeCell = cellandTree;
 
     QToolBar *toolbar = new QToolBar(this);
@@ -63,6 +60,7 @@ Voronoiview::Voronoiview(unsigned int memID,
     drawleg->setCheckable(true);
     drawleg->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     drawleg->setEnabled(true);
+    drawleg->toggle();
 
     QToolButton *exportFile = new QToolButton();
     exportFile->setObjectName(QString::fromUtf8("XML/TXT"));
@@ -83,7 +81,9 @@ Voronoiview::Voronoiview(unsigned int memID,
 
     coloringmethod = new QComboBox(toolbar);
     coloringmethod->insertItems(0,methods);
+    coloringmethod->setCurrentIndex(2);  // Area
     coloringmethod->setEnabled(true);
+    view->show_legend(coloringmethod->currentIndex());
 
     leaflet_selection = new QComboBox(toolbar);
     leaflet_selection->insertItems(0, (*vcores)[memID]->get_leaflet_names());
@@ -98,11 +98,10 @@ Voronoiview::Voronoiview(unsigned int memID,
     toolbar->addWidget(exportFile);
     toolbar->addWidget(leaflet_selection);
 
-    vp = new viewPreferences(*view,coloringmethod->currentIndex(),this);
+    vp = new viewPreferences(*view, coloringmethod->currentIndex(),this);
     vp->setVisible(false);
 
-    selectionTree = new SelectionTree(this);
-    selectionTree->setEnabled(false);
+    selectionTree = new SelectionTree((*vcores)[memID], this);
     selectionTree->treeandCell = cellandTree;
     selectionTree->makeParents(&(*vcores)[memID]->lipids["upside"], &(*vcores)[memID]->peptidenames);
 
@@ -120,14 +119,17 @@ Voronoiview::Voronoiview(unsigned int memID,
     setWidget(voro_widget);
 
     connect(colorbutton, SIGNAL(clicked()), this, SLOT(setColors()));
+
     connect(imgexport, SIGNAL(clicked()),this ,SLOT(exportImage()));
+
     connect(exportFile, SIGNAL(clicked()), SLOT(exportDat()));
     connect(gridsel, SIGNAL(toggled(bool)), SLOT(toggleGrid()));
     connect(drawleg, SIGNAL(toggled(bool)), SLOT(showlegend()));
     connect(coloringmethod, SIGNAL(currentIndexChanged(int)), this, SLOT(setcoloringMethod()));
     connect(leaflet_selection, SIGNAL(currentIndexChanged(int)), this, SLOT(set_leaflet()));
     connect(vp, SIGNAL(needredraw(int)), this, SLOT(UpdateView()));
-    connect(vp, SIGNAL(setglobals(int, int, int, int)), this, SLOT(settingglobals(int, int, int, int)));
+    connect(vp, SIGNAL(set_area_margin_mode(int)), this, SLOT(set_area_mode(int)));
+    connect(vp, SIGNAL(set_thickness_margin_mode(int)), this, SLOT(set_thickness_mode(int)));
     connect(view->scene(), SIGNAL(selectionChanged()), this, SLOT(setViewSelect()));
     connect(view, SIGNAL(rubbingended()), this, SLOT(setViewSelect()));
     connect(selectionTree->moleculeTree, SIGNAL(itemChanged(QTreeWidgetItem*, int)), this, SLOT(TreeSelectionsUpdate(QTreeWidgetItem*)));
@@ -136,8 +138,9 @@ Voronoiview::Voronoiview(unsigned int memID,
     connect(selectionTree->criteriaselection, SIGNAL(currentIndexChanged(QString)), this, SLOT(selectCriteria()));
     connect(selectionTree->makeCriteria, SIGNAL(clicked()), this, SLOT(showCriteriamaker()));
 
+
+
     update(controller_frame, max_frame);
-    FillFirst();
     show();
 }
 
@@ -158,15 +161,14 @@ void Voronoiview::update(int controller_frame, int max_frame)
 
 void Voronoiview::FillFirst()
 {
-    QRectF ff = view->scene()->sceneRect();
-    view->scene()->setSceneRect(ff);
-    selectionTree->setEnabled(true);
-    view->setEnabled(true);
+//    QRectF ff = view->scene()->sceneRect();
+//    view->scene()->setSceneRect(ff);
 }
 
 
 void Voronoiview::UpdateView()
 {
+    update_globals();
     int coloringMethod = coloringmethod->currentIndex();
     QHash<int,VT>::iterator it;
     for(it = cellandTree->communicator.begin(); it != cellandTree->communicator.end(); it++)
@@ -193,32 +195,16 @@ void Voronoiview::UpdateView()
                 break;
             }
         }
-        nvt->CalcColors(rcolor,
-                        globalmaxarea,
-                        globalminarea,
-                        maxarea,
-                        minarea,
-                        globalmaxthick,
-                        globalminthick,
-                        maxthick,
-                        minthick,
-                        useglobalminarea,
-                        useglobalmaxarea,
-                        useglobalminthick,
-                        useglobalmaxthick);
+        nvt->calc_colors(rcolor,
+                         globalmaxarea,
+                         globalminarea,
+                         globalmaxthick,
+                         globalminthick);
 
-        view->SetColors(globalmaxarea,
-                        globalminarea,
-                        maxarea,
-                        minarea,
-                        globalmaxthick,
-                        globalminthick,
-                        maxthick,
-                        minthick,
-                        useglobalminarea,
-                        useglobalmaxarea,
-                        useglobalminthick,
-                        useglobalmaxthick);
+        view->set_margins(globalminarea,
+                          globalmaxarea,
+                          globalminthick,
+                          globalmaxthick);
 
         switch (coloringMethod) {
         case 1:
@@ -244,70 +230,62 @@ void Voronoiview::UpdateView()
 }
 
 
-void Voronoiview::update_globals(double glob_min_thick, double glob_max_thick, double glob_min_area, double glob_max_area)
+void Voronoiview::update_globals()
 {
     /* Update global max and minvalues when a new membrane is loaded.
      */
-    if (glob_min_thick < globalminthick)
-        globalminthick = glob_min_thick;
-    if (glob_max_thick > globalmaxthick)
-        globalmaxthick = glob_max_thick;
-    if (glob_min_area < globalminarea)
-        globalminarea = glob_min_area;
-    if (glob_max_area > globalmaxarea)
-        globalmaxarea = glob_max_area;
+
+    globalminarea = 1000000;
+    globalmaxarea = 0;
+    globalminthick = 1000000;
+    globalmaxthick = 0;
+    int actualframenum = view->actualframenum;
+    if (area_mode == 0)
+    {
+        QList<unsigned int> core_keys = vcores->keys();
+        for (int i = 0; i < core_keys.length(); i++)
+        {
+            globalminarea = min(globalminarea, (*vcores)[core_keys[i]]->min_area[active_leaflet_]);
+            globalmaxarea = max(globalmaxarea, (*vcores)[core_keys[i]]->max_area[active_leaflet_]);
+        }
+    }
+    else if (area_mode == 1)
+    {
+        globalminarea = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Minarea;
+        globalmaxarea = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxarea;
+    }
+    else
+        vp->custom_area_margins(globalminarea, globalmaxarea);
+
+    if (thickness_mode == 0)
+    {
+        QList<unsigned int> core_keys = vcores->keys();
+        for (int i = 0; i < core_keys.length(); i++)
+        {
+            globalminthick = min(globalminthick, (*vcores)[core_keys[i]]->min_thickness[active_leaflet_]);
+            globalmaxthick = max(globalmaxthick, (*vcores)[core_keys[i]]->max_thickness[active_leaflet_]);
+        }
+    }
+    else if (thickness_mode == 1)
+    {
+        globalminthick = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Minthick;
+        globalmaxthick = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxthick;
+    }
+    else
+        vp->custom_thickness_margins(globalminthick, globalmaxthick);
 }
 
 
 void Voronoiview::UpdateTreeandView()
 {
+    // Called upon frame or leaflet change
     view->scene()->blockSignals(true);
     selectionTree->moleculeTree->blockSignals(true);
+    view->voronoi_diagram.clear();
 
     getTreeSelections();
     int actualframenum = view->actualframenum;
-
-    QHashIterator <unsigned int, core*> vcore_iter(*vcores);
-
-    double max_area, min_area, max_thick, min_thick, glob_max_area, glob_min_area, glob_max_thick, glob_min_thick;
-    max_area = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxarea;
-    min_area = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Minarea;
-    max_thick = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxthick;
-    min_thick = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_]->Minthick;
-    glob_max_area = (*vcores)[memID]->max_area[active_leaflet_];
-    glob_min_area = (*vcores)[memID]->min_area[active_leaflet_];
-    glob_max_thick = (*vcores)[memID]->max_thickness[active_leaflet_];
-    glob_min_thick = (*vcores)[memID]->min_thickness[active_leaflet_];
-
-    while (vcore_iter.hasNext())
-    {
-        vcore_iter.next();
-        if (vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxarea > max_area)
-            max_area = vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxarea;
-        if (vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Minarea < min_area)
-            min_area = vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Minarea;
-        if (vcore_iter.value()->max_area[active_leaflet_] > glob_max_area)
-            glob_max_area = vcore_iter.value()->max_area[active_leaflet_];
-        if (vcore_iter.value()->min_area[active_leaflet_] < glob_min_area)
-            glob_min_area = vcore_iter.value()->min_area[active_leaflet_];
-        if (vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxthick > max_thick)
-            max_thick = vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Maxthick;
-        if (vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Minthick < min_thick)
-            min_thick = vcore_iter.value()->framemembrans[actualframenum].leaflets[active_leaflet_]->Minthick;
-        if (vcore_iter.value()->max_thickness[active_leaflet_] > glob_max_thick)
-            glob_max_thick = vcore_iter.value()->max_thickness[active_leaflet_];
-        if (vcore_iter.value()->min_thickness[active_leaflet_] < glob_min_thick)
-            glob_min_thick = vcore_iter.value()->min_thickness[active_leaflet_];
-    }
-
-    setValues(max_area,
-              min_area,
-              glob_max_area,
-              glob_min_area,
-              max_thick,
-              min_thick,
-              glob_max_thick,
-              glob_min_thick);
+    update_globals();
 
     actuallayer = (*vcores)[memID]->framemembrans[actualframenum].leaflets[active_leaflet_];
 
@@ -331,19 +309,10 @@ void Voronoiview::UpdateTreeandView()
             cellandTree->deleteEntry(oldnumbers[j]);
         }
     }
-
-    view->SetColors(globalmaxarea,
-                    globalminarea,
-                    maxarea,
-                    minarea,
-                    globalmaxthick,
-                    globalminthick,
-                    maxthick,
-                    minthick,
-                    useglobalminarea,
-                    useglobalmaxarea,
-                    useglobalminthick,
-                    useglobalmaxthick);
+    view->set_margins(globalminarea,
+                      globalmaxarea,
+                      globalminthick,
+                      globalmaxthick);
 
     for (int i = 0; i < atomlistkeys.size(); i++)
     {
@@ -354,10 +323,14 @@ void Voronoiview::UpdateTreeandView()
             nvt = cellandTree->communicator.find(atomlistkeys[i]).value();
             nvt.atom = &actuallayer->QHside.find(atomlistkeys[i]).value();
 
-            nvt.item->setData(2, Qt::DisplayRole, nvt.atom->getResNumber());
+//            nvt.item->setData(2, Qt::DisplayRole, nvt.atom->getResNumber());
             nvt.item->setData(3, Qt::DisplayRole, nvt.atom->getArea());
             nvt.item->setData(4, Qt::DisplayRole, nvt.atom->getNeighbors());
             nvt.item->setData(5, Qt::DisplayRole, nvt.atom->getThick());
+//            nvt.item->setData(6, Qt::DisplayRole, nvt.atom->getName());
+            nvt.item->setData(7, Qt::DisplayRole, nvt.atom->getX());
+            nvt.item->setData(8, Qt::DisplayRole, nvt.atom->getY());
+            nvt.item->setData(9, Qt::DisplayRole, nvt.atom->getZ());
         }
         else // Create new cell.
         {
@@ -370,7 +343,7 @@ void Voronoiview::UpdateTreeandView()
             nvt.cell->setData(1,view->bgcolor);
             nvt.cell->setData(2,nvt.atom->getResname());
 
-            view->scene()->addItem( nvt.cell);
+            view->scene()->addItem(nvt.cell);
             /*Create ITEM*/
 
             QString itemname = nvt.atom->getResname();
@@ -384,7 +357,12 @@ void Voronoiview::UpdateTreeandView()
             nvt.item->setData(3, 0, nvt.atom->getArea());
             nvt.item->setData(4, 0, nvt.atom->getNeighbors());
             nvt.item->setData(5, 0, nvt.atom->getThick());
+            nvt.item->setData(6, 0, nvt.atom->getName());
+            nvt.item->setData(7, 0, nvt.atom->getX());
+            nvt.item->setData(8, 0, nvt.atom->getY());
+            nvt.item->setData(9, 0, nvt.atom->getZ());
 
+            // Set elements to selected if top level item is checked
             for (int jt =0 ; jt < selectionTree->toplist.size(); jt++)
             {
                 QString mname = selectionTree->toplist[jt]->data(0,0).toString();
@@ -402,6 +380,12 @@ void Voronoiview::UpdateTreeandView()
                     break;
                 }
             }
+            // Keep previous selection
+//            for (QTreeWidgetItemIterator it(selectionTree->moleculeTree,  QTreeWidgetItemIterator::NoChildren); *it; it++)
+//            {
+//                if (numbers.contains((*it)->text(1).toInt()))
+//                    (*it)->setSelected(true);
+//            }
         }
 
         nvt.cell->pencolor= view->linecolor;
@@ -422,19 +406,12 @@ void Voronoiview::UpdateTreeandView()
                 break;
             }
         }
-        nvt.CalcColors(rcolor,
-                       globalmaxarea,
-                       globalminarea,
-                       maxarea,
-                       minarea,
-                       globalmaxthick,
-                       globalminthick,
-                       maxthick,
-                       minthick,
-                       useglobalminarea,
-                       useglobalmaxarea,
-                       useglobalminthick,
-                       useglobalmaxthick);
+
+        nvt.calc_colors(rcolor,
+                        globalmaxarea,
+                        globalminarea,
+                        globalmaxthick,
+                        globalminthick);
 
         switch (coloringMethod)
         {
@@ -453,11 +430,20 @@ void Voronoiview::UpdateTreeandView()
             break;
         }
 
-        cellandTree->communicator.insert(nvt.atom->getNumber(),nvt);
+        cellandTree->communicator.insert(nvt.atom->getNumber(), nvt);
         nvt.cell->changedat(nvt.atom);
+        view->voronoi_diagram.push_back(nvt.cell);
     }
+//    view->set_zoom();
     selectCriteria();
+    view->update_info((*vcores)[memID]->name(),
+                      (*vcores)[memID]->framemembrans[currentframe].time,
+                      (*vcores)[memID]->framemembrans[currentframe].framenr,
+                      (*vcores)[memID]->framemembrans[currentframe].leaflets[active_leaflet_]->avg_apl(),
+                      (*vcores)[memID]->framemembrans[currentframe].leaflets[active_leaflet_]->avg_thickness());
+    view->frame = currentframe;
     view->scene()->blockSignals(false);
+    selectionTree->fill_averages();
     selectionTree->moleculeTree->blockSignals(false);
     showlegend();
 }
@@ -483,7 +469,7 @@ void Voronoiview::TreeSelectionsUpdate(QTreeWidgetItem *item)
     selectionTree->moleculeTree->blockSignals(true);
     view->scene()->blockSignals(true);
 
-    if(item->childCount()!=0)
+    if(item->childCount() != 0)
     {
         if(item->checkState(1)==Qt::Checked )
         {
@@ -564,6 +550,7 @@ void Voronoiview::setViewSelect()
         }
     }
     view->scene()->blockSignals(false);
+    selectionTree->fill_averages();
     selectionTree->moleculeTree->blockSignals(false);
     emit selection_changed(view_id_);
 }
@@ -584,7 +571,7 @@ void Voronoiview::getTreeSelections()
 
     while(*it)
     {
-        if((*it)->childCount() ==0 &&(*it)->isSelected())
+        if((*it)->childCount() == 0 && (*it)->isSelected())
         {
             int molnumber = (*it)->data(1,0).toInt();
             numbers.push_back(molnumber);
@@ -597,21 +584,13 @@ void Voronoiview::getTreeSelections()
 
 void Voronoiview::setValues(double _maxarea,
                             double _minarea,
-                            double _globalmaxarea,
-                            double _globalminarea,
                             double _maxthick,
-                            double _minthick,
-                            double _globalmaxthick,
-                            double _globalminthick)
+                            double _minthick)
 {
     maxarea = _maxarea;
     minarea = _minarea;
-    globalminarea = _globalminarea;
-    globalmaxarea = _globalmaxarea;
     minthick = _minthick;
-    globalminthick = _globalminthick;
     maxthick =_maxthick;
-    globalmaxthick = _globalmaxthick;
 }
 
 
@@ -713,19 +692,6 @@ void Voronoiview::setItemcolor()
    coloringmethod->setCurrentIndex(1);
    setcoloringMethod();
    coloringmethod->blockSignals(false);
-}
-
-
-void Voronoiview::settingglobals(int minareabool,
-                                 int maxareabool,
-                                 int minthickbool,
-                                 int maxthickbool)
-{
-    useglobalminarea = !minareabool;
-    useglobalmaxarea= !maxareabool;
-    useglobalminthick = !minthickbool;
-    useglobalmaxthick = !maxthickbool;
-    needrecolor = 1;
 }
 
 
@@ -857,6 +823,7 @@ void Voronoiview::set_leaflet()
     view->clear();
     selectionTree->clear();
     selectionTree->makeParents(&(*vcores)[memID]->lipids[active_leaflet_], &(*vcores)[memID]->peptidenames);
+    view->meta_labels();
     UpdateTreeandView();
     view->showgrid();
 }

@@ -1,7 +1,118 @@
 #include "colorgradients.hpp"
 
+
 ColorGradients::ColorGradients()
 {}
+
+QLinearGradient ColorGradients::gradient(int gradient_id, bool inverse)
+{
+    QColor *color_list = getColorList(gradient_id);
+    QLinearGradient g;
+    double color_position = 0.0;
+    double step = 1.0 / 255.0;
+    if (inverse)
+    {
+        for (int i = 255; i >= 0; i--)
+        {
+            g.setColorAt(color_position, color_list[i]);
+            color_position = color_position + step;
+        }
+    }
+    else
+    {
+        for (int i = 0; i < 256; i++)
+        {
+            g.setColorAt(color_position, color_list[i]);
+            color_position = color_position + step;
+        }
+    }
+    return g;
+}
+
+int ColorGradients::scaleID = LOCS;
+
+QColor* ColorGradients::getColorList(int colorListID)
+{
+    switch (colorListID) {
+    case LOCS:
+        return ColorGradients::locs;
+    case GRAY:
+        return ColorGradients::linearGray;
+    case HEATED:
+        return ColorGradients::heatedObject;
+    case RAINBOW:
+        return ColorGradients::rainbow;
+    default:
+        return ColorGradients::locs;
+    }
+}
+
+
+QColor* ColorGradients::currentColorList()
+{
+    return ColorGradients::getColorList(ColorGradients::scaleID);
+}
+
+
+QString ColorGradients::get_gradient_stylesheet(int gradientID)
+{
+    QColor* colorList = ColorGradients::getColorList(gradientID);
+    QString gradient = "background: qlineargradient(x1:0, y1:0, x2:0, y2:1";
+    double colorPosition;
+    for (int i = 0; i < 256; i++) {
+        colorPosition = 1 - double(i) * 0.00392157; // 0.00392157 = 1 / 255
+        // Due to the nature of floating point numbers we might end up with colorPosition < 0.
+        if (colorPosition < 0)
+        {
+            colorPosition = 0;
+        }
+        gradient += ", stop:" + QString::number(colorPosition);
+        gradient += " rgba(" + QString::number(colorList[i].red()) + ",";
+        gradient += QString::number(colorList[i].green()) + ",";
+        gradient += QString::number(colorList[i].blue()) + ",";
+        gradient += "255)";
+    }
+    gradient += ")";
+    return gradient;
+}
+
+
+QString ColorGradients::current_gradient()
+{
+    return ColorGradients::get_gradient_stylesheet(ColorGradients::scaleID);
+}
+
+
+QColor ColorGradients::colorAtValue(double value, double minv, double maxv)
+{
+    QColor* colorList = ColorGradients::currentColorList();
+    if (value >= maxv)
+    {
+        return colorList[255];
+    }
+    if (value <= minv)
+    {
+        return colorList[0];
+    }
+
+    double convertedValue = 255.0 * (value-minv) / (maxv-minv);
+
+    return colorList[int(convertedValue)];
+}
+
+
+void ColorGradients::setColorScale(int colorScaleID)
+{
+    ColorGradients::scaleID = colorScaleID;
+    return;
+}
+
+
+int ColorGradients::getColorScaleID()
+{
+    return ColorGradients::scaleID;
+}
+
 QColor ColorGradients::linearGray[256] = {
     QColor(   0,   0,   0 ),
     QColor(   0,   0,   0 ),
@@ -1043,86 +1154,4 @@ QColor ColorGradients::rainbow[256] =
     QColor( 255,   0,   0 )
 };
 
-int ColorGradients::scaleID = LOCS;
 
-QColor* ColorGradients::getColorList(int colorListID)
-{
-    switch (colorListID) {
-    case LOCS:
-        return ColorGradients::locs;
-    case GRAY:
-        return ColorGradients::linearGray;
-    case HEATED:
-        return ColorGradients::heatedObject;
-    case RAINBOW:
-        return ColorGradients::rainbow;
-    default:
-        return ColorGradients::locs;
-    }
-}
-
-
-QColor* ColorGradients::currentColorList()
-{
-    return ColorGradients::getColorList(ColorGradients::scaleID);
-}
-
-
-QString ColorGradients::get_gradient_stylesheet(int gradientID)
-{
-    QColor* colorList = ColorGradients::getColorList(gradientID);
-    QString gradient = "background: qlineargradient(x1:0, y1:0, x2:0, y2:1";
-    double colorPosition;
-    for (int i = 0; i < 256; i++) {
-        colorPosition = 1 - double(i) * 0.00392157; // 0.00392157 = 1 / 255
-        // Due to the nature of floating point numbers we might end up with colorPosition < 0.
-        if (colorPosition < 0)
-        {
-            colorPosition = 0;
-        }
-        gradient += ", stop:" + QString::number(colorPosition);
-        gradient += " rgba(" + QString::number(colorList[i].red()) + ",";
-        gradient += QString::number(colorList[i].green()) + ",";
-        gradient += QString::number(colorList[i].blue()) + ",";
-        gradient += "255)";
-    }
-    gradient += ")";
-    return gradient;
-}
-
-
-QString ColorGradients::current_gradient()
-{
-    return ColorGradients::get_gradient_stylesheet(ColorGradients::scaleID);
-}
-
-
-QColor ColorGradients::colorAtValue(double value, double minv, double maxv)
-{
-    QColor* colorList = ColorGradients::currentColorList();
-    if (value >= maxv)
-    {
-        return colorList[255];
-    }
-    if (value <= minv)
-    {
-        return colorList[0];
-    }
-
-    double convertedValue = 255.0 * (value-minv) / (maxv-minv);
-
-    return colorList[int(convertedValue)];
-}
-
-
-void ColorGradients::setColorScale(int colorScaleID)
-{
-    ColorGradients::scaleID = colorScaleID;
-    return;
-}
-
-
-int ColorGradients::getColorScaleID()
-{
-    return ColorGradients::scaleID;
-}

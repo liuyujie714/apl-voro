@@ -30,8 +30,6 @@
 AllProperties::AllProperties(QWidget *parent)
     : QWidget(parent)
 {
-
-
     UpsideTable = new QTableView(this);
     DownsideTable = new QTableView(this);
 
@@ -53,8 +51,6 @@ AllProperties::AllProperties(QWidget *parent)
     layout->addLayout(upsidelayout);
     layout->addLayout(downsidelayout);
     setLayout(layout);
-
-
 
 }
 

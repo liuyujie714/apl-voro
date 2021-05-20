@@ -1,6 +1,6 @@
 #include "gui/graphviewer.h"
 
-graphViewer::graphViewer(QWidget *parent)
+graphViewer::graphViewer(core *simulation, QWidget *parent)
     : QGraphicsView(parent)
 {
     linecolor = Qt::black;
@@ -11,37 +11,53 @@ graphViewer::graphViewer(QWidget *parent)
     framenum = 0;
     gridsel = 0;
     actualframenum = 0;
+    scale_factor = 1;
+    frame = 0;
+    this->simulation = simulation;
+    thescene = new QGraphicsScene;
+    legend = new QWidget(this);
 
-    useglobalminthick=0;
-    useglobalmaxthick=0;
-    useglobalminarea =0;
-    useglobalmaxarea =0;
 
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setRenderHint(QPainter::Antialiasing, true);
-
     setOptimizationFlags(QGraphicsView::DontSavePainterState);
     setViewportUpdateMode(QGraphicsView::FullViewportUpdate);
+    setTransformationAnchor(QGraphicsView::AnchorUnderMouse);
     setBackgroundBrush(bgcolor);
     setInteractive(true);
-    thescene = new QGraphicsScene;
     setScene(thescene);
 
+    rubberband = nullptr;
     rubbing = false;
-    scale(1, -1);
+    setTransform(QTransform(scale_factor, 0, 0, -scale_factor, 0, 0));
 
-    legend = new QWidget(this);
     QVBoxLayout *legend_layout = new QVBoxLayout();
     max_legend_value = new QLabel("");
     min_legend_value = new QLabel("");
-
     scale_markings = new QLabel(this);
     scale_markings->setPixmap(QPixmap(":img/scale_markings.png"));
     scale_markings->setStyleSheet(colorGradients.current_gradient());
-
     legend_layout->addWidget(max_legend_value);
     legend_layout->addWidget(scale_markings);
     legend_layout->addWidget(min_legend_value);
     legend->setLayout(legend_layout);
+
+    QPalette hl_pallete;
+    hl_pallete.setColor(QPalette::Window, Qt::white);
+    hl_pallete.setColor(QPalette::WindowText, Qt::black);
+    hover_label = new QLabel("", this);
+    hover_label->setAutoFillBackground(true);
+    hover_label->setPalette(hl_pallete);
+    hover_label->hide();
+    setMouseTracking(true);
+    ml = new QGraphicsSimpleTextItem("");
+    meta_labels();
+
+
+//    QGraphicsRectItem *test_rect = new QGraphicsRectItem(0, 0, 100, 200);
+//    test_rect->setBrush(QBrush(QColor(255, 255, 0)));
+//    scene()->addItem(test_rect);
 }
 
 
@@ -52,19 +68,33 @@ void graphViewer::mousePressEvent(QMouseEvent *event)
 
     if (event->buttons() & Qt::LeftButton)
     {
-        rubberband = new CustomRubberBand(0,startPoint,startPoint);
+        rubberband = new CustomRubberBand(0, startPoint, startPoint);
         scene()->addItem(rubberband);
         rubbing = true;
     }
 }
 
 
-void graphViewer::mouseMoveEvent(QMouseEvent* event) {
+void graphViewer::mouseMoveEvent(QMouseEvent* event)
+{
    if (event->buttons() == Qt::LeftButton)
    {
        QPoint ab = mapToScene(event->pos()).toPoint();
        if(rubberband)
            rubberband->resize(ab);
+   }
+   else
+   {
+       Vcell *voronoi_cell = reinterpret_cast<Vcell*>(itemAt(event->pos()));
+       if (voronoi_diagram.contains(voronoi_cell))
+       {
+           QString hl_text = QString("Lipid: %1\nArea: %2\nThickness: %3").arg(voronoi_cell->a->getResname()).arg(voronoi_cell->a->getArea()).arg(voronoi_cell->a->getThick());
+           hover_label->setText(hl_text);
+           hover_label->move(event->x() + 20, event->y());
+           hover_label->show();
+       }
+       else
+           hover_label->hide();
    }
 }
 
@@ -85,7 +115,9 @@ void graphViewer::mouseReleaseEvent(QMouseEvent *event)
         }
 
         rubbing = false;
-        rubberband->hide();
+        scene()->removeItem(rubberband);
+        delete rubberband;
+        rubberband = nullptr;
         scene()->blockSignals(false);
         emit rubbingended();
     }
@@ -95,62 +127,88 @@ void graphViewer::mouseReleaseEvent(QMouseEvent *event)
 
 void graphViewer::wheelEvent(QWheelEvent *event)
 {
-    QPointF pointBeforeScale(mapToScene(event->pos()));
-    QPointF screenCenter = GetCenter();
-    double scaleFactor = 1.2;
-    if(event->delta() > 0) // Zoom in
-        scale(scaleFactor, scaleFactor);
-    else  // Zooming out
-        scale(1.0 / scaleFactor, 1.0 / scaleFactor);
+    if(event->angleDelta().y() > 0) // Zoom in
+        scale_factor = scale_factor * 1.1;
+    else
+        scale_factor = scale_factor / 1.1;
 
-    QPointF pointAfterScale(mapToScene(event->pos()));
-    QPointF offset = pointBeforeScale - pointAfterScale;
-    QPointF newCenter = screenCenter + offset;
-    SetCenter(newCenter);
+    setTransform(QTransform(scale_factor, 0, 0, -scale_factor, 0, 0));
+    ml->setScale(1 / scale_factor);
+    int width = viewport()->width();
+    QPointF p = this->mapToScene(width - 200, 10);
+    ml->setPos(p);
+    updateGrid();
+//    set_zoom();
+    qDebug() << sceneRect() << "\n";
+    qDebug() << transformationAnchor() << "\n";
+    qDebug() << horizontalScrollBar()->value() << "  " << verticalScrollBar()->value() << "\n";
+}
+
+
+void graphViewer::resizeEvent(QResizeEvent* event)
+{
+    QSize viewport_size = event->size();
+    int vp_width = viewport_size.width();
+    int vp_height = viewport_size.height();
+    QRectF expanded_scene_rect(mapToScene(-vp_width, -vp_height), mapToScene(rect().bottomRight() + QPoint(vp_width, vp_height)));
+    setSceneRect(expanded_scene_rect);
+    int width = viewport()->width();
+    QPointF p = this->mapToScene(width - 200, 10);
+    ml->setPos(p);
+}
+
+
+void graphViewer::set_zoom()
+{
+    setTransform(QTransform(scale_factor, 0, 0, -scale_factor, 0, 0));
+    ml->setScale(1 / scale_factor);
+    int width = viewport()->width();
+    QPointF p = this->mapToScene(width - 200, 10);
+    ml->setPos(p);
     updateGrid();
 }
 
 
-void graphViewer::SetCenter(const QPointF& centerPoint)
-{
-    QRectF visibleArea = mapToScene(rect()).boundingRect();
-    QRectF sceneBounds = sceneRect();
+//void graphViewer::SetCenter(const QPointF& centerPoint)
+//{
+//    QRectF visibleArea = mapToScene(rect()).boundingRect();
+//    QRectF sceneBounds = sceneRect();
 
-    double boundX = visibleArea.width() / 2.0;
-    double boundY = visibleArea.height() / 2.0;
-    double boundWidth = sceneBounds.width() - 2.0 * boundX;
-    double boundHeight = sceneBounds.height() - 2.0 * boundY;
+//    double boundX = visibleArea.width() / 2.0;
+//    double boundY = visibleArea.height() / 2.0;
+//    double boundWidth = sceneBounds.width() - 2.0 * boundX;
+//    double boundHeight = sceneBounds.height() - 2.0 * boundY;
 
-    QRectF bounds(boundX, boundY, boundWidth, boundHeight);
+//    QRectF bounds(boundX, boundY, boundWidth, boundHeight);
 
-    if(bounds.contains(centerPoint))
-        CurrentCenterPoint = centerPoint;
-    else
-    {
-        if(visibleArea.contains(sceneBounds))
-            CurrentCenterPoint = sceneBounds.center();
-        else
-        {
-            CurrentCenterPoint = centerPoint;
-            if(centerPoint.x() > bounds.x() + bounds.width())
-                CurrentCenterPoint.setX(bounds.x() + bounds.width());
-            else if(centerPoint.x() < bounds.x())
-                CurrentCenterPoint.setX(bounds.x());
+//    if(bounds.contains(centerPoint))
+//        CurrentCenterPoint = centerPoint;
+//    else
+//    {
+//        if(visibleArea.contains(sceneBounds))
+//            CurrentCenterPoint = sceneBounds.center();
+//        else
+//        {
+//            CurrentCenterPoint = centerPoint;
+//            if(centerPoint.x() > bounds.x() + bounds.width())
+//                CurrentCenterPoint.setX(bounds.x() + bounds.width());
+//            else if(centerPoint.x() < bounds.x())
+//                CurrentCenterPoint.setX(bounds.x());
 
-            if(centerPoint.y() > bounds.y() + bounds.height())
-                CurrentCenterPoint.setY(bounds.y() + bounds.height());
-            else if(centerPoint.y() < bounds.y())
-                CurrentCenterPoint.setY(bounds.y());
-        }
-    }
-    centerOn(CurrentCenterPoint);
-}
+//            if(centerPoint.y() > bounds.y() + bounds.height())
+//                CurrentCenterPoint.setY(bounds.y() + bounds.height());
+//            else if(centerPoint.y() < bounds.y())
+//                CurrentCenterPoint.setY(bounds.y());
+//        }
+//    }
+//    centerOn(CurrentCenterPoint);
+//}
 
 
-QPointF graphViewer::GetCenter()
-{
-    return CurrentCenterPoint;
-}
+//QPointF graphViewer::GetCenter()
+//{
+//    return CurrentCenterPoint;
+//}
 
 void graphViewer::toggleAntialiasing(bool checked)
 {
@@ -172,7 +230,7 @@ void graphViewer::showgrid()
             QPointF bottomRight = mapToScene (this->width(), this->height());
 
             QRectF rect = QRectF (topLeft, bottomRight);
-            const int gridSize = gridspace * 10;
+            const int gridSize = int(gridspace * 10 * scale_factor);
 
             qreal left = qRound(rect.left()) - (qRound(rect.left()) % gridSize);
             qreal top = qRound(rect.top()) - (qRound(rect.top()) % gridSize);
@@ -337,42 +395,35 @@ bool graphViewer::clear()
     scenes.clear();
     scene()->clear();
 
-    labellist.clear();
     lines.clear();
     return true;
 }
 
 
-void  graphViewer::SetColors(double globalmaxarea,
-                             double globalminarea,
-                             double _maxarea,
-                             double _minarea,
-                             double globalmaxthick,
-                             double globalminthick,
-                             double _maxthick,
-                             double _minthick,
-                             bool useglobminArea,
-                             bool useglobmaxArea,
-                             bool useglobminThick,
-                             bool useglobmaxThick)
+void graphViewer::set_margins(double min_area, double max_area, double min_thickness, double max_thickness)
 {
-    if(useglobmaxArea)
-        maxarea = globalmaxarea;
-    else
-        maxarea = _maxarea;
+    this->minarea = max(0.0, min_area);
+    this->maxarea = max(0.0, max_area);
+    this->minthick = max(0.0, min_thickness);
+    this->maxthick = max(0.0, max_thickness);
+}
 
-    if(useglobminArea)
-        minarea = globalminarea;
-    else
-        minarea = _minarea;
 
-    if(useglobmaxThick)
-        maxthick = globalmaxthick;
-    else
-        maxthick = _maxthick;
+void graphViewer::update_info(QString name, double time, int frame, double avg_apl, double avg_thickness)
+{
+    QString voro_info = QString("%1\nTime: %2 ns\nFrame: %3\nAverage APL: %4\nAverage Thickness: %5").arg(name).arg(time / 1000).arg(frame).arg(avg_apl).arg(avg_thickness);
+    ml->setText(voro_info);
+}
 
-    if(useglobminThick)
-        minthick = globalminthick;
-    else
-        minthick = _minthick;
+
+void graphViewer::meta_labels()
+{
+    // reflect horizontally
+    QTransform reflect_transform(1, 0, 0, -1, 0, 0);
+    ml->setTransform(reflect_transform);
+
+    int width = viewport()->width();
+    QPointF p = this->mapToScene(width - 200, 10);
+    ml->setPos(p);
+    this->scene()->addItem(ml);
 }

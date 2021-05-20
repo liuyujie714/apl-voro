@@ -24,11 +24,12 @@
 #include <string>
 #include "coredata/atom.h"
 #include "data/setup_parameters.hpp"
-#include "data/simulation.hpp"
+//#include "data/simulation.hpp"
 #include <vector>
 #include "coredata/membran.h"
 #include "coredata/molecule.h"
 #include "io/ndx/index_parser.hpp"
+#include "data/atom_meta.hpp"
 #include <iostream>
 #include <fstream>
 #include <QFile>
@@ -44,8 +45,8 @@ struct molecule_atoms
     QStringList atom_names;
 };
 
-struct AtomMeta;
-struct SimulationFrame;
+//struct AtomMeta;
+//struct SimulationFrame;
 
 class Pdbreader{
 
@@ -57,19 +58,17 @@ public:
     Pdbreader();
     Pdbreader(QString path);
 
-    static void parse(setup_parameters s, vector<AtomMeta> *a, SimulationFrame *f);
 
     bool getBox(double &maxX, double &maxY,double &maxZ);
     void setPath(QString path);
     bool getList(std::vector<Molecule> &mlist, QList<int> numbers);
     void getWorkingset(std::vector<Atom> &sets, vector<Molecule> &mem, const QHash<QString, double> &vdwradii);
     bool known(std::vector<Molecule> &list,Molecule &m);
+
     void getResidues(std::vector<Atom> &atoms,
                      std::vector<Molecule> &tlist,
                      const QHash<QString, double> &vdwradii);
-    void getProtein(QStringList proteins,
-                    std::vector<Molecule> &tlist,
-                    const QHash<QString, double> &vdwradii);
+
     void getIndexedProtein(QString protein,
                            QList<int> numbers,
                            QHash<int, Atom> &atomlist,

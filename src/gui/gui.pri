@@ -1,6 +1,10 @@
 SOURCES += gui/CustomRubberBand.cpp \
+    $$PWD/grid.cpp \
+    $$PWD/legenditem.cpp \
     $$PWD/membranehandlerwidget.cpp \
     $$PWD/projectwizardpage.cpp \
+    $$PWD/voronoicolorpreferences.cpp \
+    $$PWD/voronoidock.cpp \
     $$PWD/wizardtreewidget.cpp \
            gui/propertywindow.cpp \
            gui/allproperties.cpp \
@@ -14,7 +18,6 @@ SOURCES += gui/CustomRubberBand.cpp \
            gui/treeviewer.cpp \
            gui/viewpreferences.cpp \
            gui/plottingexporter.cpp \
-           gui/preferences.cpp \
            gui/voronoiview.cpp \
            gui/projectwidget.cpp \
            gui/indextree.cpp \
@@ -25,8 +28,12 @@ SOURCES += gui/CustomRubberBand.cpp \
 
 
 HEADERS += gui/CustomRubberBand.h \
+    $$PWD/grid.hpp \
+    $$PWD/legenditem.hpp \
     $$PWD/membranehandlerwidget.hpp \
     $$PWD/projectwizardpage.hpp \
+    $$PWD/voronoicolorpreferences.hpp \
+    $$PWD/voronoidock.hpp \
     $$PWD/wizardtreewidget.hpp \
            gui/propertywindow.h \
            gui/allproperties.h \
@@ -40,7 +47,6 @@ HEADERS += gui/CustomRubberBand.h \
            gui/treeviewer.h \
            gui/viewpreferences.h \
            gui/plottingexporter.h \
-           gui/preferences.h \
            gui/voronoiview.h \
            gui/projectwidget.h \
            gui/indextree.h \

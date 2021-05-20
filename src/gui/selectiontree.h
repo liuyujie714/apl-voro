@@ -9,6 +9,7 @@
 #include "coredata/atom.h"
 #include "customtree.h"
 #include "gui/datamodels/treecellmodell.h"
+#include "coredata/core.h"
 
 
 QT_FORWARD_DECLARE_CLASS(QTreeWidget)
@@ -16,102 +17,29 @@ QT_FORWARD_DECLARE_CLASS(QLabel)
 QT_FORWARD_DECLARE_CLASS(QTreeWidgetItem)
 
 
-/**
- * @brief
- *
- */
-/*!
- \brief
 
-*/
 class SelectionTree : public QWidget
 {
     Q_OBJECT
 public:
-/**
- * @brief
- *
- * @param parent
- */
-/*!
- \brief
-
- \param parent
-*/
-    SelectionTree(QWidget *parent = 0);
-    /**
-     * @brief
-     *
-     * @param QHash<int
-     * @param atomlist
-     */
-    /*!
-     \brief
-
-     \param QHash<int
-     \param atomlist
-    */
+    SelectionTree(core *simulation, QWidget *parent = nullptr);
     void showLayers(QHash<int,Atom> *atomlist);
-    /**
-     * @brief
-     *
-     * @param Lipidlist
-     * @param chainnames
-     */
-    /*!
-     \brief
-
-     \param Lipidlist
-     \param chainnames
-    */
     void makeParents(QStringList *Lipidlist, QStringList *chainnames);
-    /**
-     * @brief
-     *
-     * @param QHash<int
-     * @param atomlist
-     */
-    /*!
-     \brief
-
-     \param QHash<int
-     \param atomlist
-    */
-    void fillFirst(QHash<int,Atom> *atomlist);
-    TreeCellModell *treeandCell; /**< TODO */ /*!< TODO */
-
-    QComboBox *criteriaselection; /**< TODO */ /*!< TODO */
-    QPushButton *makeCriteria; /**< TODO */ /*!< TODO */
-    /**
-     * @brief
-     *
-     */
-    /*!
-     \brief
-
-    */
+    void fill_averages();
+    TreeCellModell *treeandCell;
+    QComboBox *criteriaselection;
+    QPushButton *makeCriteria;
     void clear();
-    QStringList residues; /**< TODO */ /*!< TODO */
-
-    /**
-     * @brief
-     *
-     * @param method
-     */
-    /*!
-     \brief
-
-     \param method
-    */
+    QStringList residues;
     void setColors(int method);
-    customtree *moleculeTree; /**< TODO */ /*!< TODO */
-    QLabel *label; /**< TODO */ /*!< TODO */
+    customtree *moleculeTree;
+    QLabel *label;
+    QList<QTreeWidgetItem*> toplist;
+    QHash<int,QTreeWidgetItem*> childlist;
 
-    QList<QTreeWidgetItem*> toplist; /**< TODO */ /*!< TODO */
-    QHash<int,QTreeWidgetItem*> childlist; /**< TODO */ /*!< TODO */
-
-
-
+private:
+    QTableWidget *averages_table;
+    core *simulation;
 };
 
 #endif

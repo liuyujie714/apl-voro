@@ -34,14 +34,7 @@ public:
     void UpdateTreeandView();
     void getSelectedNumbers(QList<int> &nums);
     void SelectmatchCriterion_List(QList<Criterion> critlist, bool and_or);
-    void setValues(double _maxarea,
-                   double _minarea,
-                   double _globalmaxarea,
-                   double _globalminarea,
-                   double _maxthick,
-                   double _minthick,
-                   double _globalmaxthick,
-                   double _globalminthick);
+
 
     unsigned int mem_id(){return memID;}
     void set_leaflet_names(QStringList leaflet_names);
@@ -51,10 +44,7 @@ public:
     int currentframe;
     unsigned int view_id(){return view_id_;}
     QString active_leaflet(){return active_leaflet_;}
-    void update_globals(double glob_min_thick,
-                        double glob_max_thick,
-                        double glob_min_area,
-                        double glob_max_area);
+    void update_globals();
 
 public slots:
     void addCriteria(QString a);
@@ -64,16 +54,13 @@ public slots:
     void set_leaflet();
     void UpdateView();
     void showlegend();
-    void settingglobals(int minareabool,
-                        int maxareabool,
-                        int minthickbool,
-                        int maxthickbool);
+
 
 private:
     int side;
     unsigned int memID;
     unsigned int view_id_;
-    void closeEvent(QCloseEvent *event);
+    void closeEvent(QCloseEvent *event) override;
     QHash<unsigned int, core*> *vcores;
     QString active_leaflet_;
     TreeCellModell *cellandTree;
@@ -85,10 +72,6 @@ private:
     viewPreferences *vp;
     QList<int> numbers;
     bool needrecolor;
-    bool useglobalminarea;
-    bool useglobalmaxarea;
-    bool useglobalminthick;
-    bool useglobalmaxthick;
     double maxarea;
     double minarea;
     double globalmaxarea;
@@ -98,6 +81,12 @@ private:
     double globalmaxthick;
     double globalminthick;
     Layer *actuallayer;
+    int area_mode, thickness_mode;
+    void setValues(double _maxarea,
+                   double _minarea,
+                   double _maxthick,
+                   double _minthick);
+
 
 private slots:
     void setCheck();
@@ -108,6 +97,8 @@ private slots:
     void toggleGrid();
     void setItemcolor();
     void exportDat();
+    void set_area_mode(int m){area_mode = m; UpdateTreeandView();}
+    void set_thickness_mode(int m){thickness_mode = m; UpdateTreeandView();}
 
 signals:
     void needredraw();

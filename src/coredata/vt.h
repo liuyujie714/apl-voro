@@ -28,57 +28,42 @@
 
 /*!
  \brief
-
+ Data structure to combine voronoi cells
 */
 class VT
 {
 public:
+    VT();
 
-/*!
- \brief
+    bool selected;
+    QTreeWidgetItem *item;
+    Vcell *cell;
+    Atom *atom;
+    QColor Residuecolor;
+    QColor Areacolor;
+    QColor NcColor;
+    QColor Thickcolor;
 
-*/
-        VT();
 
-        bool selected;  /*!< TODO */
-        QTreeWidgetItem *item;/*!< TODO */
-        Vcell *cell; /*!< TODO */
-        Atom *atom; /*!< TODO */
-        QColor Residuecolor; /*!< TODO */
-        QColor Areacolor; /*!< TODO */
-        QColor NcColor; /*!< TODO */
-        QColor Thickcolor;  /*!< TODO */
+//       void  CalcColors(QColor rescolor,
+//                        double globalmaxarea,
+//                        double globalminarea,
+//                        double maxarea,
+//                        double minarea,
+//                        double globalmaxthick,
+//                        double globalminthick,
+//                        double maxthick,
+//                        double minthick,
+//                        bool useglobminArea,
+//                        bool useglobmaxArea,
+//                        bool useglobminThick,
+//                        bool useglobmaxThick);
 
-       /*!
-        \brief
-
-        \param rescolor
-        \param globalmaxarea
-        \param globalminarea
-        \param maxarea
-        \param minarea
-        \param globalmaxthick
-        \param globalminthick
-        \param maxthick
-        \param minthick
-        \param useglobminArea
-        \param useglobmaxArea
-        \param useglobminThick
-        \param useglobmaxThick
-       */
-       void  CalcColors(QColor rescolor,
-                        double globalmaxarea,
-                        double globalminarea,
-                        double maxarea,
-                        double minarea,
-                        double globalmaxthick,
-                        double globalminthick,
-                        double maxthick,
-                        double minthick,
-                        bool useglobminArea,
-                        bool useglobmaxArea,
-                        bool useglobminThick,
-                        bool useglobmaxThick);
+       void  calc_colors(QColor rescolor,
+                         double maxarea,
+                         double minarea,
+                         double maxthick,
+                         double minthick);
 };
 
 #endif // VT_H

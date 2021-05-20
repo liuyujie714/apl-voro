@@ -1,7 +1,6 @@
 #ifndef COLORSGRADIENTS_HPP
 #define COLORSGRADIENTS_HPP
-#include <QLinearGradient>
-#include <QColor>
+#include <QtWidgets>
 
 #define LOCS    1
 #define GRAY    2
@@ -19,6 +18,7 @@ public:
     static QColor colorAtValue(double value, double minv, double maxv);
     static void setColorScale(int colorScaleID);
     static int getColorScaleID();
+    static QLinearGradient gradient(int gradient_id, bool inverse=false);
 
 private:
     static QColor locs[256];

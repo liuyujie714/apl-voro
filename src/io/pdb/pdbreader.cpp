@@ -42,76 +42,6 @@ Pdbreader::Pdbreader(QString pathline)
 }
 
 
-void Pdbreader::parse(setup_parameters s,
-                      std::vector<AtomMeta> *atom_meta,
-                      SimulationFrame *first_frame)
-{
-    // Extract the lipid names.
-    QStringList lipids;
-    for (int i = 0; i < s.key_atoms.length(); i++)
-        lipids.append(s.key_atoms[i].split(" ", QString::SkipEmptyParts)[0]);
-
-    QList<int> ndx_list;
-    index_parser::index_list(s.index, s.protein_names, &ndx_list);
-
-    std::vector<QVector3D> atom_coordinates;
-    QFile pdb_file(s.pdb);
-    QTextStream pdb_stram(&pdb_file);
-    int current_id = 0;
-    while (!pdb_stram.atEnd())
-    {
-        QString line = pdb_stram.readLine();
-        if (line.startsWith("ATOM") || line.startsWith("HETATOM"))
-        {
-            QString residue_name = line.mid(17, 3).trimmed();
-            if (lipids.contains(residue_name) || ndx_list.contains(current_id))
-            {
-                QVector3D atom_coordinate(line.mid(30, 8).trimmed().toFloat(),
-                                          line.mid(38, 8).trimmed().toFloat(),
-                                          line.mid(46, 8).trimmed().toFloat());
-                atom_coordinates.push_back(atom_coordinate);
-                AtomMeta a;
-                a.name = line.mid(12, 4).trimmed();
-                a.residue_name = residue_name;
-                a.atom_number = current_id;
-                a.molecule_number = line.mid(22, 4).trimmed().toInt();
-
-                QString element = line.mid(76, 2).trimmed();
-                if (element == "H")
-                    a.vdw_radius = 1.1f;
-                else if (element == "B")
-                    a.vdw_radius = 1.92f;
-                else if (element == "C")
-                    a.vdw_radius = 1.7f;
-                else if (element == "M")
-                    a.vdw_radius = 1.55f;
-                else if (element == "O")
-                    a.vdw_radius = 1.52f;
-                else if (element == "F")
-                    a.vdw_radius = 1.47f;
-                else if (element == "S")
-                    a.vdw_radius = 1.8f;
-                else if (element == "P")
-                    a.vdw_radius = 1.8f;
-                else if (element == "I")
-                    a.vdw_radius = 1.98f;
-                else if (element == "Na")
-                    a.vdw_radius = 2.27f;
-                else if (element == "Ca")
-                    a.vdw_radius = 2.31f;
-                else
-                    a.vdw_radius = 1.7f;
-                atom_meta->push_back(a);
-
-
-            }
-            current_id++;
-        }
-    }
-    first_frame->atom_coordinates = atom_coordinates;
-}
-
-
 bool Pdbreader::getBox(double &maxX, double &maxY, double &maxZ)
 {
     std::string line = "x";
@@ -196,72 +126,6 @@ void Pdbreader::get_single_molecules(vector<molecule_atoms> &molecule_list)
 }
 
 
-bool Pdbreader::getList(std::vector<Molecule> &mlist,
-                        QList<int> numbers)
-{
-    mymol = new Molecule();
-    moleculenameold ="old";
-    int atomnumber = 0;
-
-    QFile file(path);
-
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
-        return false;
-
-    QTextStream in(&file);
-    while (!in.atEnd())
-    {
-        QString line = in.readLine();
-        if(line.startsWith("ATOM"))
-        {
-            atomnumber +=1;
-            if(!numbers.contains(atomnumber))
-            {
-                QString atomname=line.mid(12,4).trimmed();
-                QString residuename=line.mid(17,3).trimmed();
-
-                int molnumber = line.mid(22,4).trimmed().toInt();
-                double xwert= line.mid(30,8).trimmed().toDouble();
-                double ywert = line.mid(38,8).trimmed().toDouble();
-                double zwert = line.mid(46,8).trimmed().toDouble();
-
-                Atom na;
-                na.setName(atomname);
-                na.setX(xwert);
-                na.setY(ywert);
-                na.setZ(zwert);
-                na.setNumber(atomnumber);
-                na.setResNumber(molnumber);// = molnumber;
-                na.setResname(residuename);
-                if(molnumber == mymolnumber)
-                    mymol->addAtom(na);
-                else if(residuename.compare(moleculenameold)!=0)
-                {
-                    mymolnumber = molnumber;
-                    if(known(mlist,*mymol)==false)
-                        mlist.push_back(*mymol);
-
-                    moleculenameold = moleculenamenew;
-                    moleculenamenew = residuename;
-                    delete(mymol);
-                    mymol = new Molecule(residuename, molnumber, na);
-                }
-            }
-        }
-    }
-    delete(mymol);
-    return true;
-}
-
-
-void Pdbreader::getWorkingset(std::vector<Atom> &atoms,
-                              std::vector<Molecule> &tlist,
-                              const QHash<QString, double> &vdwradii)
-{
-   getResidues(atoms, tlist, vdwradii);
-}
-
-
 bool Pdbreader::known(std::vector<Molecule> &list,Molecule &m)
 {
     for (unsigned int i = 0 ; i< list.size();i++)
@@ -275,7 +139,6 @@ bool Pdbreader::known(std::vector<Molecule> &list,Molecule &m)
 
 void Pdbreader::getIndexedProtein(QString protein,
                                   QList<int> numbers,
-
                                   QHash<int, Atom> &atomlist,
                                   const QHash<QString, double> &vdwradii)
 {
@@ -306,18 +169,27 @@ void Pdbreader::getIndexedProtein(QString protein,
                    vdwr = vdwradii.find(astart).value();
 
                 Atom na;
+//                na.meta_info = new atom_meta;
+//                na.meta_info->atom_number = atomnumber;
+//                na.meta_info->molnumber = molnumber;
+//                na.meta_info->prot = true;
+//                na.meta_info->vdw = float(vdwr);
+//                na.meta_info->name = atomname;
+//                na.meta_info->resname = rname;
+//                atom_meta_data.push_back(am);
+
+
+                na.setX(float(xwert));
+                na.setY(float(ywert));
+                na.setZ(float(zwert));
+                na.setThick(100.0);
+                na.setNumber(atomnumber);
+
                 na.setVdw(vdwr);
-                na.setProteinName(protein);
                 na.setProt(true);
                 na.setName(atomname);
-                na.setX(xwert);
-                na.setY(ywert);
-                na.setZ(zwert);
-                na.setNumber(atomnumber);
                 na.setResname(rname);
-                na.setResNumber(molnumber);// = molnumber;
-                na.setThick(100.0);//thick = 100.0;
-                //na.id = id;
+                na.setResNumber(molnumber);
                 atomlist.insert(atomnumber,na);
             }
         }
@@ -325,85 +197,9 @@ void Pdbreader::getIndexedProtein(QString protein,
 }
 
 
-void Pdbreader::getProtein(QStringList proteins,
-                           std::vector<Molecule> &tlist,
-                           const QHash<QString, double> &vdwradii)
-{
-    mymolnumber = -1;
-    mymol = new Molecule();
-    int count = 0;
-    int atomnumber = 0;
-    QFile file(path);
-
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
-        return;
-
-    QTextStream in(&file);
-    while (!in.atEnd())
-    {
-        QString line = in.readLine();
-        if(line.startsWith("ATOM"))
-        {
-            atomnumber++;
-            QString rname = line.mid(17,3).trimmed();
-            if(proteins.contains(rname))
-            {
-                QString atomname=line.mid(12,4).trimmed();
-                int molnumber = line.mid(22,4).trimmed().toInt();
-                double xwert= line.mid(30,8).trimmed().toDouble();
-                double ywert = line.mid(38,8).trimmed().toDouble();
-                double zwert = line.mid(46,8).trimmed().toDouble();
-
-                QString astart = atomname.left(1).toUpper();
-                double vdwr = 1.5;
-
-                if(vdwradii.find(astart) != vdwradii.end())
-                    vdwr = vdwradii.find(astart).value();
-
-                Atom na;
-                na.setVdw(vdwr);
-                na.setProt(true);
-                na.setName(atomname);
-                na.setX(xwert);
-                na.setY(ywert);
-                na.setZ(zwert);
-                na.setNumber(atomnumber);
-                na.setResname(rname);
-                na.setResNumber(molnumber);
-                na.setThick(100.0);
-
-                if(molnumber == mymolnumber)
-                    mymol->addAtom(na);
-                else
-                {
-                    if(count != 0)
-                    {
-                        count++;
-                        tlist.push_back(*mymol);
-                        delete(mymol);
-                        mymol = new Molecule(rname, molnumber, na);
-                        mymolnumber = molnumber;
-                    }
-                    else
-                    {
-                        count++;
-                        delete(mymol);
-                        mymol = new Molecule(rname, molnumber, na);
-                        mymolnumber = molnumber;
-                    }
-                }
-            }
-        }
-    }
-    tlist.push_back(*mymol);
-    delete(mymol);
-}
-
-
-
 void Pdbreader::getResidues(std::vector<Atom> &atoms,
                             std::vector<Molecule> &tlist,
-                            const QHash<QString, double> &vdwradii )
+                            const QHash<QString, double> &vdwradii)
 {
     mymolnumber = -1;
     mymol = new Molecule();
@@ -436,17 +232,27 @@ void Pdbreader::getResidues(std::vector<Atom> &atoms,
                 else
                     vdwr = 1.5;
 
-
                 Atom na;
+//                na.meta_info = new atom_meta;
+//                na.meta_info->atom_number = atomnumber;
+//                na.meta_info->molnumber = molnumber;
+//                na.meta_info->prot = false;
+//                na.meta_info->vdw = float(vdwr);
+//                na.meta_info->name = atomname;
+//                na.meta_info->resname = residuename;
+//                atom_meta_data.push_back(am);
+
+
+                na.setX(float(xwert));
+                na.setY(float(ywert));
+                na.setZ(float(zwert));
+                na.setThick(100.0);
+
                 na.setName(atomname);
                 na.setVdw(vdwr);
-                na.setX(xwert);
-                na.setY(ywert);
-                na.setZ(zwert);
                 na.setNumber(atomnumber);
                 na.setResname(residuename);
                 na.setResNumber(molnumber);
-                na.setThick(100.0);
 
                 if(molnumber == mymolnumber)
                     mymol->addAtom(na);

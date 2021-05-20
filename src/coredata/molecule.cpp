@@ -108,18 +108,35 @@ Atom& Molecule::getFirst()
  // return list.end()-1;
 }
 
- int Molecule::detectSide()
- {
-     QList<int> keys = list.keys();
-     qSort(keys.begin(), keys.end());
-     int a = 0;
-     for (int i = 1 ;i < keys.size() ;i++)
-     {
-         if(list[keys[0]].getZ() < list[keys[i]].getZ())
-             a-=1;
-         if(list[keys[0]].getZ() > list[keys[i]].getZ())
-             a+=1;
+bool Molecule::detectSide()
+{
+    QList<int> keys = list.keys();
+    qSort(keys.begin(), keys.end());
+    int a = 0;
+    for (int i = 1 ;i < keys.size() ;i++)
+    {
+        if(list[keys[0]].getZ() < list[keys[i]].getZ())
+            a-=1;
+        if(list[keys[0]].getZ() > list[keys[i]].getZ())
+            a+=1;
+    }
+    return a > 0;
+}
 
-     }
-     return (a>0);
- }
+vector<float> Molecule::ref_pos()
+{
+    vector<float> pos;
+    pos.reserve(3);
+    int n_included = included.size();
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    for (int i = 0; i < n_included; i++)
+    {
+        x += float(list[included[i]].getX());
+        y += float(list[included[i]].getY());
+        z += float(list[included[i]].getZ());
+    }
+    pos.push_back(x / n_included);
+    pos.push_back(y / n_included);
+    pos.push_back(z / n_included);
+    return pos;
+}

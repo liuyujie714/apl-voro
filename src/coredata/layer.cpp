@@ -588,8 +588,11 @@ double Layer::getAreaForList(QList<int> list)
     int count = 0;
     for(int i = 0; i < list.size(); i++)
     {
-        count++;
-        result += QHside[list[i]].getArea();
+        if (!QHside[list[i]].isProt())
+        {
+            count++;
+            result += QHside[list[i]].getArea();
+        }
     }
     return result / count;
 }
@@ -603,10 +606,10 @@ double Layer::getAreaForIndexList(QList<int> list)
     for(int i = 0; i < list.size(); i++)
     {
         it = QHside.find(list[i]);
-        if(it != QHside.end())
+        if(it != QHside.end() && !QHside[list[i]].isProt())
         {
-            count ++;
-            result += QHside[list[i]].getArea();
+                count ++;
+                result += QHside[list[i]].getArea();
         }
     }
     return result/(count);
@@ -621,7 +624,7 @@ double Layer::getThickForIndexList(QList<int> list)
     for(int i = 0; i < list.size(); i++)
     {
         it = QHside.find(list[i]);
-        if(it != QHside.end())
+        if(it != QHside.end() && !QHside[list[i]].isProt())
         {
             count ++;
             result += QHside[list[i]].getArea();
@@ -635,7 +638,10 @@ double Layer::getSumAreaForList(QList<int> list)
 {
     double result = 0.0;
     for(int i = 0; i < list.size(); i++)
-        result += QHside[list[i]].getArea();
+    {
+        if (!QHside[list[i]].isProt())
+            result += QHside[list[i]].getArea();
+    }
     return result;
 }
 
@@ -646,8 +652,11 @@ double Layer::getThickForList(QList<int> list)
     int count = 0;
     for(int i = 0; i < list.size(); i++)
     {
-        count ++;
-        result += QHside[list[i]].getThick();
+        if (!QHside[list[i]].isProt())
+        {
+            count ++;
+            result += QHside[list[i]].getThick();
+        }
     }
     return result/count;
 }
@@ -669,9 +678,144 @@ int Layer::getNBForList(QList<int> list)
 void Layer::calculate_avg_thickness()
 {
     _avg_thickness = 0;
+    int num_of_lipids = 0;
     for (QHash<int,Atom>::iterator it = QHside.begin(); it != QHside.end(); ++it )
     {
-        _avg_thickness = _avg_thickness + it->getThick();
+        if (!it.value().isProt())
+        {
+            _avg_thickness = _avg_thickness + it->getThick();
+            num_of_lipids++;
+        }
     }
-    _avg_thickness = _avg_thickness / QHside.size();
+    _avg_thickness = _avg_thickness / num_of_lipids;
 }
+
+
+double Layer::area_for_selection(Critall crit)
+{
+    QHashIterator<int, Atom> atom_iterator(QHside);
+    double sum_area = 0;
+    int selection_count = 0;
+
+    if (crit.and_or)
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_all(crit.critlist))
+            {
+                sum_area = sum_area + a.getArea();
+                selection_count++;
+            }
+        }
+    }
+    else
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_single(crit.critlist))
+            {
+                sum_area = sum_area + a.getArea();
+                selection_count++;
+            }
+        }
+    }
+
+//    while (atom_iterator.hasNext())
+//    {
+//        atom_iterator.next();
+//        Atom a = atom_iterator.value();
+//        if (crit.and_or)
+//        {
+//            if (a.matchCriterion_list_all(crit.critlist))
+//            {
+//                sum_area = sum_area + a.getArea();
+//                selection_count++;
+//            }
+//        }
+//        else
+//        {
+//            if (a.matchCriterion_list_single(crit.critlist))
+//            {
+//                sum_area = sum_area + a.getArea();
+//                selection_count++;
+//            }
+//        }
+//    }
+    if (selection_count == 0)
+        return -1;
+    return sum_area / selection_count;
+}
+
+
+double Layer::sum_area_for_selection(Critall crit)
+{
+    QHashIterator<int, Atom> atom_iterator(QHside);
+    double sum_area = 0;
+
+    if (crit.and_or)
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_all(crit.critlist))
+                sum_area = sum_area + a.getArea();
+        }
+    }
+    else
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_single(crit.critlist))
+                sum_area = sum_area + a.getArea();
+
+        }
+    }
+
+    return sum_area;
+}
+
+
+double Layer::thickness_for_selection(Critall crit)
+{
+    QHashIterator<int, Atom> atom_iterator(QHside);
+    double sum_thickness = 0;
+    int selection_count = 0;
+
+    if (crit.and_or)
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_all(crit.critlist))
+            {
+                sum_thickness = sum_thickness + a.getThick();
+                selection_count++;
+            }
+        }
+    }
+    else
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_single(crit.critlist))
+            {
+                sum_thickness = sum_thickness + a.getThick();
+                selection_count++;
+            }
+        }
+    }
+    if (selection_count == 0)
+        return -1;
+    return sum_thickness / selection_count;
+}
+

@@ -55,7 +55,7 @@ bool conf_parser::parse()
         // Parse lipids for area measurement.
         else if (line.startsWith("Area"))
         {
-            trunc = line.split("=", QString::SkipEmptyParts);
+            trunc = line.split("=", Qt::SkipEmptyParts);
             if(trunc.size() != 2)
             {
                 conf_file->close();
@@ -65,13 +65,13 @@ bool conf_parser::parse()
             else
             {
                 line = trunc[1];
-                area_plot_lipids = line.split(",",QString::SkipEmptyParts);
+                area_plot_lipids = line.split(",", Qt::SkipEmptyParts);
             }
         }
         // Parse lipids for thickness measurement.
         else if (line.startsWith("Thick"))
         {
-            trunc=line.split("=",QString::SkipEmptyParts);
+            trunc=line.split("=", Qt::SkipEmptyParts);
             if(trunc.size() != 2)
             {
                 conf_file->close();
@@ -81,13 +81,13 @@ bool conf_parser::parse()
             else
             {
                 line = trunc[1];
-                thickness_plot_lipids = line.split(",",QString::SkipEmptyParts);
+                thickness_plot_lipids = line.split(",", Qt::SkipEmptyParts);
             }
         }
         // Parse index groups for protein insertion.
         else if (line.startsWith("Index_group"))
         {
-            trunc=line.split("=",QString::SkipEmptyParts);
+            trunc=line.split("=", Qt::SkipEmptyParts);
             if(trunc.size() != 2)
             {
                 qInfo() << "Configuration Error. Index_group option is not valid.";
@@ -96,7 +96,7 @@ bool conf_parser::parse()
             else
             {
                 line = trunc[1];
-                protein_groups = line.split(",",QString::SkipEmptyParts);
+                protein_groups = line.split(",", Qt::SkipEmptyParts);
             }
         }
         // Parse lipids and key atoms.

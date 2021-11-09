@@ -14,6 +14,8 @@ public:
     void set_bounds(double x, double y, double w, double h);
     void set_bounds(QRect viewport);
     void toggle_grid();
+    void set_color(QColor color);
+    void set_grid_spacing(int spacing);
     double scale_factor;
 
 private:

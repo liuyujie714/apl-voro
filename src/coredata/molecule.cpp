@@ -96,14 +96,14 @@ Atom& Molecule::getAtom(int n)
 Atom& Molecule::getFirst()
 {
    QList<int> keys = list.keys();
-   qSort(keys.begin(), keys.end());
+   std::sort(keys.begin(), keys.end());
    return(list.find(keys[0]).value());
    // return list[0];
 }
  Atom& Molecule::getLast()
 {
      QList<int> keys = list.keys();
-     qSort(keys.begin(), keys.end());
+     std::sort(keys.begin(), keys.end());
      return(list.find(keys.back()).value());
  // return list.end()-1;
 }
@@ -111,7 +111,7 @@ Atom& Molecule::getFirst()
 bool Molecule::detectSide()
 {
     QList<int> keys = list.keys();
-    qSort(keys.begin(), keys.end());
+    std::sort(keys.begin(), keys.end());
     int a = 0;
     for (int i = 1 ;i < keys.size() ;i++)
     {

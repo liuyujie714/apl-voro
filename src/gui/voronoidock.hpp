@@ -3,26 +3,28 @@
 
 #include <QtWidgets>
 #include <math.h>
+#include <algorithm>
 #include "coredata/core.h"
+#include "coredata/vt.h"
 #include "gui/graphicobjects/siminfoitem.hpp"
-#include "gui/viewpreferences.h"
-#include "gui/voronoicolorpreferences.hpp"
-//#include "gui/datamodels/treecellmodell.h"
 #include "gui/graphicobjects/legend.h"
 #include "gui/criterionwidget.h"
 #include "frameprinterwidget.h"
 #include "gui/grid.hpp"
 #include "gui/graphicobjects/legend.h"
+#include "colorgradients.hpp"
 
 
 class VoronoiDock;
-
 
 class VoronoiGraphicsView : public QGraphicsView
 {
     Q_OBJECT
 public:
     VoronoiGraphicsView(VoronoiDock *parent);
+    void info_update(QString leaflet, float time, int frame, double area, double thickness);
+    void set_line_color(QColor lc);
+    void set_selection_color(QColor sc);
 protected:
     void resizeEvent(QResizeEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
@@ -30,27 +32,64 @@ protected:
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
 private:
+    int zoom_level;
+    double scale_factor;
     bool _drag;
     VoronoiDock *_parent;
     Grid *_grid;
     QMenu *_context_menu;
-    QAction *_coloring_action;
-    QAction *_toggle_grid_action;
-    QAction *_toggle_legend_action;
-    QAction *_export_img_action;
-    QAction *_export_file_action;
     SimInfoItem *_sim_info_item;
     Legend *_legend;
+    QLabel *_hover_label;
     void _update_grid();
     void _update_voro_info();
     void _update_legend();
+    void _center_voronoi();
+    void read_selection_file();
 
     friend class VoronoiDock;
+    friend class ViewPreferences;
 private slots:
     void autocomputeSceneSize(const QList<QRectF>& region);
     void toggle_grid();
     void toggle_legend();
     void toggle_info();
+};
+
+
+class ViewPreferences :public QWidget
+{
+    Q_OBJECT
+
+public:
+    ViewPreferences(VoronoiGraphicsView &view_1, int method, QWidget *parent = nullptr);
+    void custom_area_margins(double &, double &);
+    void custom_thickness_margins(double &, double &);
+    int coloringmethod;
+
+private slots:
+    void changelinecolor();
+    void changebgcolor();
+    void changeselectcolor();
+    void changegridcolor();
+    void changegridsize();
+    void changeColorScale();
+    void change_area_margins(int);
+    void change_thickness_margins(int);
+    void update_margins(double);
+
+
+private:
+    QSpinBox *gridselector;
+    QComboBox *colorScaleCB;
+    QColor linecolor, bgcolor, selectcolor, gridcolor;
+    QLabel *backgroundlabel, *linecolorlabel, *selectionColorlabel, *gridcolorlabel;
+
+    VoronoiGraphicsView *voronoi_view;
+    QDoubleSpinBox *area_cmax_sb, *area_cmin_sb, *thickness_cmax_sb, *thickness_cmin_sb;
+    QRadioButton *area_global, *area_local, *area_custom, *thickness_global, *thickness_local, *thickness_custom;
+    friend class VoronoiGraphicsView;
+    friend class VoronoiDock;
 };
 
 
@@ -61,98 +100,53 @@ class VoronoiDock : public QDockWidget
 public:
     // Voronoiview
     VoronoiDock(unsigned int memID,
-                unsigned int view_id,
                 QHash<unsigned int, core*> *cores,
                 QString window_title,
                 int controller_frame,
                 int max_frame,
                 QWidget *parent = nullptr);
     void update(int controller_frame, int max_frame);
-    void setCellColorsByType();
-    void get_tree_selections();
-    void fill_first();
-    void UpdateTreeandView();
-
-
-    void getSelectedNumbers(QList<int> &nums);
-    void SelectmatchCriterion_List(QList<Criterion> critlist, bool and_or);
     unsigned int mem_id(){return memID;}
-    void set_leaflet_names(QStringList leaflet_names);
-    unsigned int view_id(){return view_id_;}
+    void UpdateTreeandView();
     QString active_leaflet(){return active_leaflet_;}
-    void update_globals();
-
-    int currentframe;
-
-
-    // Graphviewer
-    void toggleAntialiasing(bool checked);
-    void set_margins(double min_area, double max_area, double min_thickness, double max_thickness);
-    void updatelegend(int method);
-    void setselect(int number);
-    void setunselect(int number);
-    void clearScene();
-    bool clear();
+    void set_thickness_mode(int m){thickness_mode = m; UpdateTreeandView();}
+    void set_area_mode(int m){area_mode = m; UpdateTreeandView();}
     double max_area(){return globalmaxarea;}
     double min_area(){return globalminarea;}
-    void update_info(QString name, double time, int frame, double avg_apl, double avg_thickness);
-    void meta_labels();
-//    void set_zoom();
-
-    QList<Vcell*> voronoi_diagram1;
-    int frame;
-    QHash <int, Layer*> scenes;
-    TreeCellModell *treeCell;
-    int actualframenum;
-    int gridsel_toggle;
-    int gridspace;
-    bool rubbing;
-    double xmin,xmax;
-    bool legendselect;
-    QColor linecolor, bgcolor, selectcolor, gridcolor;
-    QList <QColor> colorlist;
-
-
-    // SelectionTree
-    void showLayers(QHash<int,Atom> *atomlist);
-    void makeParents(QStringList *Lipidlist, QStringList *chainnames);
-    void fill_averages();
-    TreeCellModell *treeandCell;
-    QComboBox *criteriaselection;
-    QPushButton *makeCriteria;
-    QStringList residues;
     void setColors(int method);
-//    customtree *moleculeTree;
-    QLabel *label;
-    QList<QTreeWidgetItem*> toplist;
-    QHash<int,QTreeWidgetItem*> childlist;
+    void setcoloringMethod(int coloring_id);
+    void set_leaflet(QString leaflet);
 
-public slots:
-    void addCriteria(QString a);
-    void showCriteriamaker();
-    void selectCriteria();
-    void setcoloringMethod();
-    void set_leaflet();
-    void UpdateView();
+    QColor linecolor, bgcolor, selectcolor, gridcolor;    
+
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *event);
 
 
 private:
-    // Voronoiview
+    void setCellColorsByType();
+    void get_tree_selections();
+    void update_globals();
+    void set_margins(double min_area, double max_area, double min_thickness, double max_thickness);
+    void makeParents(QStringList *Lipidlist, QStringList *chainnames);
+    void fill_averages();
+    void UpdateView(int coloring_id);
+    QList<QTreeWidgetItem*> toplist;
+    QComboBox *criteriaselection;
     int side;
     unsigned int memID;
-    unsigned int view_id_;
-//    void closeEvent(QCloseEvent *event) override;
     QHash<unsigned int, core*> *vcores;
     QString active_leaflet_;
-    TreeCellModell *cellandTree;
+    QHash<int, VT> cell_tree_map;
     QList<QPair<QString,QColor> > RCList;
-    QToolButton *gridsel, *drawleg;
-    QComboBox *coloringmethod;
-    QComboBox *leaflet_selection;
-    QHash<QString, Critall> *criterias;
-    viewPreferences *vp;
-    QList<int> numbers;
-    bool needrecolor;
+
+    QHash<QString, Critall> *criterias;  // TODO: use criteria from core
+    ViewPreferences *view_preferences;
+    QList<int> numbers;  // TODO: replace with selection_ids
+    QSet<int> selection_ids;
+    int currentframe;
+
 
     double maxarea;
     double minarea;
@@ -162,62 +156,26 @@ private:
     double minthick;
     double globalmaxthick;
     double globalminthick;
-    Layer *actuallayer;
     int area_mode, thickness_mode;
-    void setValues(double _maxarea,
-                   double _minarea,
-                   double _maxthick,
-                   double _minthick);
-
-    // Graphviewer
-    QLabel *scale_markings;
-    double scale_factor;
-    QLabel *max_legend_value, *min_legend_value;
-    QWidget *legend;
-    QLabel *hover_label;
-    QGraphicsSimpleTextItem *ml;
     core *simulation;
-    QPointF CurrentCenterPoint;
-    QGraphicsScene *thescene;
-    QPoint startPoint;
-    CustomRubberBand *rubberband;
-    QVector<QGraphicsLineItem*> lines;
-    int framenum;
-    double actualthick, actualarea;
-
-    // SelectionTree
     QTableWidget *averages_table;
-
-    // new
+    QStringList residues;
     VoronoiGraphicsView *voronoi_view;
-    Grid *grid;
-
-
+    int metric;  // 0: none, 1: residue, 2: Area, 3: neighbors, 4: thickness
     QTreeWidget *lipid_properties;
-    QHash<int, Vcell*> voronoi_diagram;
-
     friend class VoronoiGraphicsView;
-//    friend class viewPreferences;
 
 private slots:
+    void addCriteria(QString a);
     void setCheck();
-    void TreeSelectionsUpdate(QTreeWidgetItem *item);
+    void TreeSelectionsUpdate(QTreeWidgetItem *item, int);
     void setViewSelect();
     void exportImage();
-    void setColors();
-    void setItemcolor();
+    void show_color_options();
     void exportDat();
-    void set_area_mode(int m){area_mode = m; UpdateTreeandView();}
-    void set_thickness_mode(int m){thickness_mode = m; UpdateTreeandView();}
-
-signals:
-    void needredraw();
-    void closing();
-    void critcreate(int);
-    void selection_changed(unsigned int view_id);
-
-    //graphviewer
-    void rubbingended();
+    void selectCriteria();
+    void showCriteriamaker();
 };
+
 
 #endif // VORONOIDOCK_HPP

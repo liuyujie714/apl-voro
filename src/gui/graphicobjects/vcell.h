@@ -13,10 +13,9 @@
 
 class Vcell : public QGraphicsPolygonItem
 {
-    enum { Type = 70000 };
-    int type() const override{return Type;}
-
 public:
+    enum { Type = UserType + 1 };
+    int type() const override{return Type;}
     Vcell(const QColor &pcolor,const QColor &color,const QColor &ccolor, Atom *cell);
     QColor brushcolor,pencolor,cellcolor;
     QPainterPath shape() const override;

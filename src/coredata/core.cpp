@@ -69,6 +69,8 @@ core::core(setup_parameters setup_params)
     double y_box = setup_params.y_box * 10;
     double z_box = setup_params.z_box * 10;
 
+    criterialist = new QHash<QString, Critall>();
+
     std::vector<Atom> atoms;
     for (int i = 0; i < setup_params.key_atoms.length(); i++)
     {
@@ -275,6 +277,12 @@ void core::set_leaflet_globals(QString leaflet_name)
 }
 
 
+void core::add_selection(QString name, Critall selection)
+{
+    criterialist->insert(name, selection);
+}
+
+
 unsigned int* core::get_sync_frames()
 {
     return sync_frames;
@@ -297,3 +305,12 @@ QStringList core::get_leaflet_names()
 {
     return leaflet_names;
 }
+
+
+QList<int> core::selection(QString crit_name)
+{
+    Critall critlist = criterialist->find(crit_name).value();
+    QList<int> id_list;
+
+}
+

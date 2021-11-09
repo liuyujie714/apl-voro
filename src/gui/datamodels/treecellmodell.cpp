@@ -55,10 +55,9 @@ bool TreeCellModell::valid(int a)
 }
 
 
-bool TreeCellModell::clear()
+void TreeCellModell::clear()
 {
     communicator.clear();
-    return true;
 }
 
 

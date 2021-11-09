@@ -1,7 +1,7 @@
 Source: aplvoro
 Section: science
 Priority: extra
-Maintainer: Gunther Lukat <g.lukat@gmx.net>
+Maintainer: Martin Kern <martin.kern@uni-konstanz.de>
 Build-Depends: debhelper (>= 8.0.0),qt4-qmake,libqt4-dev,libqtwebkit-dev, libqt4-opengl-dev, libgcc1 (>= 1:4.1.1), libgomp1 (>= 4.2.1), libqt4-opengl, libqtcore4, libqtgui4, libstdc++6 (>=4.6.0), qt4-dev-tools
 Standards-Version: 3.9.5
 

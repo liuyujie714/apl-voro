@@ -47,6 +47,8 @@ public:
 
     QString name() const {return _setup_params.name;}
     setup_parameters setup_params() const {return _setup_params;}
+    Critall get_criteria(QString name) {return criterialist->find(name).value();}
+    QHash<QString, Critall>* get_crit_list() {return criterialist;}
 
 
     QHash<int, Membran> framemembrans;
@@ -74,6 +76,8 @@ public:
     QStringList get_leaflet_names();
     float average_area();
     float average_thickness();
+    void add_selection(QString name, Critall selection);
+    QList<int> selection(QString crit_name);
 
 private:
     QHash<QString, double> vdwradii;
@@ -88,6 +92,7 @@ private:
                            double _maxZ);
     void fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem);
     void set_leaflet_globals(QString leaflet_name);
+    QHash<QString, Critall> *criterialist;
 };
 
 #endif

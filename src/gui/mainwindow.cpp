@@ -71,9 +71,6 @@ void MainWindow::setupMenue()
 
     quit = new QAction(tr("&Quit"),this);
     quit->setShortcuts(QKeySequence::Close);
-
-//    read_selection = new QAction(tr("&Load selection index(.ndx)"),this);
-
     manualhelp = new QAction(tr("&Manual"),this);
     about = new QAction(tr("&About"),this);
 
@@ -82,8 +79,6 @@ void MainWindow::setupMenue()
     filemenu->addAction(save_as_act);
     filemenu->addAction(load_act);
     filemenu->addAction(quit);
-//    filemenu->addAction(read_selection);
-//    read_selection->setEnabled(false);
     menuBar->addMenu(filemenu);
 
     helpmenu = new QMenu("&Help",menuBar);
@@ -167,12 +162,12 @@ void MainWindow::showManual()
 void MainWindow::clear()
 {
     // Close all docks and clear the lists where docks are managed.
-    for (int i = 0; i < VoronoiList.length(); i++)
+    for (int i = 0; i < voro_dock_list.length(); i++)
     {
-        VoronoiList[i]->close();
-        delete VoronoiList[i];
+        voro_dock_list[i]->close();
+        delete voro_dock_list[i];
     }
-    VoronoiList.clear();
+    voro_dock_list.clear();
     for (int i = 0; i < TableList.length(); i++)
     {
         TableList[i]->close();
@@ -240,7 +235,7 @@ void MainWindow::LoadSaved()
         if (ret == QMessageBox::Cancel)
             return;
     }
-    QString file_name = QFileDialog::getOpenFileName(this, "Open APL file", "/home", "APL (*.apl)");
+    QString file_name = QFileDialog::getOpenFileName(this, "Open APL file", "/home/martin/HDDU/Softwareprojekte/APLVoro/data", "APL (*.apl)");
     if (file_name.isEmpty())
         return;
     clear();
@@ -248,28 +243,6 @@ void MainWindow::LoadSaved()
     for (int i = 0; i < setup_list.length(); i++)
         create_project(setup_list[i]);
 }
-
-
-//void MainWindow::read_selection_file()
-//{
-//    QString fileName = QFileDialog::getOpenFileName(this,
-//                                                    tr("Open selection index file"),
-//                                                    "/home",
-//                                                    tr("INDEX (*.ndx)"));
-//    if (fileName.isEmpty())
-//        return;
-//    QFile index_file(fileName);
-//    index_parser *ip = new index_parser(index_file);
-//    if(mycore->selectionIndex.size()>0)
-//        mycore->selectionIndex.clear();
-//    QHash<int,QList<int> > *intlist = &(mycore->selectionIndex);
-
-//    ip->get_index_selection(intlist,
-//                            index_file,
-//                            mycore->framemembrans.size());
-//    delete(ip);
-//    mycore->setPreselection();
-//}
 
 
 void MainWindow::closeEvent(QCloseEvent *event)
@@ -387,24 +360,7 @@ void MainWindow::aboutdialog()
 
 void MainWindow::show_voronoi_view(unsigned int memID)
 {
-//    Voronoiview *new_voronoi_view = new Voronoiview(memID,
-//                                                    next_voronoi_view_id,
-//                                                    &coreHashList,
-//                                                    "Voronoi-View " + coreHashList[memID]->name(),
-//                                                    controller->getValue(),
-//                                                    controller->maxframes);
-//    selections[next_voronoi_view_id] = new selection();
-//    selections[next_voronoi_view_id]->mem_id = memID;
-//    selections[next_voronoi_view_id]->view_id = next_voronoi_view_id;
-//    selections[next_voronoi_view_id]->leaflet = new_voronoi_view->active_leaflet();
-//    connect(new_voronoi_view, SIGNAL(selection_changed(unsigned int)), this, SLOT(update_selections(unsigned int)));
-//    central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_voronoi_view);
-//    VoronoiList.append(new_voronoi_view);
-//    next_voronoi_view_id++;
-
-
     VoronoiDock *new_voronoi_view = new VoronoiDock(memID,
-                                                    next_voronoi_view_id,
                                                     &coreHashList,
                                                     "Voronoi-View " + coreHashList[memID]->name(),
                                                     controller->getValue(),
@@ -413,33 +369,20 @@ void MainWindow::show_voronoi_view(unsigned int memID)
     selections[next_voronoi_view_id]->mem_id = memID;
     selections[next_voronoi_view_id]->view_id = next_voronoi_view_id;
     selections[next_voronoi_view_id]->leaflet = new_voronoi_view->active_leaflet();
-//    connect(new_voronoi_view, SIGNAL(selection_changed(unsigned int)), this, SLOT(update_selections(unsigned int)));
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_voronoi_view);
     voro_dock_list.append(new_voronoi_view);
     next_voronoi_view_id++;
 }
 
 
-void MainWindow::update_selections(unsigned int view_id)
-{
-    /* Update selections. Can be optimized by replacing the voronoi view list by a QHash.
-     */
-    for (int i = 0; i < VoronoiList.length(); i++)
-    {
-        if (VoronoiList[i]->view_id() == view_id)
-            VoronoiList[i]->getSelectedNumbers(selections[view_id]->selection_indices);
-    }
-}
-
-
 void MainWindow::close_project(unsigned int mem_id, MembraneHandlerWidget *mhw)
 {
-    for (int i = 0; i < VoronoiList.length(); i++)
+    for (int i = 0; i < voro_dock_list.length(); i++)
     {
-        if (VoronoiList[i]->mem_id() == mem_id)
+        if (voro_dock_list[i]->mem_id() == mem_id)
         {
-            delete VoronoiList[i];
-            VoronoiList.removeAt(i);
+            delete voro_dock_list[i];
+            voro_dock_list.removeAt(i);
         }
     }
     for (int i = 0; i < TableList.length(); i++)
@@ -481,7 +424,9 @@ void MainWindow::show_averages_table(unsigned int memID)
 
 void MainWindow::show_2d_plot()
 {
-    Plot2DWindow *new_plot = new Plot2DWindow(&coreHashList, &selections, this);
+    Plot2DWindow *new_plot = new Plot2DWindow(&coreHashList,
+                                              controller->getValue(),
+                                              this);
     central_dock_area->addDockWidget(Qt::TopDockWidgetArea, new_plot);
     PlotList.append(new_plot);
 }

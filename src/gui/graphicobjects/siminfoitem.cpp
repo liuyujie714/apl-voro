@@ -2,6 +2,7 @@
 
 SimInfoItem::SimInfoItem(QString name) : QGraphicsSimpleTextItem()
 {
+    this->name = name;
     setZValue(3);
     scale_factor = 1;
     leaflet = "upside";
@@ -11,8 +12,8 @@ SimInfoItem::SimInfoItem(QString name) : QGraphicsSimpleTextItem()
     frame = 0;
     zoom = 1;
     setTransform(QTransform(scale_factor, 0, 0, -scale_factor, 0, 0));
-    QString voro_info = QString("%1\nTime: %2 ns\nFrame: %3\nAverage APL: %4\nAverage Thickness: %5")
-            .arg(name).arg(time / 1000).arg(frame).arg(average_apl, 0, 'f', 3).arg(average_thickness, 0, 'f', 3);
+    QString voro_info = QString("%1\nLeaflet: %2\nZoom: %3\nTime: %4 ns\nFrame: %5\nAverage APL: %6\nAverage Thickness: %7")
+            .arg(name, leaflet).arg(zoom).arg(time / 1000).arg(frame).arg(average_apl, 0, 'f', 3).arg(average_thickness, 0, 'f', 3);
     setText(voro_info);
 }
 
@@ -24,4 +25,27 @@ void SimInfoItem::paint(QPainter *painter, const QStyleOptionGraphicsItem* optio
     painter->drawRect(boundingRect());
     painter->setPen(QPen(Qt::black));
     QGraphicsSimpleTextItem::paint(painter, option, widget);
+}
+
+
+void SimInfoItem::info_update(QString leaflet, float time, int frame, int zoom, double average_apl, double average_thickness)
+{
+    this->leaflet = leaflet;
+    this->time = time;
+    this->frame = frame;
+    this->zoom = zoom;
+    this->average_apl = average_apl;
+    this->average_thickness = average_thickness;
+    QString voro_info = QString("%1\nLeaflet: %2\nZoom: %3\nTime: %4 ns\nFrame: %5\nAverage APL: %6\nAverage Thickness: %7")
+            .arg(name, leaflet).arg(zoom).arg(time / 1000).arg(frame).arg(average_apl, 0, 'f', 3).arg(average_thickness, 0, 'f', 3);
+    setText(voro_info);
+}
+
+
+void SimInfoItem::zoom_update(int zoom)
+{
+    this->zoom = zoom;
+    QString voro_info = QString("%1\nLeaflet: %2\nZoom: %3\nTime: %4 ns\nFrame: %5\nAverage APL: %6\nAverage Thickness: %7")
+            .arg(name, leaflet).arg(zoom).arg(time / 1000).arg(frame).arg(average_apl, 0, 'f', 3).arg(average_thickness, 0, 'f', 3);
+    setText(voro_info);
 }

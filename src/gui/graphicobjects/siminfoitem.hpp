@@ -14,8 +14,9 @@ public:
                      float time,
                      int frame,
                      int zoom,
-                     float aveage_apl,
-                     float average_thickness);
+                     double aveage_apl,
+                     double average_thickness);
+    void zoom_update(int zoom);
 
 private:
     double scale_factor;

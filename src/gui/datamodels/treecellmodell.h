@@ -22,7 +22,7 @@ public:
     bool getTreeItem(int a, QTreeWidgetItem &item);
     Vcell& getVCell(int a);
     bool valid(int a);
-    bool clear();
+    void clear();
     QHash<int, VT> communicator;
 };
 

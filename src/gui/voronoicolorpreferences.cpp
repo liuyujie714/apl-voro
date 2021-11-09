@@ -161,5 +161,5 @@ VoronoiColorPreferences::VoronoiColorPreferences(VoronoiDock *vd, int method, QW
     setLayout(layout);
     coloringmethod = method;
     offset = 0.0;
-    gridselector->setValue(voronoi_dock->gridspace);
+//    gridselector->setValue(voronoi_dock->gridspace);
 }

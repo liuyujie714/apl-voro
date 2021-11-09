@@ -26,6 +26,7 @@
 
 #include <string>
 
+#include <QSet>
 #include <QPointF>
 #include <QPolygonF>
 #include <QPair>
@@ -50,6 +51,7 @@ struct Criterion
     int intval;  /*!< number of neighbors that should be matched */
     bool boolval;
     Criterion() : isnot(false), name(false), area(false), neighb(false), thick(false), select(false){}
+    QSet<int> preselection;
 };
 
 /*!
@@ -163,6 +165,7 @@ public:
     */
     bool matchCriterion_list_single(const QList<Criterion> critlist);
 
+    // remove?
     bool preselect;
     void setpreselect(bool a);
 

@@ -77,9 +77,15 @@ QString ColorGradients::get_gradient_stylesheet(int gradientID)
 }
 
 
-QString ColorGradients::current_gradient()
+QString ColorGradients::current_style_sheet()
 {
     return ColorGradients::get_gradient_stylesheet(ColorGradients::scaleID);
+}
+
+
+QLinearGradient ColorGradients::current_gradient()
+{
+    return ColorGradients::gradient(ColorGradients::scaleID);
 }
 
 

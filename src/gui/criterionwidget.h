@@ -2,6 +2,7 @@
 #define CRITERIONWIDGET_H
 #include "criterionselector.h"
 #include "coredata/atom.h"
+#include "coredata/core.h"
 #if QT_VERSION >= 0x050000
 #include <QtWidgets>
 #endif
@@ -10,8 +11,8 @@ class CriterionWidget: public QWidget
 {
      Q_OBJECT
 public:
-    explicit CriterionWidget(QStringList wordlist,QHash<QString,Critall > &_criterialist, QWidget *parent = nullptr);
-    QHash<QString,Critall > *criterialist;
+    explicit CriterionWidget(QStringList wordlist, core *related_core, QSet<int> *preselection, QWidget *parent = nullptr);
+//    QHash<QString, Critall> *criterialist;
     QStringList residues;
     QLineEdit *criterionName;
 
@@ -25,6 +26,8 @@ private:
     QVBoxLayout *layout;
     QHash<int, CriterionSelector*> wlist;
     int counter;
+    core *related_core;
+    QSet<int> *preselection;
 
 private slots:
     void insertchooser();

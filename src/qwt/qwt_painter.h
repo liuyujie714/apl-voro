@@ -9,7 +9,7 @@
 
 #ifndef QWT_PAINTER_H
 #define QWT_PAINTER_H
-
+#include <QPainterPath>
 #include "qwt_global.h"
 
 #include <qpoint.h>

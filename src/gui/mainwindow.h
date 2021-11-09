@@ -11,10 +11,7 @@
 #include "gui/propertywindow.h"
 
 #include "gui/projectwidget.h"
-#include "gui/selectiontree.h"
 #include "gui/plot2d/plot2dwindow.h"
-#include "gui/customtree.h"
-#include "gui/voronoiview.h"
 #include "gui/voronoidock.hpp"
 #include "gui/controllerwidget.h"
 #include "data/setup_parameters.hpp"
@@ -60,9 +57,7 @@ private:
           *helpmenu;
     QAction  *openAct,
              *quit,
-             *read_selection,
              *about,
-             *propertiesAct,
              *manualhelp,
              *save_as_act,
              *load_act;
@@ -72,7 +67,6 @@ private:
     QMainWindow *central_dock_area;
     QHash<unsigned int, core*> coreHashList;
 
-    QList<Voronoiview*> VoronoiList; // List handling all voronoi views.
     QList<VoronoiDock*> voro_dock_list;
     QList<Tableviewer*> TableList;
     QList<Plot2DWindow*> PlotList;
@@ -93,7 +87,6 @@ private slots:
     void show_2d_plot();
     void show_properties(unsigned int memID);
     void close_project(unsigned int mem_id, MembraneHandlerWidget *mhw);
-    void update_selections(unsigned int view_id);
     void aboutdialog();
     void setupProject();
     void LoadSaved();

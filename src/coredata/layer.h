@@ -72,6 +72,10 @@ public:
     double avg_apl(){return _avg_apl;}
     double avg_thickness(){return _avg_thickness;}
 
+    double area_for_selection(Critall crit);
+    double sum_area_for_selection(Critall crit);
+    double thickness_for_selection(Critall crit);
+
 private:
     double _avg_apl, _avg_thickness;
 };

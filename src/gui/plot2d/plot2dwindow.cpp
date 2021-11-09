@@ -22,12 +22,14 @@ public:
 
 
 
-Plot2DWindow::Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QHash<unsigned int, selection*> *selections, QWidget *parent):
+Plot2DWindow::Plot2DWindow(QHash<unsigned int, core*> *core_hash_list,
+                           int current_frame,
+                           QWidget *parent):
     QDockWidget(parent)
 {
     this->core_hash_list = core_hash_list;
-    this->selections = selections;
     currentDir = QDir::homePath();
+    frame_number = current_frame;
 
 
     setContextMenuPolicy(Qt::NoContextMenu);
@@ -49,8 +51,8 @@ Plot2DWindow::Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QHash<uns
     residues->addTopLevelItem(topSumItem);
 
 
-    connect(residues, SIGNAL(itemChanged(QTreeWidgetItem*, int)), this, SLOT(SelectedGraph(QTreeWidgetItem*)));
-    connect(residues, SIGNAL(itemDoubleClicked(QTreeWidgetItem*, int)), this, SLOT(requestColor(QTreeWidgetItem*)));
+    connect(residues, &tree2dgraphs::itemChanged, this, &Plot2DWindow::SelectedGraph);
+    connect(residues, &tree2dgraphs::itemDoubleClicked, this, &Plot2DWindow::requestColor);
 
     d_plot = new Plot2D(this);
     d_plot->setContentsMargins(5, 5, 5, 0 );
@@ -173,26 +175,27 @@ Plot2DWindow::Plot2DWindow(QHash<unsigned int, core*> *core_hash_list, QHash<uns
 
 void Plot2DWindow::set_marker(int frame)
 {
+    this->frame_number = frame;
     d_plot->setMarkerPos(frame);
 }
 
 
 void Plot2DWindow::add_plot()
 {
-    PlottingMenueWindow *pw = new PlottingMenueWindow(core_hash_list, selections, this);
-    connect(pw, SIGNAL(create_plot(unsigned int, QString, QString, QColor, int, int)), this, SLOT(new_plot(unsigned int, QString, QString, QColor, int, int)));
+    PlottingMenueWindow *pw = new PlottingMenueWindow(core_hash_list, this);
+    connect(pw, &PlottingMenueWindow::create_plot, this, &Plot2DWindow::new_plot);
     pw->show();
 }
 
 
-void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_name, QColor graph_color, int data, int sel)
+void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_name, QColor graph_color, int data, QString sel)
 {
     /* Add a new curve to the plot.
      */
     QTreeWidgetItem *plot_item = new QTreeWidgetItem();
     plot_item->setText(0, plot_name);
     plot_item->setCheckState(1, Qt::Checked);
-    plot_item->setBackgroundColor(0, graph_color);
+    plot_item->setBackground(0, QBrush(graph_color));
     if (data == 0)
         topareaitem->addChild(plot_item);
     if (data == 1)
@@ -203,9 +206,9 @@ void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_n
     int array_size = (*core_hash_list)[mem_id]->framemembrans.size();
     double *x_values = static_cast<double*>(malloc(unsigned(long(array_size)) * sizeof (double)));
     double *y_values = static_cast<double*>(malloc(unsigned(long(array_size)) * sizeof (double)));
-    QList<int> nums;
-    if (sel == -1)
+    if (sel == "All residues")
     {
+        QList<int> nums;
         for (int i = 0; i < array_size; i++)
         {
             nums = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->QHside.keys();
@@ -220,16 +223,19 @@ void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_n
     }
     else
     {
+        Critall crit_all = (*core_hash_list)[mem_id]->get_criteria(sel);
         for (int i = 0; i < array_size; i++)
         {
-            nums = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->QHside.keys();
             x_values[i] = double(i);
+            // Average apl
             if (data == 0)
-                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getAreaForList((*selections)[unsigned(sel)]->selection_indices);
+                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->area_for_selection(crit_all);
+            // Average thickness
             if (data == 1)
-                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getThickForList((*selections)[unsigned(sel)]->selection_indices);
+                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->thickness_for_selection(crit_all);
+            // Sum apl
             if (data == 2)
-                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->getSumAreaForList((*selections)[unsigned(sel)]->selection_indices);
+                y_values[i] = (*core_hash_list)[mem_id]->framemembrans[i].leaflets[leaflet]->sum_area_for_selection(crit_all);
         }
     }
 
@@ -242,6 +248,8 @@ void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_n
     else
         d_curve->setYAxis(QwtPlot::yLeft);
     d_curve->setSamples(x_values, y_values, array_size);
+    free(x_values);
+    free(y_values);
     d_curve->attach(d_plot);
     tree_mapper[plot_item] = d_curve;
 
@@ -289,8 +297,6 @@ bool Plot2DWindow::exportGraphs()
     }
     return true;
 }
-
-
 
 
 void Plot2DWindow::exportDocument()
@@ -382,7 +388,6 @@ void Plot2DWindow::setPlots()
 {
     QList<QString> toparechildren;
     QList<QString> topthickchildren;
-    QList<QString> topNBchildren;
     QList<QString> topSumchildren;
     for(int i = 0 ;i < topareaitem->childCount(); i++)
         toparechildren.push_back(topareaitem->child(i)->text(0));
@@ -411,7 +416,7 @@ void Plot2DWindow::setPlots()
 }
 
 
-void Plot2DWindow::SelectedGraph(QTreeWidgetItem *item)
+void Plot2DWindow::SelectedGraph(QTreeWidgetItem *item, int)
 {
     if(item->parent())
     {
@@ -457,13 +462,13 @@ void Plot2DWindow::setAxis(double maxX, double miny1, double maxy1, double miny2
 }
 
 
-void Plot2DWindow::requestColor(QTreeWidgetItem *item)
+void Plot2DWindow::requestColor(QTreeWidgetItem *item, int)
 {
     if(item->parent())
     {
         QColor mycolor = Qt::white;
         mycolor = QColorDialog::getColor(Qt::white, this );
-        item->setBackgroundColor(0, mycolor);
+        item->setBackground(0, QBrush(mycolor));
         tree_mapper[item]->setPen(QPen(mycolor));
         d_plot->replot();
     }
@@ -486,6 +491,7 @@ void Plot2DWindow::setBGColor()
 void Plot2DWindow::displayMarker(bool a)
 {
     d_plot->d_marker->setVisible(a);
+    d_plot->setMarkerPos(frame_number);
 }
 
 

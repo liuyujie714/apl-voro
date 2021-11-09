@@ -299,117 +299,95 @@ void Atom::toQpoint(QPointF &a)
 
 
 bool Atom::matchCriterion(const Criterion crit)
- {
-     if( crit.name)
-     {
-             if(crit.isnot)
-             {
-
-                 if(!crit.resname.compare(this->getResname()) == false)
-                    return true;
-
-             }
-             else
-             {
-
-                 if(crit.resname.compare(this->getResname())==0)
-                     return true;
-
-             }
-
-     }
-     else if( crit.area)
-     {
-             if(crit.isnot)
-             {
-
-                 if( crit.d_val > (this->getArea()))
-                    return true;
-                 else
-                     return false;
-
-             }
-             else
-             {
-
-                 if( crit.d_val < (this->getArea()))
-                     return true;
-                 else
-                     return false;
-
-             }
+{
+    if( crit.name)
+    {
+        if(crit.isnot)
+        {
+            if(!crit.resname.compare(this->getResname()) == false)
+                return true;
+        }
+        else
+        {
+            if(crit.resname.compare(this->getResname())==0)
+                return true;
+        }
+    }
+    else if( crit.area)
+    {
+        if(crit.isnot)
+        {
+            if( crit.d_val > (this->getArea()))
+                return true;
+            else
+                return false;
+        }
+        else
+        {
+            if( crit.d_val < (this->getArea()))
+                return true;
+            else
+                return false;
+        }
 
      }
      else if( crit.neighb)
      {
-             if(crit.isnot)
-             {
-
-                 if(crit.intval > (this->getNeighbors()))
-                     return true;
-                 else
-                     return false;
-
-             }
-             else
-             {
-
-                 if( crit.intval < (this->getNeighbors()))
-                     return true;
-                 else
-                     return false;
-
-             }
-
-     }
-     else if( crit.select)
-     {
-
-             if(crit.isnot)
-             {
-
-                 if(crit.boolval != (this->preselect))
-                     return true;
-                 else
-                     return false;
-
-             }
-             else
-             {
-
-                 if( crit.boolval == (this->preselect))
-                     return true;
-                 else
-                     return false;
-
-             }
-
-     }
-     else if( crit.thick)
-     {
-             if(crit.isnot)
-             {
-
-                 if( crit.d_val > (this->getThick()))
-                    return true;
-                 else
-                     return false;
-
-             }
-             else
-             {
-
-                 if( crit.d_val < (this->getThick()))
-                     return true;
-                 else
-                     return false;
-
-             }
-
-     }
-return false;
-
- }
+        if(crit.isnot)
+        {
+            if(crit.intval > (this->getNeighbors()))
+                return true;
+            else
+                return false;
+        }
+        else
+        {
+            if( crit.intval < (this->getNeighbors()))
+                return true;
+            else
+                return false;
+        }
+    }
+    else if( crit.select)
+    {
+        if (crit.isnot)
+            return !crit.preselection.contains(this->atomnumber);
+        else
+            return crit.preselection.contains(this->atomnumber);
+//        if(crit.isnot)
+//        {
+//            if(crit.boolval != (this->preselect))
+//                return true;
+//            else
+//                return false;
+//        }
+//        else
+//        {
+//            if( crit.boolval == (this->preselect))
+//                return true;
+//            else
+//                return false;
+//        }
+    }
+    else if(crit.thick)
+    {
+        if(crit.isnot)
+        {
+            if( crit.d_val > (this->getThick()))
+                return true;
+            else
+                return false;
+        }
+        else
+        {
+            if( crit.d_val < (this->getThick()))
+                return true;
+            else
+                return false;
+        }
+    }
+    return false;
+}
 
 
 
@@ -439,5 +417,5 @@ bool Atom::matchCriterion_list_single(QList<Criterion> critlist)
 
 void Atom::setpreselect(bool a)
 {
-    preselect=a;
+    preselect = a;
 }

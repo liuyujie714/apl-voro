@@ -2,10 +2,11 @@
 
 Legend::Legend(double low_bound, double upper_bound)
 {
+    bounding_rect = QRectF(0, 0, 80, 250);
     setTransform(QTransform(1, 0, 0, -1, 0, 0));
     this->upper_bound.setNum(upper_bound);
     this->low_bound.setNum(low_bound);
-    _legend_gradient = ColorGradients::gradient(LOCS);
+    _legend_gradient = ColorGradients::current_gradient();
     setZValue(3);
 }
 
@@ -40,15 +41,22 @@ void Legend::paint(QPainter *painter, const QStyleOptionGraphicsItem* /*unused*/
     painter->drawText(gradient_rect.bottomLeft() + QPointF(0, 15), low_bound);
 }
 
-void Legend::changedat(double a , double b)
+void Legend::set_labels(double min , double max)
 {
-    upper_bound.setNum(b);
-    low_bound.setNum(a);
+    low_bound.setNum(min, 'g', 2);
+    upper_bound.setNum(max, 'g', 2);
     update();
 }
 
+
+void Legend::set_gradient()
+{
+    _legend_gradient = ColorGradients::current_gradient();
+    update();
+}
+
+
 QRectF Legend::boundingRect() const
 {
-    // TODO: return a proper bounding rect
-     return myrect;  // QRectF(0, 0, 80, 250);
+    return bounding_rect;
 }

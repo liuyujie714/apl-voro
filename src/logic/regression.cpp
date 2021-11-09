@@ -24,8 +24,10 @@ vector<float> polynomial_regression(vector<Molecule> &molecules, unsigned int de
         QList<int> atom_indices = molecules[i].list.keys();
         for (int j = 0; j < atom_indices.size(); j++)
         {
-            double x = molecules[i].list[atom_indices[j]].getX();
-            double y = molecules[i].list[atom_indices[j]].getY();
+            double x = molecules[i].list.value(atom_indices[j]).getX();
+            double y = molecules[i].list.value(atom_indices[j]).getY();
+//            double x = molecules[i].list[atom_indices[j]].getX();
+//            double y = molecules[i].list[atom_indices[j]].getY();
             Z (line, 0) = molecules[i].list[atom_indices[j]].getZ();
             unsigned int col = 0;
             for (int k = signed(degree); k >= 0; k--)

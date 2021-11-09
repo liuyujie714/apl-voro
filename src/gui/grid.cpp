@@ -16,12 +16,23 @@ QRectF Grid::boundingRect() const
     return _bounding_rect;
 }
 
+void Grid::set_color(QColor color)
+{
+    this->_color = color;
+    update();
+}
+
+void Grid::set_grid_spacing(int spacing)
+{
+    this->_spacing = spacing;
+    update();
+}
+
 
 void Grid::paint(QPainter *painter, const QStyleOptionGraphicsItem* /*option*/, QWidget* /*widget*/)
 {
-    painter->setPen(QPen(QBrush(_color), 0));
-//    painter->setBrush(QBrush(color));
-
+//    painter->setBrush(QBrush(_color));
+    painter->setPen(QPen(_color, 0));
     double edge_distance = 40 / scale_factor;
     double vertical_line_pos = _bounding_rect.y() + edge_distance - fmod((_bounding_rect.y() + edge_distance), _spacing);
     double horizontal_line_pos = _bounding_rect.x() + edge_distance - fmod((_bounding_rect.x() + edge_distance), _spacing);
@@ -79,6 +90,7 @@ void Grid::paint(QPainter *painter, const QStyleOptionGraphicsItem* /*option*/, 
     // axis labels
     painter->scale(1 / scale_factor, -1 / scale_factor);
     painter->drawText(QPointF(-2, (-x_axis_pos * scale_factor + 15)), "0");
+    painter->drawText(QPointF((y_axis_pos * scale_factor - 15), 2), "0");
 }
 
 

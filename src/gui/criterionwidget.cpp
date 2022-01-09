@@ -28,8 +28,8 @@ CriterionWidget::CriterionWidget(QStringList wordlist,
 {
     this->related_core = related_core;
     this->preselection = preselection;
+    this->setWindowTitle("New Selection Model");
     counter = 1;
-//    criterialist = related_core->get_crit_list();
     criterionName = new QLineEdit;
     residues = wordlist;
     QWidget *w0 = new QWidget(this);

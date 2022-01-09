@@ -113,7 +113,6 @@ public:
     void set_area_mode(int m){area_mode = m; UpdateTreeandView();}
     double max_area(){return globalmaxarea;}
     double min_area(){return globalminarea;}
-    void setColors(int method);
     void setcoloringMethod(int coloring_id);
     void set_leaflet(QString leaflet);
 
@@ -132,6 +131,7 @@ private:
     void makeParents(QStringList *Lipidlist, QStringList *chainnames);
     void fill_averages();
     void UpdateView(int coloring_id);
+    void setColors(int method);
     QList<QTreeWidgetItem*> toplist;
     QComboBox *criteriaselection;
     int side;

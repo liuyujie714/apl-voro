@@ -341,6 +341,7 @@ void VoronoiDock::setCellColorsByType()
         }
         it++;
     }
+    UpdateTreeandView();
 }
 
 
@@ -532,6 +533,7 @@ void VoronoiDock::UpdateTreeandView()
         voronoi_view->_legend->set_labels(minthick, maxthick);
         break;
     }
+    setColors(metric);
 
     voronoi_view->scene()->blockSignals(false);
     lipid_properties->blockSignals(false);
@@ -690,6 +692,17 @@ void VoronoiDock::UpdateView(int coloring_id)
      }
 
      selectCriteria();
+     switch (metric) {
+     case 2: // area
+         voronoi_view->_legend->set_labels(minarea, maxarea);
+         break;
+     case 3: // neighbours
+         voronoi_view->_legend->set_labels(3, 12);
+         break;
+     case 4: // thickness
+         voronoi_view->_legend->set_labels(minthick, maxthick);
+         break;
+     }
 }
 
 

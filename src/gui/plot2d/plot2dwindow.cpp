@@ -59,9 +59,9 @@ Plot2DWindow::Plot2DWindow(QHash<unsigned int, core*> *core_hash_list,
     d_plot->setAxisTitle(QwtPlot::xBottom, "Time (Frames)");
     d_plot->setAxisTitle(QwtPlot::yLeft, "Area ( nm² )");
     d_plot->setAxisTitle(QwtPlot::yRight, "Thickness ( nm )");
-    d_plot->setAxisAutoScale(QwtPlot::yLeft,true);
-    d_plot->setAxisAutoScale(QwtPlot::yRight,true);
-    d_plot->setAxisAutoScale(QwtPlot::xBottom,true);
+    d_plot->setAxisAutoScale(QwtPlot::yLeft, true);
+    d_plot->setAxisAutoScale(QwtPlot::yRight, true);
+    d_plot->setAxisAutoScale(QwtPlot::xBottom, true);
 
     d_zoomer[0] = new Zoomer(QwtPlot::xBottom, QwtPlot::yLeft, static_cast<QwtPlotCanvas*>(d_plot->canvas()));
     d_zoomer[0]->setRubberBand(QwtPicker::RectRubberBand);

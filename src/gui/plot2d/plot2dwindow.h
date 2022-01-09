@@ -47,7 +47,6 @@ public:
     void setAxis(double maxX, double miny1, double maxy1, double miny2, double maxy2);
 
 private:
-
     Plot2D *d_plot;
     double minxBottom,   maxXBottom,   minyleft,   maxyleft,  minyright,   maxyright;
     QTreeWidgetItem *actualitem;

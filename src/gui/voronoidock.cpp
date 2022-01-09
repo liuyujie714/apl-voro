@@ -572,7 +572,7 @@ void VoronoiDock::makeParents(QStringList *Lipidlist, QStringList *chainnames)
         top->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
         top->setCheckState(1, Qt::Unchecked);
         top->setText(0, mname);
-        top->setBackground(0,Qt::white);
+        top->setBackground(0, Qt::white);
         toplist.push_back(top);
         top2->addChild(top);
     }
@@ -585,7 +585,7 @@ void VoronoiDock::makeParents(QStringList *Lipidlist, QStringList *chainnames)
         top->setFlags(Qt::ItemIsEnabled|Qt::ItemIsUserCheckable);
         top->setCheckState(1, Qt::Unchecked);
         top->setText(0, mname);
-        top->setBackground(0,Qt::white);
+        top->setBackground(0, Qt::white);
         toplist.push_back(top);
         top1->addChild(top);
     }

@@ -7,7 +7,10 @@ and different types of plots are presented in an interactive environment. When y
 
 # Installation
 ## Debian
-https://bitbucket.org/martin-kern/apl-voro/raw/331799c9048bb9af32bfdc3ceafa5e36f921a4e2/aplvoro_3.2.1_x64.deb
+https://bitbucket.org/martin-kern/apl-voro/raw/d7d0e80f1a226a6a2a2a91751feb7a3dffd3bd22/aplvoro_3.3.0_x64.deb
+
+## Red-Hat / Fedora
+https://bitbucket.org/martin-kern/apl-voro/raw/d7d0e80f1a226a6a2a2a91751feb7a3dffd3bd22/aplvoro-3.3.0-1.x86_64.rpm
 
 ## Install from source
 
@@ -17,6 +20,7 @@ https://bitbucket.org/martin-kern/apl-voro/raw/331799c9048bb9af32bfdc3ceafa5e36f
 
 * Qt 5.9.5 or higher
 * g++ 7.4.0 or higher
+* Eigen3
 
 Download the source code and unpack the archive. Use following console commands to install APL@Voro in `<path>`.
 By default APL@Voro will be installed in `/usr/`.
@@ -42,6 +46,17 @@ Supervisors:
 * Jens Krüger, Uni. of Tübingen
 
 # Changelog 
+
+## Version 3.3.0
+* The Voronoi view has been overhauled.
+    * The tool bar was removed and is replaced by a context menu.
+    * Hold the middle mouse buttonm to pan the view.
+    * The information from properties table was moved into the selection tree.
+    * Hovering the cursor over a Voronoi cell will display details on that cell.
+    * Image export includes the legend.
+* A position-based algorithm for leaflet detection was added
+* Data for 2D plots can be restricted to a selection
+
 
 ## Version 3.2.1
 ### New features

@@ -10,6 +10,7 @@
 #ifndef QWT_NULL_PAINT_DEVICE_H
 #define QWT_NULL_PAINT_DEVICE_H 1
 
+#include <QPainterPath>
 #include "qwt_global.h"
 #include <qpaintdevice.h>
 #include <qpaintengine.h>

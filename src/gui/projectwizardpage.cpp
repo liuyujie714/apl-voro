@@ -97,14 +97,25 @@ void ProjectWizardPage::ui_setup()
     cutoff_spin_box->setRange(0, 100);
     cutoff_spin_box->setValue(20);
 
+    QSpinBox *poly_degree = new QSpinBox(this);
+    poly_degree->setRange(0, 15);
+    poly_degree->setValue(5);
+
+    QComboBox *leaflet_detection_algorithm = new QComboBox(this);
+    leaflet_detection_algorithm->addItem("orientation-based");
+    leaflet_detection_algorithm->addItem("position-based");
+
     QComboBox *thickness_algorithm = new QComboBox(this);
     thickness_algorithm->addItem("Vertical neighbor (multi)");
     thickness_algorithm->addItem("Vertical neighbor (single)");
     QFormLayout *options_layout = new QFormLayout();
     options_layout->addRow(new QLabel("PBC cutoff distance in %:"),
                           cutoff_spin_box);
+    options_layout->addRow(new QLabel("Polynomial degree for surface fit:"),
+                           poly_degree);
     options_layout->addRow(new QLabel("Thickness Algorithm:"),
                            thickness_algorithm);
+    options_layout->addRow(new QLabel("Leaflet Detection:"), leaflet_detection_algorithm);
     QFrame *algo_param_frame = new QFrame(this);
     algo_param_frame->setFrameStyle(QFrame::StyledPanel | QFrame::Sunken);
     algo_param_frame->setLayout(options_layout);
@@ -183,7 +194,9 @@ void ProjectWizardPage::ui_setup()
     registerField("cryst_y", y_spin_box, "value");
     registerField("cryst_z", z_spin_box, "value");
     registerField("pbc_cutoff", cutoff_spin_box);
+    registerField("poly_degree", poly_degree);
     registerField("thickness_algo", thickness_algorithm);
+    registerField("leaflet_detection", leaflet_detection_algorithm);
     registerField("first_frame", start_frame_spin_box);
     registerField("last_frame", last_frame_spin_box);
     registerField("stride", stride_spin_box);

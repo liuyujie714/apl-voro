@@ -10,6 +10,8 @@ struct setup_parameters
     QString pdb, trj, index;
     int pbc_cutoff;
     int modus;
+    unsigned int p_degree;  // polynomial degree used for surface fit
+    int leaflet_detection;  // 0: orientation-based, 1: position-based
     int first_frame;
     int stride;
     int last_frame;

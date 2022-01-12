@@ -32,6 +32,7 @@
 #include "molecule.h"
 #include "membran.h"
 #include "data/setup_parameters.hpp"
+#include "data/atom_meta.hpp"
 
 
 /*!
@@ -44,87 +45,54 @@ public:
     core(setup_parameters setup_params);
     ~core();
 
-    friend QDataStream &operator<<(QDataStream &stream, const core &c)
-    {
-        stream << c.framemembrans<<c.ALLupsideAnumbers<<c.ALLdownsideAnumbers<<c.residues["upside"]<<c.residues["downside"];
-        stream << c.max_thickness["upside"] << c.min_thickness["upside"] << c.max_area["upside"] << c.min_area["upside"]
-                << c.max_thickness["downside"] << c.min_thickness["downside"] << c.max_area["downside"] << c.min_area["downside"];
-        return stream;
-    }
-
-    friend QDataStream &operator>>(QDataStream &stream,core &c)
-    {
-        stream  >> c.framemembrans>>c.ALLupsideAnumbers>>c.ALLdownsideAnumbers>>c.residues["upside"]>>c.residues["downside"];
-        stream >> c.max_thickness["upside"] >> c.min_thickness["upside"] >> c.max_area["upside"] >> c.min_area["upside"]
-                >> c.max_thickness["downside"] >> c.min_thickness["downside"] >> c.max_area["downside"] >> c.min_area["downside"];
-
-        return stream;
-    }
-
-    QString name() const {return setup_params_.name;}
-    setup_parameters setup_params() const {return setup_params_;}
+    QString name() const {return _setup_params.name;}
+    setup_parameters setup_params() const {return _setup_params;}
+    Critall get_criteria(QString name) {return criterialist->find(name).value();}
+    QHash<QString, Critall>* get_crit_list() {return criterialist;}
 
 
-    Pdbreader *reader;
-    int vdwcheck;  /*!< Indicator if van der Waals radii are used */
-    double uprighttpm, downrighttpm;   /*!< Absolute values if not vdwcheck */
-    QHash<int, Membran> framemembrans;   /*!< Absolute values if not vdwcheck */
-    QHash<int, QList<int> > selectionIndex;
-    std::vector<Molecule> mlist;
+    QHash<int, Membran> framemembrans;
+
     QList<int> ALLupsideAnumbers;
     QList<int> ALLdownsideAnumbers;
-    QStringList Upresidues;
-    QStringList Downresidues;
     QHash<QString, QStringList> residues;
-    QStringList UpLipids;
-    QStringList DownLipids;
     QHash<QString, QStringList> lipids;
+
     QStringList peptidenames;
     QHash<QString,QList<int> > peptides;
     QHash<QString, QHash<int, Atom> >protein;
-    QHash<QString, double> vdwradii;
-    int firstFrame, stride, lastFrame;
-    /*!
-     \brief Depecated
 
-    */
-    void setPreselection();
 
-    const char *pathline;
-    char* trrpath;
-    int thickmode;
+    // Have max and min area and thickness readily available.
     QHash<QString, double> max_thickness,
                            min_thickness,
                            max_area,
                            min_area;
-    std::string gracepath;
-
-    void getAtoms();
-
-    void fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem);
-    void makeWorkingSetTrr(std::vector<Atom> *atomnames,
-                           double _maxX,
-                           double _maxY,
-                           double _maxZ);
-    bool getcontent( );
-    void setGlobals();
-    void set_leaflet_globals(QString leaflet_name);
 
 
-    int offset;  /*!< The pbc offset used for the calculation of the  Delaunay triangulation */
-
-    void setPathTrr(QString Path);
     unsigned int* get_sync_frames();
     void set_sync_frame_1(unsigned int sync_frame);
     void set_sync_frame_2(unsigned int sync_frame);
     QStringList get_leaflet_names();
-
-    static void make_working_set_2(setup_parameters setup_params);
+    float average_area();
+    float average_thickness();
+    void add_selection(QString name, Critall selection);
+    QList<int> selection(QString crit_name);
 
 private:
-    setup_parameters setup_params_;
+    QHash<QString, double> vdwradii;
+    setup_parameters _setup_params;
     unsigned int sync_frames[2];
     QStringList leaflet_names;
+    vector<atom_meta> atom_meta_data;
+
+    void makeWorkingSetTrr(std::vector<Atom> *atomnames,
+                           double _maxX,
+                           double _maxY,
+                           double _maxZ);
+    void fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem);
+    void set_leaflet_globals(QString leaflet_name);
+    QHash<QString, Critall> *criterialist;
 };
 
 #endif

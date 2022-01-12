@@ -1,92 +1,22 @@
 #ifndef LEGEND_H
 #define LEGEND_H
-#if QT_VERSION >= 0x050000
 #include <QtWidgets>
-#endif
-#include <QGraphicsItem>
-#include <QtGui/QColor>
-#include <QtGui>
-#include <qglobal.h>
-#include <QTextItem>
-/**
- * @brief
- *
- */
-/*!
- \brief
+#include "gui/colorgradients.hpp"
 
-*/
+
 class Legend : public QGraphicsItem
 {
-
 public:
-/**
- * @brief
- *
- * @param a
- * @param b
- * @param rect
- * @param lc
- */
-/*!
- \brief
+    Legend(double low_bound, double upper_bound);
+    void paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *widget) override;
+    QRectF boundingRect() const override;
+    void set_labels(double min , double max);
+    void set_gradient();
 
- \param a
- \param b
- \param rect
- \param lc
-*/
-    Legend(double a, double b, QRectF rect, QColor lc);
-
-   // QPainterPath shape() const;
-   // QRectF boundingRect() const;
-    /**
-     * @brief
-     *
-     * @param painter
-     * @param
-     * @param widget
-     */
-    /*!
-     \brief
-
-     \param painter
-     \param
-     \param widget
-    */
-    void paint(QPainter *painter, const QStyleOptionGraphicsItem *, QWidget *widget);
-
-    /**
-     * @brief
-     *
-     * @param a
-     * @param b
-     * @param rect
-     */
-    /*!
-     \brief
-
-     \param a
-     \param b
-     \param rect
-    */
-    void changedat(double a , double b, QRectF rect);
-
-    /**
-     * @brief
-     *
-     * @return QRectF
-     */
-    /*!
-     \brief
-
-     \return QRectF
-    */
-    QRectF boundingRect() const;
-    QString abound, bbound, mid; /**< TODO */ /*!< TODO */
-    QRectF rectangle,myrect; /**< TODO */ /*!< TODO */
-    QColor linecolor; /**< TODO */ /*!< TODO */
 private:
+    QString low_bound, upper_bound;
+    QRectF bounding_rect;
+    QLinearGradient _legend_gradient;
 
 };
 

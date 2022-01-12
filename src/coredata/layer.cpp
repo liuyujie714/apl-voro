@@ -22,7 +22,7 @@
 
 #include "coredata/layer.h"
 #include "coredata/atom.h"
-#include <omp.h>
+//#include <omp.h>
 #include <algorithm>
 #include <QDebug>
 #include "geom/geomalgorithm.h"
@@ -36,7 +36,22 @@ Layer::Layer()
     Maxthick = 0;
     Minthick = 10000000;
     t = nullptr;
-    framenr=0;
+    thickplot = nullptr;
+    Areaplot = nullptr;
+//    framenr=0;
+    _avg_apl = 0;
+    _avg_thickness = 0;
+}
+
+
+Layer::~Layer()
+{
+    if (t != nullptr)
+        delete t;
+    if (thickplot != nullptr)
+        delete thickplot;
+    if (Areaplot != nullptr)
+        delete Areaplot;
 }
 
 
@@ -104,8 +119,8 @@ void Layer::pbcpCorrectFrom(Atom &atom, double maxX, double maxY)
         while(fy <minY)
             fy = fy+maxY;
 
-        atom.setX(fx);
-        atom.setY(fy);
+        atom.setX(float(fx));
+        atom.setY(float(fy));
     }
     else if(fx < minX && fy > maxY)
     {
@@ -114,8 +129,8 @@ void Layer::pbcpCorrectFrom(Atom &atom, double maxX, double maxY)
         while(fy >maxY)
             fy = fy-maxY;
 
-        atom.setX(fx);
-        atom.setY(fy);
+        atom.setX(float(fx));
+        atom.setY(float(fy));
     }
     else if(fx > maxX && fy < minY)
     {
@@ -123,8 +138,8 @@ void Layer::pbcpCorrectFrom(Atom &atom, double maxX, double maxY)
             fx = fx-maxX;
         while(fy < minY)
             fy = fy+maxY;
-        atom.setX(fx);
-        atom.setY(fy);
+        atom.setX(float(fx));
+        atom.setY(float(fy));
     }
     else if(fx > maxX && fy > maxY)
     {
@@ -132,32 +147,32 @@ void Layer::pbcpCorrectFrom(Atom &atom, double maxX, double maxY)
             fx = fx-maxX;
         while(fy > maxY)
             fy = fy-maxY;
-        atom.setX(fx);
-        atom.setY(fy);
+        atom.setX(float(fx));
+        atom.setY(float(fy));
     }
     else if(fx < minX)
     {
         while(fx < minX)
             fx = fx+maxX;
-        atom.setX(fx);
+        atom.setX(float(fx));
     }
     else if(fx > maxX)
     {
         while(fx > maxX)
             fx = fx-maxX;
-        atom.setX(fx);
+        atom.setX(float(fx));
     }
     else if(fy > maxY)
     {
         while(fy > maxY)
             fy = fy-maxY;
-        atom.setY(fy);
+        atom.setY(float(fy));
     }
     else if(fy < minY)
     {
         while(fy < minY)
             fy = fy+maxY;
-        atom.setY(fy);
+        atom.setY(float(fy));
     }
 }
 
@@ -297,18 +312,18 @@ void Layer::graphit(int a,
                 {
                     if(vdwcheck == 0)
                     {
-                        f1z =QHside.find(tri.A.number)->getZ() + QHside.find(tri.A.number)->getVdw();
-                        f2z =QHside.find(tri.B.number)->getZ() + QHside.find(tri.B.number)->getVdw();
-                        f3z =QHside.find(tri.C.number)->getZ() + QHside.find(tri.C.number)->getVdw();
+                        f1z = QHside.find(tri.A.number)->getZ() + QHside.find(tri.A.number)->getVdw();
+                        f2z = QHside.find(tri.B.number)->getZ() + QHside.find(tri.B.number)->getVdw();
+                        f3z = QHside.find(tri.C.number)->getZ() + QHside.find(tri.C.number)->getVdw();
                         minf1z = QHside.find(tri.A.number)->getZ() - QHside.find(tri.A.number)->getVdw();
                         minf2z = QHside.find(tri.B.number)->getZ() - QHside.find(tri.B.number)->getVdw();
                         minf3z = QHside.find(tri.C.number)->getZ() - QHside.find(tri.C.number)->getVdw();
                     }
                     else if(vdwcheck == 1 || vdwcheck == 2 )
                     {
-                        f1z =QHside.find(tri.A.number)->getZ() + upright;
-                        f2z =QHside.find(tri.B.number)->getZ() + upright;
-                        f3z =QHside.find(tri.C.number)->getZ() + upright;
+                        f1z = QHside.find(tri.A.number)->getZ() + upright;
+                        f2z = QHside.find(tri.B.number)->getZ() + upright;
+                        f3z = QHside.find(tri.C.number)->getZ() + upright;
                         minf1z = QHside.find(tri.A.number)->getZ() - downright;
                         minf2z = QHside.find(tri.B.number)->getZ() - downright;
                         minf3z = QHside.find(tri.C.number)->getZ() - downright;
@@ -410,6 +425,7 @@ void Layer::graphit(int a,
         mypoly =  t->getCCW_VCellFor(p,&mypoly);
         it->setVcell(mypoly);
         it->setArea(polygonArea(mypoly)/10);
+        _avg_apl = _avg_apl + it->getArea();
 
         if(it->getArea() < Minarea && !it->isProt())
             Minarea = it->getArea();
@@ -424,6 +440,7 @@ void Layer::graphit(int a,
         if(it->getY()>maximumy && !it->isProt())
             maximumy = it->getY();
     }
+    _avg_apl = _avg_apl / QHside.size();
 
     for (int i = 0 ; i < doubles.size(); i++)
     {
@@ -448,7 +465,7 @@ bool pbcSort(const PBCA &a, const PBCA &b)
         return 0;
     if((a.p.y() - b.p.y() < 0.002) && (a.p.x() < b.p.x()) )
         return 1;
-    if((a.p.y() == b.p.y() && a.p.x() == b.p.x())&& a.number != b.number)
+    if((a.p.y() == b.p.y() && a.p.x() == b.p.x()) && a.number != b.number)
         return 0;
 
     return 0;
@@ -571,8 +588,11 @@ double Layer::getAreaForList(QList<int> list)
     int count = 0;
     for(int i = 0; i < list.size(); i++)
     {
-        count++;
-        result += QHside[list[i]].getArea();
+        if (!QHside[list[i]].isProt())
+        {
+            count++;
+            result += QHside[list[i]].getArea();
+        }
     }
     return result / count;
 }
@@ -586,10 +606,10 @@ double Layer::getAreaForIndexList(QList<int> list)
     for(int i = 0; i < list.size(); i++)
     {
         it = QHside.find(list[i]);
-        if(it != QHside.end())
+        if(it != QHside.end() && !QHside[list[i]].isProt())
         {
-            count ++;
-            result += QHside[list[i]].getArea();
+                count ++;
+                result += QHside[list[i]].getArea();
         }
     }
     return result/(count);
@@ -604,7 +624,7 @@ double Layer::getThickForIndexList(QList<int> list)
     for(int i = 0; i < list.size(); i++)
     {
         it = QHside.find(list[i]);
-        if(it != QHside.end())
+        if(it != QHside.end() && !QHside[list[i]].isProt())
         {
             count ++;
             result += QHside[list[i]].getArea();
@@ -618,7 +638,10 @@ double Layer::getSumAreaForList(QList<int> list)
 {
     double result = 0.0;
     for(int i = 0; i < list.size(); i++)
-        result += QHside[list[i]].getArea();
+    {
+        if (!QHside[list[i]].isProt())
+            result += QHside[list[i]].getArea();
+    }
     return result;
 }
 
@@ -629,8 +652,11 @@ double Layer::getThickForList(QList<int> list)
     int count = 0;
     for(int i = 0; i < list.size(); i++)
     {
-        count ++;
-        result += QHside[list[i]].getThick();
+        if (!QHside[list[i]].isProt())
+        {
+            count ++;
+            result += QHside[list[i]].getThick();
+        }
     }
     return result/count;
 }
@@ -647,3 +673,149 @@ int Layer::getNBForList(QList<int> list)
     }
     return result/count;
 }
+
+
+void Layer::calculate_avg_thickness()
+{
+    _avg_thickness = 0;
+    int num_of_lipids = 0;
+    for (QHash<int,Atom>::iterator it = QHside.begin(); it != QHside.end(); ++it )
+    {
+        if (!it.value().isProt())
+        {
+            _avg_thickness = _avg_thickness + it->getThick();
+            num_of_lipids++;
+        }
+    }
+    _avg_thickness = _avg_thickness / num_of_lipids;
+}
+
+
+double Layer::area_for_selection(Critall crit)
+{
+    QHashIterator<int, Atom> atom_iterator(QHside);
+    double sum_area = 0;
+    int selection_count = 0;
+
+    if (crit.and_or)
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_all(crit.critlist))
+            {
+                sum_area = sum_area + a.getArea();
+                selection_count++;
+            }
+        }
+    }
+    else
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_single(crit.critlist))
+            {
+                sum_area = sum_area + a.getArea();
+                selection_count++;
+            }
+        }
+    }
+
+//    while (atom_iterator.hasNext())
+//    {
+//        atom_iterator.next();
+//        Atom a = atom_iterator.value();
+//        if (crit.and_or)
+//        {
+//            if (a.matchCriterion_list_all(crit.critlist))
+//            {
+//                sum_area = sum_area + a.getArea();
+//                selection_count++;
+//            }
+//        }
+//        else
+//        {
+//            if (a.matchCriterion_list_single(crit.critlist))
+//            {
+//                sum_area = sum_area + a.getArea();
+//                selection_count++;
+//            }
+//        }
+//    }
+    if (selection_count == 0)
+        return -1;
+    return sum_area / selection_count;
+}
+
+
+double Layer::sum_area_for_selection(Critall crit)
+{
+    QHashIterator<int, Atom> atom_iterator(QHside);
+    double sum_area = 0;
+
+    if (crit.and_or)
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_all(crit.critlist))
+                sum_area = sum_area + a.getArea();
+        }
+    }
+    else
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_single(crit.critlist))
+                sum_area = sum_area + a.getArea();
+
+        }
+    }
+
+    return sum_area;
+}
+
+
+double Layer::thickness_for_selection(Critall crit)
+{
+    QHashIterator<int, Atom> atom_iterator(QHside);
+    double sum_thickness = 0;
+    int selection_count = 0;
+
+    if (crit.and_or)
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_all(crit.critlist))
+            {
+                sum_thickness = sum_thickness + a.getThick();
+                selection_count++;
+            }
+        }
+    }
+    else
+    {
+        while (atom_iterator.hasNext())
+        {
+            atom_iterator.next();
+            Atom a = atom_iterator.value();
+            if (a.matchCriterion_list_single(crit.critlist))
+            {
+                sum_thickness = sum_thickness + a.getThick();
+                selection_count++;
+            }
+        }
+    }
+    if (selection_count == 0)
+        return -1;
+    return sum_thickness / selection_count;
+}
+

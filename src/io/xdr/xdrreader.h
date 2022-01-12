@@ -22,9 +22,9 @@
 #include "coredata/molecule.h"
 #include "coredata/membran.h"
 #include "io/xdr/ThreadQueue.h"
-#include "data/simulation.hpp"
 #include "logic/leafletdetector.hpp"
-#include "data/simulation.hpp"
+#include "logic/regression.hpp"
+#include "data/setup_parameters.hpp"
 
 using namespace std;
 
@@ -53,7 +53,7 @@ struct Frame
 class Xdrreader
 {
 public:
-    Xdrreader(char *pathline, int firstFrame, int stride, int lastFrame);
+    Xdrreader(char *pathline, setup_parameters *sp);
 
 //    static bool read(QString xdr_path, Simulation *simulation);
 
@@ -72,13 +72,10 @@ public:
     std::vector<Molecule> *molecules;
 
 private:
-//    static bool producer_2(threadsafe_queue<SimulationFrame> &frame_queue, Simulation *simulation);
-//    static bool consumer_2(threadsafe_queue<SimulationFrame> &queue, Simulation &out);
-
     char *path;
+    setup_parameters *setup_params;
     int framenumber;
     int notified;
-    int firstFrame, stride, lastFrame;
     void producer(threadsafe_queue<Frame> &queue, QString ending);
     void consumer(threadsafe_queue<Frame> &queue, QHash<int,Membran> &out);
     void processdata(Frame &frame, QHash<int,Membran> &out);

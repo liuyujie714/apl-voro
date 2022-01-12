@@ -2,7 +2,7 @@
 #define LEAFLETDETECTOR_HPP
 
 #include <vector>
-#include "data/simulation.hpp"
+//#include "data/simulation.hpp"
 #include <QVector3D>
 #include <QList>
 #include "io/ndx/index_parser.hpp"

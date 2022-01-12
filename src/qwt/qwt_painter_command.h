@@ -10,13 +10,14 @@
 #ifndef QWT_PAINTER_COMMAND_H
 #define QWT_PAINTER_COMMAND_H
 
+#include <QPainterPath>
 #include "qwt_global.h"
 #include <qpaintengine.h>
 #include <qpixmap.h>
 #include <qimage.h>
 #include <qpolygon.h>
 
-class QPainterPath;
+//class QPainterPath;
 
 /*!
   QwtPainterCommand represents the attributes of a paint operation

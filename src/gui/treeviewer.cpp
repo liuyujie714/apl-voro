@@ -86,6 +86,8 @@ bool LipidSelectionWizardPage::validatePage()
     project_setup_data.z_box = field("cryst_z").toDouble();
     project_setup_data.pbc_cutoff = field("pbc_cutoff").toInt();
     project_setup_data.modus = field("thickness_algo").toInt();
+    project_setup_data.leaflet_detection = field("leaflet_detection").toInt();
+    project_setup_data.p_degree = field("poly_degree").toInt();
     project_setup_data.first_frame = field("first_frame").toInt();
     project_setup_data.last_frame = field("last_frame").toInt();
     project_setup_data.stride = field("stride").toInt();

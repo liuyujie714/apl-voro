@@ -6,13 +6,13 @@
 AverageAreasmodellUp::AverageAreasmodellUp(): QAbstractTableModel(){}
 
 
-int AverageAreasmodellUp::rowCount(const QModelIndex& /*unused*/) const
+int AverageAreasmodellUp::rowCount(const QModelIndex&) const
 {
     return Upresidues->size();
 }
 
 
-int AverageAreasmodellUp::columnCount(const QModelIndex& /*unused*/) const
+int AverageAreasmodellUp::columnCount(const QModelIndex&) const
 {
     return 3;
 }
@@ -20,73 +20,74 @@ int AverageAreasmodellUp::columnCount(const QModelIndex& /*unused*/) const
 
 QVariant AverageAreasmodellUp::data(const QModelIndex& index, int role) const
 {
-    if(role == Qt::DisplayRole)
+    if (role != Qt::DisplayRole)
+        return QVariant::Invalid;
+
+
+    QString actualRes = (*Upresidues)[index.row()];
+    int counter = 0;
+    double area = 0;
+    double area2 = 0;
+    if(index.column() == 0)  // Avg. Area/Frames
     {
-        QString actualRes = (*Upresidues)[index.row()];
-        int counter = 0;
-        double area = 0;
-        double area2 = 0;
-        if(index.column() == 0)
+        for (int j = 0 ; j < mems->size(); j++)
         {
-            for (int j = 0 ; j < mems->size(); j++)
+            for(int i = 0 ; i < numbers->size(); i++)
             {
-                for(int i = 0 ; i < numbers->size(); i++)
+                if((*mems)[j].leaflets["upside"]->QHside.find((*numbers)[i]) != (*mems)[j].leaflets["upside"]->QHside.end())
                 {
-                    if((*mems)[j].leaflets["upside"]->QHside.find((*numbers)[i]) != (*mems)[j].leaflets["upside"]->QHside.end())
+                    Atom *a =  &(*mems)[j].leaflets["upside"]->QHside[(*numbers)[i]];
+                    QString str(a->getResname());
+                    if(str.compare(actualRes) == 0)
                     {
-                        Atom *a =  &(*mems)[j].leaflets["upside"]->QHside[(*numbers)[i]];
-                        QString str(a->getResname());
-                        if(str.compare(actualRes)==0)
-                        {
-                            counter++;
-                            area += a->getArea();
-                        }
+                        counter++;
+                        area += a->getArea();
                     }
                 }
-                area2 +=(area/counter);
             }
-            return (area2/mems->size());
+            area2 +=(area/counter);
         }
+        return (area2/mems->size());
+    }
 
-        if(index.column() == 1)
+    if(index.column() == 1)  // Avg. Thickness/Frames
+    {
+        for (int j = 0 ; j < mems->size(); j++)
         {
-            for (int j = 0 ; j < mems->size(); j++)
+            for(int i = 0 ; i < numbers->size(); i++)
             {
-                for(int i = 0 ; i < numbers->size(); i++)
+                if((*mems)[j].leaflets["upside"]->QHside.find((*numbers)[i]) != (*mems)[j].leaflets["upside"]->QHside.end())
                 {
-                    if((*mems)[j].leaflets["upside"]->QHside.find((*numbers)[i]) != (*mems)[j].leaflets["upside"]->QHside.end())
+                    Atom *a =  &(*mems)[j].leaflets["upside"]->QHside[(*numbers)[i]];
+                    QString str(a->getResname());
+                    if(str.compare(actualRes)==0)
                     {
-                        Atom *a =  &(*mems)[j].leaflets["upside"]->QHside[(*numbers)[i]];
-                        QString str(a->getResname());
-                        if(str.compare(actualRes)==0)
-                        {
-                            counter++;
-                            area += a->getThick();
-                        }
+                        counter++;
+                        area += a->getThick();
                     }
                 }
-                area2 +=(area/counter);
             }
-            return (area2/mems->size());
+            area2 +=(area/counter);
         }
+        return (area2/mems->size());
+    }
 
-        if(index.column() == 2)
+    if(index.column() == 2)  // Sum Area/Frames
+    {
+        for (int j = 0 ; j < mems->size(); j++)
         {
-            for (int j = 0 ; j < mems->size(); j++)
+            for(int i = 0 ; i < numbers->size(); i++)
             {
-                for(int i = 0 ; i < numbers->size(); i++)
+                if((*mems)[j].leaflets["upside"]->QHside.find((*numbers)[i]) != (*mems)[j].leaflets["upside"]->QHside.end())
                 {
-                    if((*mems)[j].leaflets["upside"]->QHside.find((*numbers)[i]) != (*mems)[j].leaflets["upside"]->QHside.end())
-                    {
-                        Atom *a =  &(*mems)[j].leaflets["upside"]->QHside[(*numbers)[i]];
-                        QString str(a->getResname());
-                        if(str.compare(actualRes)==0)
-                            area +=a->getArea();
-                    }
+                    Atom *a =  &(*mems)[j].leaflets["upside"]->QHside[(*numbers)[i]];
+                    QString str(a->getResname());
+                    if(str.compare(actualRes)==0)
+                        area +=a->getArea();
                 }
             }
-            return (area/mems->size());
         }
+        return (area/mems->size());
     }
     return QVariant::Invalid;
 }

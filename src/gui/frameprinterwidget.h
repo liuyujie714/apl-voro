@@ -11,7 +11,7 @@ class FramePrinterWidget :public QWidget
 {
     Q_OBJECT
 public:
-    FramePrinterWidget(QWidget *parent = 0);
+    FramePrinterWidget(QWidget *parent = nullptr);
     void populate(QStringList *_list,int maxframe, int currentframe, QHash<QString,Critall > *_criterias,QList<int> *numbers, core *_vcore,int side);
 private:
     QCheckBox *allframes;

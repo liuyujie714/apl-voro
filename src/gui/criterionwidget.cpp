@@ -21,10 +21,15 @@
 
 #include "criterionwidget.h"
 
-CriterionWidget::CriterionWidget(QStringList wordlist,QHash<QString, Critall>& _criterialist, QWidget *parent) : QWidget(parent)
+CriterionWidget::CriterionWidget(QStringList wordlist,
+                                 core *related_core,
+                                 QSet<int> *preselection,
+                                 QWidget *parent) : QWidget(parent)
 {
+    this->related_core = related_core;
+    this->preselection = preselection;
+    this->setWindowTitle("New Selection Model");
     counter = 1;
-    criterialist = &_criterialist;
     criterionName = new QLineEdit;
     residues = wordlist;
     QWidget *w0 = new QWidget(this);
@@ -137,6 +142,7 @@ void CriterionWidget::getCriterias()
         if(type == 4)
         {
             crit.select = true;
+            crit.preselection = *(this->preselection);
             crit.boolval = true;
         }
         critlist.push_back(crit);
@@ -144,7 +150,9 @@ void CriterionWidget::getCriterias()
     Critall mycriteria;
     mycriteria.and_or = and_or_bool;
     mycriteria.critlist = critlist;
-    criterialist->insert(listname,mycriteria);
+    related_core->add_selection(listname, mycriteria);
+
+//    criterialist->insert(listname,mycriteria);
     emit criteriacreated(listname);
     close();
 }

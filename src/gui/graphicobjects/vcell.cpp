@@ -13,28 +13,25 @@ Vcell::Vcell(const QColor &pencolor,const QColor &color,const QColor &ccolor, At
     this->cellcolor= ccolor;
 
     selectionflag = 0;
-   // setCacheMode(QGraphicsItem::DeviceCoordinateCache);
     setFlag(QGraphicsItem::ItemIsSelectable);
     cell->makeQpolygon(stuff);
-
 }
+
 
 void Vcell::changedat(Atom *cell)
 {
     a = cell;
-     prepareGeometryChange();
+    prepareGeometryChange();
     this->x = cell->getX();
     this->y = cell->getY();
-     stuff.clear();
-     cell->makeQpolygon(stuff);
-
-
-
+    stuff.clear();
+    cell->makeQpolygon(stuff);
 }
+
+
 QRectF Vcell::boundingRect() const
 {
-     return stuff.boundingRect();
-
+    return stuff.boundingRect();
 }
 
 
@@ -50,27 +47,20 @@ QPainterPath Vcell::shape() const
 
 void Vcell::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget* /*unused*/)
 {
-
-
     QBrush b;
-    painter->setPen(QPen(QBrush(pencolor), 0.3));
+    painter->setPen(QPen(QBrush(pencolor), 0));
     painter->setBrush(b);
-
-
-   if(option->state & QStyle::State_Selected)
+    if(option->state & QStyle::State_Selected)
     {
-
-       painter->setBrush(brushcolor);
-       painter->drawPolygon(stuff,Qt::FillRule(0));
-
-     }else
-   {
+        painter->setBrush(brushcolor);
+        painter->drawPolygon(stuff,Qt::FillRule(0));
+    }
+    else
+    {
         QColor color = this->data(1).value<QColor>();
-       painter->setBrush(color);
-       painter->drawPolygon(stuff,Qt::FillRule(0));
-
-   }
-
+        painter->setBrush(color);
+        painter->drawPolygon(stuff,Qt::FillRule(0));
+    }
 }
 
 

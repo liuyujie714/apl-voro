@@ -1,21 +1,18 @@
-SOURCES += gui/CustomRubberBand.cpp \
+SOURCES += \
+    $$PWD/grid.cpp \
     $$PWD/membranehandlerwidget.cpp \
     $$PWD/projectwizardpage.cpp \
+    $$PWD/voronoicolorpreferences.cpp \
+    $$PWD/voronoidock.cpp \
     $$PWD/wizardtreewidget.cpp \
            gui/propertywindow.cpp \
            gui/allproperties.cpp \
            gui/selectedprops.cpp \
-           gui/selectiontree.cpp \
            gui/controllerwidget.cpp \
-           gui/customtree.cpp \
-           gui/graphviewer.cpp \
            gui/tableviewer.cpp \
            gui/mainwindow.cpp \
            gui/treeviewer.cpp \
-           gui/viewpreferences.cpp \
            gui/plottingexporter.cpp \
-           gui/preferences.cpp \
-           gui/voronoiview.cpp \
            gui/projectwidget.cpp \
            gui/indextree.cpp \
     gui/criterionwidget.cpp \
@@ -24,24 +21,21 @@ SOURCES += gui/CustomRubberBand.cpp \
     gui/colorgradients.cpp
 
 
-HEADERS += gui/CustomRubberBand.h \
+HEADERS += \
+    $$PWD/grid.hpp \
     $$PWD/membranehandlerwidget.hpp \
     $$PWD/projectwizardpage.hpp \
+    $$PWD/voronoicolorpreferences.hpp \
+    $$PWD/voronoidock.hpp \
     $$PWD/wizardtreewidget.hpp \
            gui/propertywindow.h \
            gui/allproperties.h \
            gui/selectedprops.h \
-           gui/selectiontree.h \
            gui/controllerwidget.h \
-           gui/customtree.h \
-           gui/graphviewer.h \
            gui/tableviewer.h \
            gui/mainwindow.h \
            gui/treeviewer.h \
-           gui/viewpreferences.h \
            gui/plottingexporter.h \
-           gui/preferences.h \
-           gui/voronoiview.h \
            gui/projectwidget.h \
            gui/indextree.h \
     gui/criterionwidget.h \

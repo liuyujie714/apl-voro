@@ -13,7 +13,6 @@
 #include "coredata/core.h"
 #include "qwt/qwt_plot_curve.h"
 #include "qwt/qwt_plot.h"
-#include "data/selection.hpp"
 
 
 class PlottingMenueWindow : public QWidget
@@ -25,7 +24,7 @@ class PlottingMenueWindow : public QWidget
     Q_OBJECT
 
 public:
-    PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_list, QHash<unsigned int, selection*> *selections, QWidget *parent = nullptr);
+    PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_list, QWidget *parent = nullptr);
     QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> >
         *d_curvesAreaUPSIDE,
         *d_curvesThickUPSIDE,
@@ -46,7 +45,6 @@ public:
     void setAxes( QList<QHash<QString, QPair <QwtPlotCurve*, QTreeWidgetItem*> >* > &plots);
 
 private:
-    bool valid();
     QHash<unsigned int, core*> *core_hash_list;
     QPushButton *ChooseUpsideFile;
     QPushButton *closeB;
@@ -57,20 +55,17 @@ private:
     QComboBox *Databox;
     QLineEdit *thename;
     QLabel *color;
-    QHash<unsigned int, selection*> *selections;
 
 private slots:
-    void closeit();
     void setCOLOR();
     void setName();
     void chooseDir();
-    void sideChosen(QString leaflet_name);
-    void change_project();
+    void update_selection_cb();
 
 signals:
     void plotcreated(int side);
     void getSelection(int side);
-    void create_plot(unsigned int mem_id, QString leaflet, QString plot_name, QColor graph_color, int data, int selection);
+    void create_plot(unsigned int mem_id, QString leaflet, QString plot_name, QColor graph_color, int data, QString selection);
 };
 
 

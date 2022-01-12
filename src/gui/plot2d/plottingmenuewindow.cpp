@@ -1,10 +1,9 @@
 #include "gui/plot2d/plottingmenuewindow.h"
 #include <QDebug>
 
-PlottingMenueWindow::PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_list, QHash<unsigned int, selection*> *selections, QWidget *parent)
+PlottingMenueWindow::PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_list, QWidget *parent)
     : QWidget(parent)
 {
-    this->selections = selections;
     this->core_hash_list = core_hash_list;
     setWindowFlag(Qt::Window);
     setWindowTitle("New Plot..");
@@ -21,14 +20,9 @@ PlottingMenueWindow::PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_l
     Y_Axis->addItem("Avg. Thickness");
     Y_Axis->addItem("Sum. Area");
 
-    Databox= new QComboBox(this);
+    Databox = new QComboBox(this);
     Databox->addItem("All residues", -1);
-    QHash<unsigned int, selection*>::iterator it;
-    for (it = selections->begin(); it != selections->end(); it++)
-    {
-        if (it.value()->mem_id == project->currentData().toUInt() && it.value()->leaflet == leaflet->currentText() && !it.value()->selection_indices.isEmpty())
-            Databox->addItem("Selection " + QString::number(it.value()->view_id), it.key());
-    }
+    update_selection_cb();
 
     thename = new QLineEdit(this);
 
@@ -66,65 +60,32 @@ PlottingMenueWindow::PlottingMenueWindow(QHash<unsigned int, core*> *core_hash_l
     setLayout(layout);
 
     connect(ChooseUpsideFile, SIGNAL(clicked()), this, SLOT(chooseDir()));
-    connect(closeB, SIGNAL(clicked()), this, SLOT(closeit()));
-    connect(leaflet, SIGNAL(currentIndexChanged(QString)), this, SLOT(sideChosen(QString)));
+    connect(closeB, SIGNAL(clicked()), this, SLOT(close()));
+    connect(project, SIGNAL(currentIndexChanged(int)), this, SLOT(update_selection_cb()));
 }
 
 
-void PlottingMenueWindow::sideChosen(QString leaflet_name)
+void PlottingMenueWindow::update_selection_cb()
 {
-    /* Adjust available selections when changing the leaflet.
-     */
     Databox->clear();
     Databox->addItem("All residues", -1);
-    QHash<unsigned int, selection*>::iterator it;
-    for (it = selections->begin(); it != selections->end(); it++)
-    {
-        if (it.value()->mem_id == project->currentData().toUInt() && it.value()->leaflet == leaflet_name && !it.value()->selection_indices.isEmpty())
-            Databox->addItem("Selection " + QString::number(it.value()->view_id), it.key());
-    }
-}
-
-
-void PlottingMenueWindow::change_project()
-{
-    unsigned int mem_id = project->currentData().toUInt();
-    Databox->clear();
-    Databox->addItem("All residues", -1);
-
-    QHash<unsigned int, selection*>::iterator it;
-    for (it = selections->begin(); it != selections->end(); it++)
-    {
-        if (it.value()->mem_id == mem_id && it.value()->leaflet == leaflet->currentText() && !it.value()->selection_indices.isEmpty())
-            Databox->addItem("Selection " + QString::number(it.value()->view_id), it.key());
-    }
-}
-
-
-bool PlottingMenueWindow::valid()
-{
-    return true;
+    int current_project_id = project->currentData().toUInt();
+    QList<QString> crit_list = (*core_hash_list)[current_project_id]->get_crit_list()->keys();
+    for (int i = 0; i < crit_list.length(); i++)
+        Databox->addItem(crit_list[i]);
 }
 
 
 void PlottingMenueWindow::chooseDir()
 {
-    if(valid())
-    {
-        emit create_plot(project->currentData().toUInt(),
-                         leaflet->currentText(),
-                         thename->text(),
-                         mycolor,
-                         Y_Axis->currentIndex(),
-                         Databox->currentData().toInt());
-        close();
-    }
-}
+    emit create_plot(project->currentData().toUInt(),
+                     leaflet->currentText(),
+                     thename->text(),
+                     mycolor,
+                     Y_Axis->currentIndex(),
+                     Databox->currentText());
+    close();
 
-
-void PlottingMenueWindow::closeit()
-{
-   close();
 }
 
 

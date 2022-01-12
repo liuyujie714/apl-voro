@@ -10,6 +10,7 @@
 #ifndef QWT_WIDGET_OVERLAY_H
 #define QWT_WIDGET_OVERLAY_H
 
+#include <QPainterPath>
 #include "qwt_global.h"
 #include <qwidget.h>
 #include <qregion.h>

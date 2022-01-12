@@ -1,8 +1,6 @@
 #include "treecellmodell.h"
 
-TreeCellModell::TreeCellModell()
-{
-}
+TreeCellModell::TreeCellModell(){}
 
 
 void TreeCellModell::insertAtom(Atom *a)
@@ -10,18 +8,20 @@ void TreeCellModell::insertAtom(Atom *a)
     communicator[a->getNumber()].atom = a;
 }
 
+
 void TreeCellModell::insertVCell(Vcell *a)
 {
-
     int x = a->data(0).toInt();
     communicator[x].cell = a;
 }
+
 
 void TreeCellModell::insertTreeItem(QTreeWidgetItem *a)
 {
     int x = a->data(1,0).toInt();
     communicator[x].item = a;
 }
+
 
 void TreeCellModell::deleteEntry(int a)
 {
@@ -32,20 +32,20 @@ void TreeCellModell::deleteEntry(int a)
 bool TreeCellModell::getTreeItem(int a, QTreeWidgetItem &item)
 {
     if(communicator.find(a)!=communicator.end())
-      {
-       item = *communicator[a].item;
-       return true;
-      }
+    {
+        item = *communicator[a].item;
+        return true;
+    }
     return false;
 }
 
+
 Vcell& TreeCellModell::getVCell(int a)
 {
-
-       return *communicator[a].cell;
-
-
+    return *communicator[a].cell;
 }
+
+
 bool TreeCellModell::valid(int a)
 {
     if(communicator.find(a)!=communicator.end())
@@ -53,13 +53,13 @@ bool TreeCellModell::valid(int a)
 
     return false;
 }
-bool TreeCellModell::clear()
+
+
+void TreeCellModell::clear()
 {
     communicator.clear();
-        return true;
-
-
 }
+
 
 bool TreeCellModell::selectEntry(int x)
 {
@@ -70,7 +70,6 @@ bool TreeCellModell::selectEntry(int x)
        return true;
    }
    return false;
-
 }
 
 
@@ -83,6 +82,5 @@ bool TreeCellModell::deSelectEntry(int x)
        return true;
    }
    return false;
-
 }
 

@@ -26,46 +26,17 @@
 VT::VT()
 {
 }
-void  VT::CalcColors(QColor rescolor,
-                     double globalmaxarea,
-                     double globalminarea,
-                     double maxarea,
-                     double minarea,
-                     double globalmaxthick,
-                     double globalminthick,
-                     double maxthick,
-                     double minthick,
-                     bool useglobminArea,
-                     bool useglobmaxArea,
-                     bool useglobminThick,
-                     bool useglobmaxThick)
+
+void  VT::calc_colors(QColor rescolor,
+                      double maxarea,
+                      double minarea,
+                      double maxthick,
+                      double minthick)
 {
     Residuecolor = rescolor;
     double atomarea = atom->getArea();
     double atomthick = atom->getThick();
     int atomneighbors = atom->getNeighbors();
-    double maxareaintern,maxthickintern;
-    double minareaintern,minthickintern;
-
-    if (useglobmaxArea)
-        maxareaintern = globalmaxarea;
-    else
-        maxareaintern = maxarea;
-
-    if (useglobminArea)
-        minareaintern = globalminarea;
-     else
-        minareaintern = minarea;
-
-    if (useglobmaxThick)
-        maxthickintern = globalmaxthick;
-    else
-        maxthickintern = maxthick;
-
-    if (useglobminThick)
-        minthickintern = globalminthick;
-    else
-        minthickintern = minthick;
 
     if(atom->isProt())
     {
@@ -75,8 +46,8 @@ void  VT::CalcColors(QColor rescolor,
     }
     else
     {
-        Areacolor = ColorGradients::colorAtValue(atomarea, minareaintern, maxareaintern);
-        Thickcolor = ColorGradients::colorAtValue(atomthick, minthickintern, maxthickintern);
+        Areacolor = ColorGradients::colorAtValue(atomarea, minarea, maxarea);
+        Thickcolor = ColorGradients::colorAtValue(atomthick, minthick, maxthick);
         NcColor = ColorGradients::colorAtValue(atomneighbors, 3, 10);
     }
 }

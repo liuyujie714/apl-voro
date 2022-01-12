@@ -123,14 +123,13 @@ void controllerWidget::setScene()
 
 void controllerWidget::startSlider()
 {
-        timer->start(time-speedSlider->value());
+    timer->start(time-speedSlider->value());
 }
 
 
 void controllerWidget::stopSlider()
 {
     timer->stop();
-
 }
 
 

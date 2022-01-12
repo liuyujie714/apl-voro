@@ -16,7 +16,6 @@ Plot2D::Plot2D(QWidget *parent):
 
     // axes
     enableAxis(QwtPlot::yRight);
-    enableAxis(QwtPlot::xTop);
     d_marker = new QwtPlotMarker();
     d_marker->setLineStyle(QwtPlotMarker::VLine);
     d_marker->setLabelAlignment(Qt::AlignRight | Qt::AlignBottom);

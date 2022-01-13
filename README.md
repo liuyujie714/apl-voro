@@ -18,7 +18,7 @@ https://bitbucket.org/martin-kern/apl-voro/raw/d7d0e80f1a226a6a2a2a91751feb7a3df
 
 **Requirements:**
 
-* Qt 5.9.5 or higher
+* Qt 5.12.2 or higher
 * g++ 7.4.0 or higher
 * Eigen3
 

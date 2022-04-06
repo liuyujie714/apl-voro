@@ -33,6 +33,7 @@
 #include "membran.h"
 #include "data/setup_parameters.hpp"
 #include "data/atom_meta.hpp"
+#include "io/xdr/threadsave_hash_map.hpp"
 
 
 /*!
@@ -51,7 +52,7 @@ public:
     QHash<QString, Critall>* get_crit_list() {return criterialist;}
 
 
-    QHash<int, Membran> framemembrans;
+    ThreadSaveHashMap<int, Membran> framemembrans;
 
     QList<int> ALLupsideAnumbers;
     QList<int> ALLdownsideAnumbers;

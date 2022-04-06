@@ -6,6 +6,7 @@ SOURCES +=  io/xdr/xdrfile_trr.c \
       
 
 HEADERS +=   io/xdr/xdrfile_trr.h \
+    $$PWD/threadsave_hash_map.hpp \
             io/xdr/xdrfile_xtc.h \
              io/xdr/xdrfile.h \
 

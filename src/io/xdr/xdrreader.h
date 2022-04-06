@@ -25,6 +25,7 @@
 #include "logic/leafletdetector.hpp"
 #include "logic/regression.hpp"
 #include "data/setup_parameters.hpp"
+#include "io/xdr/threadsave_hash_map.hpp"
 
 using namespace std;
 
@@ -58,7 +59,7 @@ public:
 //    static bool read(QString xdr_path, Simulation *simulation);
 
 
-    void read(QHash<int,Membran> *_tlist, std::vector<Molecule> *_molecules, QHash<QString, QHash<int, Atom> > *_protein);
+    void read(ThreadSaveHashMap<int,Membran> *_tlist, std::vector<Molecule> *_molecules, QHash<QString, QHash<int, Atom> > *_protein);
     int result;
     int natoms;
     int nframes;
@@ -77,8 +78,8 @@ private:
     int framenumber;
     int notified;
     void producer(threadsafe_queue<Frame> &queue, QString ending);
-    void consumer(threadsafe_queue<Frame> &queue, QHash<int,Membran> &out);
-    void processdata(Frame &frame, QHash<int,Membran> &out);
-    double Round(double Zahl, int Stellen) ;
+    void consumer(threadsafe_queue<Frame> &queue, ThreadSaveHashMap<int,Membran> &out);
+    void processdata(Frame &frame, ThreadSaveHashMap<int,Membran> &out);
+    double Round(double Zahl, int Stellen);
 };
 #endif // XDRREADER_H

@@ -7,9 +7,6 @@ Xdrreader::Xdrreader(char* pathline, setup_parameters *sp)
     result = 0;
     natoms = 0;
     nframes = 0;
-//    this->firstFrame = firstFrame;
-//    this->stride = stride;
-//    this->lastFrame = lastFrame;
     setup_params = sp;
 }
 
@@ -22,7 +19,7 @@ double Xdrreader::Round(double Zahl, int Stellen)
 
 
 
-void Xdrreader::read(QHash<int, Membran> *_tlist, std::vector<Molecule> *_molecules, QHash< QString, QHash< int, Atom> > *_protein)
+void Xdrreader::read(ThreadSaveHashMap<int, Membran> *_tlist, std::vector<Molecule> *_molecules, QHash< QString, QHash< int, Atom> > *_protein)
 {
     molecules = _molecules;
     protein = _protein;
@@ -38,11 +35,11 @@ void Xdrreader::read(QHash<int, Membran> *_tlist, std::vector<Molecule> *_molecu
     for (unsigned int i = 0; i < num; i++)
         ts.push_back(thread(&Xdrreader::consumer, this ,ref(queue), ref(*_tlist)));
 
-    thread pt(&Xdrreader::producer, this, ref(queue), ending);
+    thread producer_tread(&Xdrreader::producer, this, ref(queue), ending);
     for (unsigned int i = 0; i < num ; i++)
         ts[i].join();
 
-    pt.join();
+    producer_tread.join();
 }
 
 
@@ -58,7 +55,6 @@ void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
         result = read_trr_natoms(path, &natoms);
     
     x = (float(*)[3])calloc(natoms, sizeof(x[0]));
-
 
     int currentFrame = 0;
 
@@ -115,7 +111,7 @@ void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
 }
 
 
-void  Xdrreader::consumer(threadsafe_queue<Frame> &queue, QHash<int,Membran> &out)
+void  Xdrreader::consumer(threadsafe_queue<Frame> &queue, ThreadSaveHashMap<int,Membran> &out)
 {
     while(true)
     {
@@ -128,7 +124,7 @@ void  Xdrreader::consumer(threadsafe_queue<Frame> &queue, QHash<int,Membran> &ou
 }
 
 
-void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
+void Xdrreader::processdata(Frame &frame, ThreadSaveHashMap<int,Membran> &out)
 {
     frame.mem.polynomial = polynomial_regression(frame.molecules, setup_params->p_degree);
     QHash<QString,QHash<int,Atom> >::iterator it;
@@ -214,9 +210,6 @@ void Xdrreader::processdata(Frame &frame, QHash<int,Membran> &out)
             }
         }
     }
-
-//    frame.mem.framenr = frame.nr;
-//    frame.mem.framenr = frame.nr;
     frame.mem.time = double(time);
-    out.insert(frame.nr,frame.mem);
+    out.thread_safe_insert(frame.nr, frame.mem);  // Crash here
 }

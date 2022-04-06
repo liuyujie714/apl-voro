@@ -78,10 +78,6 @@ core::core(setup_parameters setup_params)
         QString atom_name = setup_params.key_atoms[i].split(" ")[1];
 
         Atom key_atom;
-//        key_atom.meta_info = new atom_meta;
-//        key_atom.meta_info->resname = residue_name;
-//        key_atom.meta_info->name = atom_name;
-//        key_atom.meta_info->prot = false;
 
         key_atom.setResname(residue_name);
         key_atom.setName(atom_name);
@@ -116,8 +112,8 @@ core::core(setup_parameters setup_params)
              if(!it.value().isProt())
                  stringlip.insert(newname);
          }
-         residues[leaflet_names[i]] = stringset.toList();
-         lipids[leaflet_names[i]] = stringlip.toList();
+         residues[leaflet_names[i]] = stringset.values();
+         lipids[leaflet_names[i]] = stringlip.values();
          stringset.clear();
          stringlip.clear();
     }
@@ -171,8 +167,8 @@ void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
    mem->maxY = _maxY;
    mem->maxZ = _maxZ;
 
-   fillLayers(*atoms,molecules,*mem);
-   framemembrans.insert(0,*mem);
+   fillLayers(*atoms,molecules, *mem);
+   framemembrans.insert(0, *mem);
 
    if (!_setup_params.trj.isEmpty())
    {

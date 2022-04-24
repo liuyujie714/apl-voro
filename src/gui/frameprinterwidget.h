@@ -15,7 +15,7 @@ public:
     void populate(QStringList *_list,int maxframe, int currentframe, QHash<QString,Critall > *_criterias,QList<int> *numbers, core *_vcore,int side);
 private:
     QCheckBox *allframes;
-    QComboBox *from, *till;
+    QSpinBox *from, *till;
     QComboBox *selection;
     QPushButton *browse,*okay,*cancel;
     QLineEdit *pathfield;

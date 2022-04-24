@@ -9,9 +9,9 @@ FramePrinterWidget::FramePrinterWidget(QWidget *parent) : QWidget(parent)
     allframes = new QCheckBox(this);
     allframes->setCheckState(Qt::Unchecked);
 
-    from = new QComboBox(this);
+    from = new QSpinBox(this);
 
-    till= new QComboBox(this);
+    till= new QSpinBox(this);
 
     QFormLayout *formLayout1 = new QFormLayout;
     formLayout1->addRow(tr("&Print current frame:"), allframes);
@@ -98,25 +98,24 @@ void FramePrinterWidget::populate(QStringList *_list,
     till->clear();
     selection->clear();
     allframes->setCheckState(Qt::Unchecked);
-    for(int i = 0; i <= maxframe;i++)
-    {
-        from->addItem(QString::number(i));
-        till->addItem(QString::number(i));
-    }
+
+    from->setMinimum(0);
+    till->setMinimum(0);
+    from->setMaximum(maxframes);
+    till->setMaximum(maxframes);
+    from->setValue(0);
+    till->setValue(maxframes);
     selection->addItem("All");
     selection->addItem("Current");
     for (int i = 0 ; i < list->size(); i++)
         selection->addItem(list->at(i));
-
-    from->setCurrentIndex(0);
-    till->setCurrentIndex(maxframes);
 }
 
 
 void FramePrinterWidget::okaypressed()
 {
-    fromsel = from->currentIndex();
-    tillsel = till->currentIndex();
+    fromsel = from->value();
+    tillsel = till->value();
     if(tillsel < fromsel)
     {
         QMessageBox::warning(this, tr("VLayers"), tr("starting frame must be <= end frame!"));
@@ -363,7 +362,7 @@ void FramePrinterWidget::currentselected()
 {
     if(allframes->isChecked())
     {
-        from->setCurrentIndex(cframe);
-        till->setCurrentIndex(cframe);
+        from->setValue(cframe);
+        till->setValue(cframe);
     }
 }

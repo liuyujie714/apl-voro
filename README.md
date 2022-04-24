@@ -7,10 +7,10 @@ and different types of plots are presented in an interactive environment. When y
 
 # Installation
 ## Debian
-https://bitbucket.org/martin-kern/apl-voro/raw/d7d0e80f1a226a6a2a2a91751feb7a3dffd3bd22/aplvoro_3.3.0_x64.deb
+https://bitbucket.org/martin-kern/apl-voro/raw/87a27a481881acb7da7ca70465550bda85f7b0ae/aplvoro_3.3.1_x64.deb
 
 ## Red-Hat / Fedora
-https://bitbucket.org/martin-kern/apl-voro/raw/d7d0e80f1a226a6a2a2a91751feb7a3dffd3bd22/aplvoro-3.3.0-1.x86_64.rpm
+https://bitbucket.org/martin-kern/apl-voro/raw/87a27a481881acb7da7ca70465550bda85f7b0ae/aplvoro-3.3.1-1.x86_64.rpm
 
 ## Install from source
 
@@ -18,7 +18,7 @@ https://bitbucket.org/martin-kern/apl-voro/raw/d7d0e80f1a226a6a2a2a91751feb7a3df
 
 **Requirements:**
 
-* Qt 5.12.2 or higher
+* Qt 5.15.2 or higher
 * g++ 7.4.0 or higher
 * Eigen3
 
@@ -46,6 +46,13 @@ Supervisors:
 * Jens Krüger, Uni. of Tübingen
 
 # Changelog 
+
+## Version 3.3.1
+* Fixed a multi-threading issue when loading trajectories
+* Fixed a bug that can cause a crash when removing a curve from a 2D plot
+* Fixed an off by one error where one more frame than desired is loaded
+* Changed the dropdown menu for frame selection in the frame export dialog to spin boxes
+* Fixed some typos in the manual
 
 ## Version 3.3.0
 * The Voronoi view has been overhauled.

@@ -23,7 +23,7 @@
 
 MainWindow::MainWindow()
 {
-    setWindowTitle("APL@Voro Version 3.3.0");
+    setWindowTitle("APL@Voro Version 3.3.1");
 
     framenum = 0;
     next_memID = 0;

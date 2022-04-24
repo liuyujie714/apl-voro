@@ -11,9 +11,9 @@ fi
 src_dir=$(realpath $1);   # Location of the src folder
 build_dir=$(realpath $2); # Location where APL@Voro will be built and where the packages will end up
 wd=$(pwd);
-version='3.3.0';
+version='3.3.1';
 
-:<<'NYA'
+
 # build aplvoro and move binary file
 cp -r ${src_dir} ${build_dir}/aplvoro_build;
 cd ${build_dir}/aplvoro_build;
@@ -21,7 +21,6 @@ cd ${build_dir}/aplvoro_build;
 /usr/local/Qt-5.15.3/bin/qmake -config release aplvoro.pro;
 make;
 cd ${wd};
-NYA
 
 
 # Build directory structures and copy files
@@ -65,9 +64,9 @@ mv ${build_dir}/rpmbuild/RPMS/x86_64/* ${build_dir}/;
 
 
 # Cleanup
-#rm -r ${build_dir}/aplvoro_build;
-#rm -r ${build_dir}/aplvoro_${version}_x64;
-#rm -r ${build_dir}/aplvoro_${version};
-#rm -r ${build_dir}/rpmbuild;
+rm -r ${build_dir}/aplvoro_build;
+rm -r ${build_dir}/aplvoro_${version}_x64;
+rm -r ${build_dir}/aplvoro-${version};
+rm -r ${build_dir}/rpmbuild;
 
 

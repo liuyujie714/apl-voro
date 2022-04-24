@@ -1,5 +1,5 @@
 Name:           aplvoro
-Version:        3.3.0
+Version:        3.3.1
 Release:        1%{?dist}
 Summary:        Interactive visualization of cell membrane simulaions
 

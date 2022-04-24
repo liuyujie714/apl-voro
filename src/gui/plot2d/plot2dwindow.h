@@ -3,6 +3,7 @@
 
 #include <QtWidgets>
 
+
 #include "qwt/qwt_counter.h"
 #include "qwt/qwt_plot_curve.h"
 #include "qwt/qwt_legend.h"
@@ -27,6 +28,21 @@ class QwtPlotPicker;
 class QwtPlotPanner;
 class Plot2D;
 class QPolygon;
+
+
+class CurveTreeWidgetItem : public QTreeWidgetItem
+{
+public:
+    CurveTreeWidgetItem(QwtPlotCurve *curve)
+    {
+        this->curve = curve;
+    }
+
+    QwtPlotCurve* get_curve() {return curve;}
+
+private:
+    QwtPlotCurve *curve;
+};
 
 
 class Plot2DWindow : public QDockWidget
@@ -55,9 +71,8 @@ private:
     QwtPlotPicker *d_picker;
     QwtPlotPanner *d_panner;
     QHash<unsigned int, core*> *core_hash_list;
-//    QHash<unsigned int, selection*> *selections;
-    QHash<QTreeWidgetItem*, QwtPlotCurve*> tree_mapper;
     int frame_number;
+//    QList<CurveTreeWidgetItem*> curve_items;
 
 public slots:
     void remSelectedGraph();

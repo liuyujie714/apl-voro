@@ -192,16 +192,6 @@ void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_n
 {
     /* Add a new curve to the plot.
      */
-    QTreeWidgetItem *plot_item = new QTreeWidgetItem();
-    plot_item->setText(0, plot_name);
-    plot_item->setCheckState(1, Qt::Checked);
-    plot_item->setBackground(0, QBrush(graph_color));
-    if (data == 0)
-        topareaitem->addChild(plot_item);
-    if (data == 1)
-        topthickitem->addChild(plot_item);
-    if (data == 2)
-        topSumItem->addChild(plot_item);
 
     int array_size = (*core_hash_list)[mem_id]->framemembrans.size();
     double *x_values = static_cast<double*>(malloc(unsigned(long(array_size)) * sizeof (double)));
@@ -251,7 +241,17 @@ void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_n
     free(x_values);
     free(y_values);
     d_curve->attach(d_plot);
-    tree_mapper[plot_item] = d_curve;
+
+    CurveTreeWidgetItem *plot_item = new CurveTreeWidgetItem(d_curve);
+    plot_item->setText(0, plot_name);
+    plot_item->setCheckState(1, Qt::Checked);
+    plot_item->setBackground(0, QBrush(graph_color));
+    if (data == 0)
+        topareaitem->addChild(plot_item);
+    if (data == 1)
+        topthickitem->addChild(plot_item);
+    if (data == 2)
+        topSumItem->addChild(plot_item);
 
     d_plot->replot();
 }
@@ -259,8 +259,17 @@ void Plot2DWindow::new_plot(unsigned int mem_id, QString leaflet, QString plot_n
 
 bool Plot2DWindow::exportGraphs()
 {
-    QList<QTreeWidgetItem*>selected = residues->selectedItems();
-    if(selected.size() == 0 || selected[0]->parent() == nullptr)
+    CurveTreeWidgetItem *selection = nullptr;
+    QTreeWidgetItemIterator it(residues);
+    while (*it)
+    {
+        if ((*it)->isSelected() && (*it)->parent())
+        {
+            selection = static_cast<CurveTreeWidgetItem*>(*it);
+            break;
+        }
+    }
+    if (selection == nullptr)
     {
         QMessageBox msgBox;
         msgBox.setText("No selected Graph....");
@@ -268,9 +277,7 @@ bool Plot2DWindow::exportGraphs()
     }
     else
     {
-        QwtPlotCurve *mc = nullptr;
-        QTreeWidgetItem *item = selected[0];
-        mc = tree_mapper[item];
+        QwtPlotCurve *curve = selection->get_curve();
         QString fp = currentDir;
         fp += "/graph.xvg";
 
@@ -289,8 +296,8 @@ bool Plot2DWindow::exportGraphs()
             QTextStream out(&file);
             out << "@type xy " <<"\n";
 
-            for (int j = 0; j < signed(mc->data()->size()); j++)
-                out << mc->sample(j).x()<<"   "<< mc->sample(j).y()<<"\n";
+            for (int j = 0; j < signed(curve->data()->size()); j++)
+                out << curve->sample(j).x()<<"   "<< curve->sample(j).y()<<"\n";
 
             file.close();
         }
@@ -418,12 +425,13 @@ void Plot2DWindow::setPlots()
 
 void Plot2DWindow::SelectedGraph(QTreeWidgetItem *item, int)
 {
-    if(item->parent())
+    CurveTreeWidgetItem *curve_item = static_cast<CurveTreeWidgetItem*>(item);
+    if(curve_item->parent())
     {
-        if(item->checkState(1) == Qt::Checked)
-            tree_mapper[item]->attach(d_plot);
+        if(curve_item->checkState(1) == Qt::Checked)
+            curve_item->get_curve()->attach(d_plot);
         else
-            tree_mapper[item]->detach();
+            curve_item->get_curve()->detach();
         d_plot->replot();
     }
 }
@@ -466,11 +474,12 @@ void Plot2DWindow::requestColor(QTreeWidgetItem *item, int)
 {
     if(item->parent())
     {
-        QColor mycolor = Qt::white;
-        mycolor = QColorDialog::getColor(Qt::white, this );
-        item->setBackground(0, QBrush(mycolor));
-        tree_mapper[item]->setPen(QPen(mycolor));
-        d_plot->replot();
+        QColor new_color = QColorDialog::getColor(item->background(0).color(), this );
+        if (new_color.isValid()) {
+            item->setBackground(0, QBrush(new_color));
+            static_cast<CurveTreeWidgetItem*>(item)->get_curve()->setPen(QPen(new_color));
+            d_plot->replot();
+        }
     }
 }
 
@@ -502,11 +511,11 @@ void Plot2DWindow::remSelectedGraph()
     {
         if ((*it)->isSelected() && (*it)->parent())
         {
-            tree_mapper[*it]->detach();
+            static_cast<CurveTreeWidgetItem*>(*it)->get_curve()->detach();
             (*it)->parent()->removeChild(*it);
-            tree_mapper.remove(*it);
         }
         it++;
     }
+
     d_plot->replot();
 }

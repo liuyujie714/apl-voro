@@ -58,7 +58,7 @@ void Xdrreader::producer(threadsafe_queue<Frame> &queue, QString ending)
 
     int currentFrame = 0;
 
-    while (result == 0 && (setup_params->last_frame == -1 || currentFrame <= setup_params->last_frame))
+    while (result == 0 && (setup_params->last_frame == -1 || currentFrame < setup_params->last_frame))
     {
         if (ending.compare("xtc") == 0)
             result = read_xtc(xd, natoms, &step, &time, box, x, &prec);

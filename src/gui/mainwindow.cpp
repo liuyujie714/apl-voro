@@ -138,6 +138,7 @@ void MainWindow::create_project(setup_parameters setup_params)
 
 
     QListWidgetItem *new_list_item = new QListWidgetItem(openMembranesList);
+    new_list_item->setFlags(Qt::NoItemFlags);
     MembraneHandlerWidget *new_membrane_handler = new MembraneHandlerWidget(next_memID, setup_params.name, coreHashList[next_memID]);
     new_list_item->setSizeHint(new_membrane_handler->sizeHint());
     openMembranesList->addItem(new_list_item);

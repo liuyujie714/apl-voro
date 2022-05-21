@@ -236,7 +236,7 @@ void MainWindow::LoadSaved()
         if (ret == QMessageBox::Cancel)
             return;
     }
-    QString file_name = QFileDialog::getOpenFileName(this, "Open APL file", "/home/martin/HDDU/Softwareprojekte/APLVoro/data", "APL (*.apl)");
+    QString file_name = QFileDialog::getOpenFileName(this, "Open APL file", QDir::homePath(), "APL (*.apl)");
     if (file_name.isEmpty())
         return;
     clear();

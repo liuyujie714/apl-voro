@@ -22,9 +22,10 @@
 
 #ifndef CORE_H
 #define CORE_H
+#include <iostream>
 #include <QDataStream>
 #include <QVector>
-#include <QProgressBar>
+//#include <QProgressBar>
 #include <QFile>
 #include "atom.h"
 #include "io/pdb/pdbreader.h"
@@ -34,6 +35,8 @@
 #include "data/setup_parameters.hpp"
 #include "data/atom_meta.hpp"
 #include "io/xdr/threadsave_hash_map.hpp"
+#include "io/xdr/ThreadQueue.h"
+#include "commandlineparser.hpp"
 
 
 /*!
@@ -80,6 +83,10 @@ public:
     void add_selection(QString name, Critall selection);
     QList<int> selection(QString crit_name);
 
+    static void command_line_evaluation(CommandLineParser parser);
+    static void fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem, setup_parameters setup_params);
+    static void cl_writer(threadsafe_queue<Membran> *membranes, CommandLineParser parser);
+
 private:
     QHash<QString, double> vdwradii;
     setup_parameters _setup_params;
@@ -91,9 +98,11 @@ private:
                            double _maxX,
                            double _maxY,
                            double _maxZ);
-    void fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem);
+
+
     void set_leaflet_globals(QString leaflet_name);
     QHash<QString, Critall> *criterialist;
 };
+
 
 #endif

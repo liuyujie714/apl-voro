@@ -32,6 +32,8 @@ bool CommandLineParser::parse(QStringList args)
     bool box_checked = false;
     bool mode_checked = false;
     bool vdw_checked = false;
+    bool ld_check = false;
+    bool pd_check = false;
     bool b_checked = false;
     bool skip_checked = false;
     bool e_checked = false;
@@ -39,10 +41,7 @@ bool CommandLineParser::parse(QStringList args)
     g_checked = false;
     no_params = true;
     selection_index_ = "";
-    area_xvg_ = "";
-    thickness_xvg_ = "";
-    frames_txt_ = "";
-    sel_frames_txt_ = "";
+
 
     QString arg;
     for (int i = 0; i < args.length(); i++)
@@ -179,10 +178,6 @@ bool CommandLineParser::parse(QStringList args)
                 qInfo() << "Error. Directory " << area_xvg_ << " does not exist or is not accessible.";
                 return false;
             }
-            if (!area_xvg_.endsWith(".xvg"))
-            {
-                area_xvg_ += ".xvg";
-            }
             oa_checked = true;
             no_params = false;
         }
@@ -198,10 +193,6 @@ bool CommandLineParser::parse(QStringList args)
             {
                 qInfo() << "Error. Directory " << thickness_xvg_ << " does not exist or is not accessible.";
                 return false;
-            }
-            if (!thickness_xvg_.endsWith(".xvg"))
-            {
-                thickness_xvg_ += ".xvg";
             }
             ot_checked = true;
             no_params = false;
@@ -219,10 +210,6 @@ bool CommandLineParser::parse(QStringList args)
                 qInfo() << "Error. Directory " << frames_txt_ << " does not exist or is not accessible.";
                 return false;
             }
-            if (!frames_txt_.endsWith(".txt"))
-            {
-                frames_txt_ += ".txt";
-            }
             of_checked = true;
             no_params = false;
         }
@@ -238,10 +225,6 @@ bool CommandLineParser::parse(QStringList args)
             {
                 qInfo() << "Error. Directory " << sel_frames_txt_ << " does not exist or is not accessible.";
                 return false;
-            }
-            if (!sel_frames_txt_.endsWith(".txt"))
-            {
-                sel_frames_txt_ += ".txt";
             }
             ofs_checked = true;
             no_params = false;
@@ -347,6 +330,52 @@ bool CommandLineParser::parse(QStringList args)
             no_params = false;
             setup_params_.vdw_check = 1;
             setup_params_.upright = vdw;
+        }
+
+        // ====================
+        // | Check -ld option |
+        // ====================
+        if (arg == "-ld")
+        {
+            i++;
+            bool ok = false;
+            int ld = args[i].toInt(&ok);
+            if (!ok)
+            {
+                qInfo() << "Error. -ld option requires a single integer value. Either 0 or 1.";
+                return false;
+            }
+            if (ld < 0 || ld > 1)
+            {
+                qInfo() << "Error. -ld option must be either 0 or 1.";
+                return false;
+            }
+            no_params = false;
+            ld_check = true;
+            setup_params_.leaflet_detection = ld;
+        }
+
+        // ====================
+        // | Check -pd option |
+        // ====================
+        if (arg == "-pd")
+        {
+            i++;
+            bool ok = false;
+            int pd = args[i].toInt(&ok);
+            if (!ok)
+            {
+                qInfo() << "Error. -pd option requires a single integer value.";
+                return false;
+            }
+            if (pd < 0)
+            {
+                qInfo() << "Error. -pd option must be at least 0.";
+                return false;
+            }
+            no_params = false;
+            pd_check = true;
+            setup_params_.p_degree = pd;
         }
 
         // =====================
@@ -479,6 +508,10 @@ bool CommandLineParser::parse(QStringList args)
         QString n = setup_params_.pdb.split("/").last();
         setup_params_.name = n.split(".")[0];
     }
+    if (!ld_check)
+        setup_params_.leaflet_detection = 0;
+    if (!pd_check)
+        setup_params_.p_degree = 4;
 
     // Validate given arguments
     if ((f_checked || x_checked || n_checked) && !c_checked)
@@ -530,7 +563,7 @@ void CommandLineParser::print_help()
     {
         QString data = help_file.readAll();
         QTextStream out(stdout);
-        out << data << endl;
+        out << data << Qt::endl;
     }
 }
 
@@ -547,6 +580,8 @@ bool CommandLineParser::file_exists(QString path)
 
 bool CommandLineParser::directory_exists(QString path)
 {
+    if (!path.contains("/"))  // working directory is used
+        return true;
     QStringList dir_elements =  path.split("/");
     QString path_only = "";
     for (int i = 0; i < dir_elements.length() - 1; i++)

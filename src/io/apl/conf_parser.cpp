@@ -102,7 +102,11 @@ bool conf_parser::parse()
         // Parse lipids and key atoms.
         else if(line.contains("=") && line.split("=").size() == 2)
         {
-            key_atoms.append(line.replace("=", " "));
+            QStringList s1 = line.split("=");
+            QStringList s2 = s1[1].split(",");
+            for (int i = 0; i < s2.size(); i++) {
+                key_atoms.append(s1[0].trimmed() + " " + s2[i].trimmed());
+            }
         }
     }
 

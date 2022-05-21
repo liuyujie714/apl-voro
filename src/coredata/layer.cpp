@@ -578,6 +578,8 @@ int Layer::getNBForResidue(QString Rname)
             result += it.value().getNeighbors();
         }
     }
+    if (count == 0)
+        return 0;
     return result / count;
 }
 
@@ -600,7 +602,7 @@ double Layer::getAreaForList(QList<int> list)
 
 double Layer::getAreaForIndexList(QList<int> list)
 {
-    QHash<int, Atom>::const_iterator it;
+    QHash<int, Atom>::iterator it;
     double result = 0.0;
     int count = 0;
     for(int i = 0; i < list.size(); i++)
@@ -618,7 +620,7 @@ double Layer::getAreaForIndexList(QList<int> list)
 
 double Layer::getThickForIndexList(QList<int> list)
 {
-    QHash<int, Atom>::const_iterator it;
+    QHash<int, Atom>::iterator it;
     double result = 0.0;
     int count = 0;
     for(int i = 0; i < list.size(); i++)
@@ -671,6 +673,8 @@ int Layer::getNBForList(QList<int> list)
         count ++;
         result += QHside[list[i]].getNeighbors();
     }
+    if (count == 0)
+        return result;
     return result/count;
 }
 

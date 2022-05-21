@@ -3,6 +3,7 @@
 
 
 #include <QtWidgets>
+#include "data/constants.hpp"
 #include "coredata/core.h"
 #include "gui/plot2d/plottingmenuewindow.h"
 #include "gui/plottingexporter.h"

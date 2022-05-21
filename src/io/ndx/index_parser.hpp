@@ -35,7 +35,13 @@ public:
     bool get_content(QStringList *list);
     bool get_content_section(QHash < QString, QList <int>  > *intlist, QString section);
     bool isSection(QString section, QString line);
-    void get_index_selection(QHash < int, QList <int>  > *intlist,QFile &file, int size);
+
+    /**
+     * @brief read a GROMACS ndx file and return a list of the contained indices. Categories will be ignored.
+     * @param ndx_file_path path to an ndx file
+     * @return
+     */
+    static QList <int> get_index_selection(QString ndx_file_path);
     QFile *index_file;
 };
 

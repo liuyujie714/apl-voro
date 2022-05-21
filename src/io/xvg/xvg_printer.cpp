@@ -13,7 +13,7 @@ xvg_printer::xvg_printer()
 {
 
 }
-QString xvg_printer::setPath(QString path,QString l_name,QString side)
+QString xvg_printer::setPath(QString path, QString l_name, QString side)
 {   xvg_file = new QFile();
     QString name;
     name = path;

@@ -167,7 +167,7 @@ void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
    mem->maxY = _maxY;
    mem->maxZ = _maxZ;
 
-   fillLayers(*atoms,molecules, *mem);
+   fillLayers(*atoms, molecules, *mem, _setup_params);
    framemembrans.insert(0, *mem);
 
    if (!_setup_params.trj.isEmpty())
@@ -186,7 +186,7 @@ void core::makeWorkingSetTrr(std::vector<Atom> *atoms,
 }
 
 
-void core::fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem)
+void core::fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules, Membran &mem, setup_parameters setup_params)
 {
     /* Decide wether Atom is on the Upperside or Downside of the
      * Membrane and Fill the HASHMAP and NUMBERLISTS. Decision is made
@@ -216,14 +216,14 @@ void core::fillLayers(std::vector<Atom> &atoms, std::vector<Molecule> &molecules
         }
     }
 
-    mem.polynomial = polynomial_regression(molecules, _setup_params.p_degree);
+    mem.polynomial = polynomial_regression(molecules, setup_params.p_degree);
     bool sideindex; // false = downside, true = upside
     for(unsigned int i = 0; i<molecules.size(); i++ )
     {
         vector<float> pos = molecules[i].ref_pos();
-        if (_setup_params.leaflet_detection == 1)
+        if (setup_params.leaflet_detection == 1)
         {
-            sideindex = (pos[2] - polyval(mem.polynomial, pos[0], pos[1], _setup_params.p_degree)) > 0;
+            sideindex = (pos[2] - polyval(mem.polynomial, pos[0], pos[1], setup_params.p_degree)) > 0;
         }
         else
             sideindex = molecules[i].detectSide();
@@ -308,5 +308,196 @@ QList<int> core::selection(QString crit_name)
     Critall critlist = criterialist->find(crit_name).value();
     QList<int> id_list;
 
+}
+
+void core::command_line_evaluation(CommandLineParser parser)
+{
+    setup_parameters setup_params = parser.setup_params();
+    std::string tpath = setup_params.trj.toStdString();
+    char *trrpath = new char[tpath.length() + 1];
+    strcpy(trrpath, tpath.c_str());
+    Xdrreader *xdr_reader = new Xdrreader(trrpath, &setup_params);
+    threadsafe_queue<Membran> *out_queue = new threadsafe_queue<Membran>();
+    std::vector<Atom> atoms;
+    for (int i = 0; i < setup_params.key_atoms.length(); i++)
+    {
+        QString residue_name = setup_params.key_atoms[i].split(" ")[0];
+        QString atom_name = setup_params.key_atoms[i].split(" ")[1];
+
+        Atom key_atom;
+
+        key_atom.setResname(residue_name);
+        key_atom.setName(atom_name);
+        atoms.push_back(key_atom);
+    }
+
+    QHash<QString, double> vdw_radii;
+    vdw_radii.insert("H",1.1);
+    vdw_radii.insert("B",1.92);
+    vdw_radii.insert("C",1.70);
+    vdw_radii.insert("N",1.55);
+    vdw_radii.insert("O",1.52);
+    vdw_radii.insert("F",1.47);
+    vdw_radii.insert("S",1.80);
+    vdw_radii.insert("P",1.80);
+    vdw_radii.insert("I",1.98);
+    vdw_radii.insert("Na",2.27);
+    vdw_radii.insert("Ca",2.31);
+
+    std::vector<Molecule> molecules;
+    Pdbreader *pdb_reader = new Pdbreader();
+    pdb_reader->setPath(parser.setup_params().pdb);
+    pdb_reader->getResidues(atoms, molecules, vdw_radii);
+
+    Membran *mem = new Membran();
+    mem->maxX = setup_params.x_box * 10;
+    mem->maxY = setup_params.y_box * 10;
+    mem->maxZ = setup_params.z_box * 10;
+
+    fillLayers(atoms,  molecules, *mem, setup_params);
+    xdr_reader->read_for_command_line(out_queue, &molecules, &mem->protein, parser);
+//    core::cl_writer(out_queue, parser);
+
+    delete[] trrpath;
+    delete xdr_reader;
+    delete pdb_reader;
+    delete mem;
+
+}
+
+void core::cl_writer(threadsafe_queue<Membran> *membranes, CommandLineParser parser)
+{
+    setup_parameters setup_params = parser.setup_params();
+
+    QString area_path = parser.area_xvg();
+    if (area_path.isEmpty())
+        area_path = "apl";
+    QString thickness_path = parser.thickness_xvg();
+    if (thickness_path.isEmpty())
+        thickness_path = "thickness";
+    QString frames_path = parser.frames_txt();
+    QString selected_frames_path = parser.sel_frames_txt();
+    QStringList area_lipids = parser.area_lipids();
+    QStringList thickness_lipids = parser.thickness_lipids();
+
+    QFile frames_up, selected_frames;
+    QList<QFile*> files;
+    QHash<QString, QTextStream*> apl_streams;
+    QHash<QString, QTextStream*> thickness_streams;
+    QHash<QString, QTextStream*> frame_streams;
+    QHash<QString, QTextStream*> selection_frame_steams;
+    QStringList leaflets;
+    leaflets.push_back("upside");
+    leaflets.push_back("downside");
+    QList<int> selection;
+
+    // initialize apl files
+    for (int i = 0; i < area_lipids.size(); i++) {
+        for (int j = 0; j < leaflets.size(); j++) {
+            QFile *file = new QFile(area_path + "_" + leaflets[j] + "_" + area_lipids[i] + ".xvg");
+            file->open(QIODevice::WriteOnly | QIODevice::Text);
+            QTextStream *stream = new QTextStream(file);
+            *stream << "type xy\n@xaxis label Time (frames)\n@yaxis label Area nm ^2\n";
+            apl_streams.insert(area_lipids[i] + leaflets[j], stream);
+            files.append(file);
+        }
+    }
+    // initialize thickness files
+    for (int i = 0; i < thickness_lipids.size(); i++) {
+        for (int j = 0; j < leaflets.size(); j++) {
+            QFile *file = new QFile(thickness_path + "_" + leaflets[j] + "_" + thickness_lipids[i] + ".xvg");
+            file->open(QIODevice::WriteOnly | QIODevice::Text);
+            QTextStream *stream = new QTextStream(file);
+            *stream << "type xy\n@xaxis label Time (frames)\n@yaxis label Thickness nm\n";
+            thickness_streams.insert(thickness_lipids[i] + leaflets[j], stream);
+            files.append(file);
+        }
+    }
+    // initiallize frames textfile
+    if (!frames_path.isEmpty()) {
+        for (int j = 0; j < leaflets.size(); j++) {
+            QFile *file = new QFile(frames_path + "_" + leaflets[j] + ".txt");
+            file->open(QIODevice::WriteOnly | QIODevice::Text);
+            QTextStream *stream = new QTextStream(file);
+            *stream <<"#VLayers\n";
+            *stream << "#Number  Name  Residue  ResidueID  X  Y  Z  Time  Area  Thick\n";
+            frame_streams.insert(leaflets[j], stream);
+            files.append(file);
+        }
+    }
+    // initiallize selection frames textfile
+    if (!selected_frames_path.isEmpty()) {
+        selection = index_parser::get_index_selection(selected_frames_path);
+        for (int j = 0; j < leaflets.size(); j++) {
+            QFile *file = new QFile(selected_frames_path + "_" + leaflets[j] + ".txt");
+            file->open(QIODevice::WriteOnly | QIODevice::Text);
+            QTextStream *stream = new QTextStream(file);
+            *stream <<"#VLayers\n";
+            *stream << "#Number  Name  Residue  ResidueID  X  Y  Z  Time  Area  Thick\n";
+            selection_frame_steams.insert(leaflets[j], stream);
+            files.append(file);
+        }
+    }
+    int frame_counter = 1;
+    for (int i = 0; i < files.size(); i++)
+        files[i]->flush();
+
+    while (true)
+    {
+        Membran mem;
+        if (membranes->wait_and_pop(mem))
+        {
+
+            std::cout << "\rProcessing frame " << frame_counter;
+            std::cout.flush();
+
+            double time = mem.time;
+            mem.makeVoronoi(setup_params.pbc_cutoff, setup_params.modus, setup_params.vdw_check, setup_params.upright, setup_params.upright);
+            for (int i = 0; i < area_lipids.size(); i++) {
+                for (int j = 0; j < leaflets.size(); j++) {
+                    if (area_lipids[i] == "select" && !selected_frames_path.isEmpty())
+                        *apl_streams[area_lipids[i] + leaflets[j]] << time << "   " << mem.leaflets[leaflets[j]]->getAreaForIndexList(selection) <<  "\n";
+                    else {
+                        *apl_streams[area_lipids[i] + leaflets[j]] << time << "   " << mem.leaflets[leaflets[j]]->getAreaForResidue(area_lipids[i]) <<  "\n";
+                    }
+                }
+            }
+            for (int i = 0; i < thickness_lipids.size(); i++) {
+                for (int j = 0; j < leaflets.size(); j++) {
+                    if (thickness_lipids[i] == "select" && !selected_frames_path.isEmpty())
+                        *thickness_streams[thickness_lipids[i] + leaflets[j]] << time << "   " << mem.leaflets[leaflets[j]]->getThickForIndexList(selection)  << "\n";
+                    else {
+                        *thickness_streams[thickness_lipids[i] + leaflets[j]] << time << "   " << mem.leaflets[leaflets[j]]->getThickForResidue(thickness_lipids[i])  << "\n";
+                    }
+                }
+            }
+            if (!frames_path.isEmpty()) {
+                for (int j = 0; j < leaflets.size(); j++) {
+                    *frame_streams[leaflets[j]] << "#Framenumber"<< " " << frame_counter << " Time " << time << "\n";
+                    for(QHash<int,Atom>::iterator it = mem.leaflets[leaflets[j]]->QHside.begin(); it != mem.leaflets[leaflets[j]]->QHside.end(); it++) {
+                        *frame_streams[leaflets[j]] <<it.value().getNumber()<<"  "<<it.value().getName()<<"  "<<it.value().getResname()<<"  "<<it.value().getResNumber()<<"  "<<it.value().getX() <<"  "<<it.value().getY() <<"  "<<it.value().getZ() <<"  "<<it.value().getArea()<<"  "<<it.value().getThick()<<"\n";
+                    }
+                }
+            }
+            if (!selected_frames_path.isEmpty()) {
+                for (int j = 0; j < leaflets.size(); j++) {
+                    *selection_frame_steams[leaflets[j]] << "#Framenumber"<< " " << frame_counter << " Time " << time << "\n";
+                    for(QHash<int,Atom>::iterator it = mem.leaflets[leaflets[j]]->QHside.begin(); it != mem.leaflets[leaflets[j]]->QHside.end(); it++) {
+                        if (selection.contains(it.value().getNumber()))
+                            *selection_frame_steams[leaflets[j]] <<it.value().getNumber()<<"  "<<it.value().getName()<<"  "<<it.value().getResname()<<"  "<<it.value().getResNumber()<<"  "<<it.value().getX() <<"  "<<it.value().getY() <<"  "<<it.value().getZ() <<"  "<<it.value().getArea()<<"  "<<it.value().getThick()<<"\n";
+                    }
+                }
+            }
+            frame_counter++;
+            for (int i = 0; i < files.size(); i++)
+                files[i]->flush();
+        }
+        else {
+            for (int i = 0; i < files.size(); i++)
+                files[i]->close();
+            std::cout << "\n";
+            return;
+        }
+    }
 }
 

@@ -37,7 +37,7 @@ public:
     bool wait_and_pop(T& value)
     {
         std::unique_lock<std::mutex> lk(mut);
-        data_cond.wait(lk,[this]{return !data_queue.empty() || notified;}); //data cond muss true werden wenn alles fertig ist
+        data_cond.wait(lk, [this]{return !data_queue.empty() || notified;}); //data cond muss true werden wenn alles fertig ist
         if(data_queue.empty() && notified)
             return false;
 

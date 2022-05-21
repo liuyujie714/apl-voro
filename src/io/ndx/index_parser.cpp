@@ -51,7 +51,7 @@ bool index_parser::index_list(QString ndx_path, QStringList sections, QList<int>
 
         if (!line.trimmed().startsWith("[") && read)
         {
-            QStringList indices = line.trimmed().split(" ", QString::SkipEmptyParts);
+            QStringList indices = line.trimmed().split(" ", Qt::SkipEmptyParts);
             for (int i = 0; i < indices.length(); i++)
                 ndx_list->append(indices[i].toInt());
         }
@@ -101,7 +101,7 @@ bool index_parser::get_content_section(QHash <QString, QList <int>> *intlist,
         }
         if(alpha && !isSection(section, line))
         {
-            QStringList list2 = line.split(" ", QString::SkipEmptyParts);
+            QStringList list2 = line.split(" ", Qt::SkipEmptyParts);
             if(intlist->contains(section))
                 tlist = (*intlist)[section];
             else
@@ -131,48 +131,28 @@ bool index_parser::isSection(QString section, QString line)
 }
 
 
-void index_parser::get_index_selection(QHash <int, QList <int>> *intlist,
-                                       QFile &file,
-                                       int size)
+/**
+ * @brief index_parser::get_index_selection
+ * @param ndx_file_path
+ * @return
+ */
+QList <int> index_parser::get_index_selection(QString ndx_file_path)
 {
-    index_file = &file;
-    int framenr = -1;
-    if(size > 1)
-        framenr = 0;
-    QList <int> tlist;
-    if (!index_file->open(QIODevice::ReadOnly | QIODevice::Text))
-        return;
+    QList <int> index_list;
+    QFile *ndx_file = new QFile(ndx_file_path);
+    if (!ndx_file->open(QIODevice::ReadOnly | QIODevice::Text))
+        return index_list;
 
-    QTextStream in(index_file);
+    QTextStream in(ndx_file);
     while (!in.atEnd())
     {
         QString line = in.readLine();
-        if(line.startsWith("["))
-            framenr += 1;
-        else
-        {
-            QStringList list2 = line.split(" ", QString::SkipEmptyParts);
-            if(intlist->contains(framenr))
-                tlist = intlist->value(framenr);
-            else
-                intlist->insert(framenr,tlist);
-            for(int i = 0 ; i < list2.size(); i++)
-            {
-                int xxx = list2[i].toInt();
-                (*intlist)[framenr].push_back(xxx);
-            }
+        if (!line.startsWith("[")) {
+            QStringList string_list = line.split(" ", Qt::SkipEmptyParts);
+            for(int i = 0 ; i < string_list.size(); i++)
+                index_list.append(string_list[i].toInt());
         }
     }
-    index_file->close();
-    if(size > 1)
-    {
-        tlist=intlist->value(1);
-        intlist->insert(0,tlist);
-    }
-    while(framenr < size-1)
-    {
-        tlist=intlist->value(framenr);
-        intlist->insert(framenr+1,tlist);
-        framenr +=1;
-    }
+    ndx_file->close();
+    return index_list;
 }

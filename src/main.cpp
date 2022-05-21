@@ -1,4 +1,7 @@
 #include <QApplication>
+#include <time.h>
+#include <iostream>
+#include "data/constants.hpp"
 #include "gui/mainwindow.h"
 #include "coredata/core.h"
 #include "io/apl/conf_parser.hpp"
@@ -35,7 +38,12 @@ int main(int argc, char *argv[])
     }
     else  // Pure console application.
     {
-        qInfo() << "This feature is unavailable for now.";
+        time_t start, end;
+        time(&start);
+        std::cout << APP_NAME << " Version " << APP_VER << "\n";
+        core::command_line_evaluation(parser);
+        time(&end);
+        std::cout << "Finished in " << difftime(end, start) << " seconds\n";
         return 0;
     }
 }

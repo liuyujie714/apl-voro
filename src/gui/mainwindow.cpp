@@ -23,7 +23,7 @@
 
 MainWindow::MainWindow()
 {
-    setWindowTitle("APL@Voro Version 3.3.1");
+    setWindowTitle(QString(APP_NAME) + " Version " + QString(APP_VER));
 
     framenum = 0;
     next_memID = 0;

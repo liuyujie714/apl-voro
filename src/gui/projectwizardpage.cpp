@@ -75,11 +75,15 @@ void ProjectWizardPage::ui_setup()
     z_spin_box->setRange(0.0, DBL_MAX);
     z_layout->addRow(new QLabel("Z", this),
                      z_spin_box);
+    x_spin_box->setDisabled(true);
+    y_spin_box->setDisabled(true);
+    z_spin_box->setDisabled(true);
     horizontal_box_param_layout->addLayout(x_layout);
     horizontal_box_param_layout->addLayout(y_layout);
     horizontal_box_param_layout->addLayout(z_layout);
     QVBoxLayout *vertical_box_param_layout = new QVBoxLayout();
     cryst1_check_box = new QCheckBox(this);
+    cryst1_check_box->setCheckState(Qt::Checked);
     QFormLayout *cryst1_layout = new QFormLayout();
     cryst1_layout->addRow(new QLabel("detect by CRYST1 record"),
                           cryst1_check_box);

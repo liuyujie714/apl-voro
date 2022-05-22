@@ -4,13 +4,17 @@ It calculates the area per lipid and the membrane thickness even for mixed bilay
 and different types of plots are presented in an interactive environment. When you use APL@Voro in your research please cite:
 
 * Gunther Lukat, Jens Krüger, Björn Sommer: [APL@Voro: A Voronoi-Based Membrane Analysis Tool for GROMACS Trajectories](https://pubs.acs.org/doi/10.1021/ci400172g), J. Chem. Inf. Model.201353112908-2925
+# Homepage
+aplvoro.com
 
 # Installation
 ## Debian
-https://bitbucket.org/martin-kern/apl-voro/raw/87a27a481881acb7da7ca70465550bda85f7b0ae/aplvoro_3.3.1_x64.deb
+https://bitbucket.org/martin-kern/apl-voro/raw/7f994e9d9013ccdd835c50474c31feeb8c6a58d1/aplvoro_3.3.2_x64.deb
+sha256 sum: a6e6278f08fed5be7f09647876438d770d992e74700c01df0b7d7a0a4f7739d2
 
 ## Red-Hat / Fedora
-https://bitbucket.org/martin-kern/apl-voro/raw/87a27a481881acb7da7ca70465550bda85f7b0ae/aplvoro-3.3.1-1.x86_64.rpm
+https://bitbucket.org/martin-kern/apl-voro/raw/7f994e9d9013ccdd835c50474c31feeb8c6a58d1/aplvoro-3.3.2-1.x86_64.rpm
+sha256 sum: 3c7aa10aca0f94717a03fc0c45cbfc0e8646d6d783d7cf3934203cff34c455ea
 
 ## Install from source
 
@@ -46,6 +50,12 @@ Supervisors:
 * Jens Krüger, Uni. of Tübingen
 
 # Changelog 
+
+## Version 3.3.2
+* Re-enabled the command line functionality
+* Fixed man page for the deb package
+* When opening a new simulation the option "detect by CRYST_1 record" is now selected by default
+* Items in the list of open simulations are no longer selectable
 
 ## Version 3.3.1
 * Fixed a multi-threading issue when loading trajectories

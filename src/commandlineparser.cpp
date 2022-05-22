@@ -42,7 +42,6 @@ bool CommandLineParser::parse(QStringList args)
     no_params = true;
     selection_index_ = "";
 
-
     QString arg;
     for (int i = 0; i < args.length(); i++)
     {

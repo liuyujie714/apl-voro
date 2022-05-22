@@ -399,6 +399,7 @@ void core::cl_writer(threadsafe_queue<Membran> *membranes, CommandLineParser par
         thickness_path = "thickness";
     QString frames_path = parser.frames_txt();
     QString selected_frames_path = parser.sel_frames_txt();
+    QString selection_index_path = parser.selection_index();
     QStringList area_lipids = parser.area_lipids();
     QStringList thickness_lipids = parser.thickness_lipids();
 
@@ -449,7 +450,7 @@ void core::cl_writer(threadsafe_queue<Membran> *membranes, CommandLineParser par
     }
     // initiallize selection frames textfile
     if (!selected_frames_path.isEmpty()) {
-        selection = index_parser::get_index_selection(selected_frames_path);
+        selection = index_parser::get_index_selection(selection_index_path);
         for (int j = 0; j < leaflets.size(); j++) {
             QFile *file = new QFile(selected_frames_path + "_" + leaflets[j] + ".txt");
             file->open(QIODevice::WriteOnly | QIODevice::Text);

@@ -22,7 +22,7 @@ public:
     setup_parameters setup_params() const {return setup_params_;}
     QString selection_index() const {return selection_index_;}
     QString area_xvg() const {return area_xvg_;}
-    QString thickness_xvg() const {return area_xvg_;}
+    QString thickness_xvg() const {return thickness_xvg_;}
     QString frames_txt() const {return frames_txt_;}
     QString sel_frames_txt() const {return sel_frames_txt_;}
     QStringList area_lipids() const {return area_lipids_;}

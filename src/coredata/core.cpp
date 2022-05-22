@@ -354,9 +354,31 @@ void core::command_line_evaluation(CommandLineParser parser)
     mem->maxY = setup_params.y_box * 10;
     mem->maxZ = setup_params.z_box * 10;
 
+    QHash<QString, QList<int>> peptides;
+    if (!setup_params.index.isEmpty())
+    {
+        QFile index_file;
+        index_file.setFileName(setup_params.index);
+        index_parser *ndx_parser = new index_parser(index_file);
+        for (int i = 0; i < setup_params.protein_names.length(); i++)
+            ndx_parser->get_content_section(&peptides, setup_params.protein_names[i]);
+        delete  ndx_parser;
+        ndx_parser = nullptr;
+    }
+    if(peptides.size()>0)
+    {
+        QHash<QString, QList<int> > :: iterator it;
+        for(it=peptides.begin(); it != peptides.end(); it++)
+        {
+            QHash<int,Atom>atomlist;
+            pdb_reader->getIndexedProtein(it.key(), it.value(), atomlist, vdw_radii);
+            mem->protein.insert(it.key(),atomlist);
+        }
+   }
+
+
     fillLayers(atoms,  molecules, *mem, setup_params);
     xdr_reader->read_for_command_line(out_queue, &molecules, &mem->protein, parser);
-//    core::cl_writer(out_queue, parser);
 
     delete[] trrpath;
     delete xdr_reader;

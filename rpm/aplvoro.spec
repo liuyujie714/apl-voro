@@ -1,5 +1,5 @@
 Name:           aplvoro
-Version:        3.3.1
+Version:        3.3.2
 Release:        1%{?dist}
 Summary:        Interactive visualization of cell membrane simulaions
 
@@ -127,4 +127,4 @@ cp aplvoro.desktop $RPM_BUILD_ROOT/%{_datadir}/applications/
 
 %changelog
 * Mon Jan 10 2022 Martin Kern
-<martin.kern@uni-konstanz.de> - 3.3.0
+<martin.kern@uni-konstanz.de> - 3.3.2

@@ -25,7 +25,7 @@ Options  Type  Default  Description
   -box  <vector>         Comma separated Box dimensions of Structure file in nm.
                          (default means detect by CRYST RECORD)
   -mode <enum> (multi)   Algorithm for thickness calculation : multi, single
-  -vdw  <float>          Offset for TPIM. By vdw if option is not set.
+  -vdw  <float>          Offset for TPIM. Use vdw radii if option is not set.
   -ld   <int> (0)        Leaflet detection algorithm. 0: orientation-based, 1: position-based
   -pd   <int> (4)        Polynomial degree used for surface fit.
   -b    <int> (0)        First frame to be considered.

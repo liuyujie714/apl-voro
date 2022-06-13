@@ -11,7 +11,7 @@ fi
 src_dir=$(realpath $1);   # Location of the src folder
 build_dir=$(realpath $2); # Location where APL@Voro will be built and where the packages will end up
 wd=$(pwd);
-version='3.3.2';
+version='3.3.3';
 
 
 # build aplvoro and move binary file

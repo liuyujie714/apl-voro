@@ -268,6 +268,7 @@ bool Plot2DWindow::exportGraphs()
             selection = static_cast<CurveTreeWidgetItem*>(*it);
             break;
         }
+        it++;
     }
     if (selection == nullptr)
     {

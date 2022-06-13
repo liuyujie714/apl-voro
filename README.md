@@ -9,12 +9,12 @@ and different types of plots are presented in an interactive environment. When y
 
 # Installation
 ## Debian
-https://bitbucket.org/martin-kern/apl-voro/raw/7f994e9d9013ccdd835c50474c31feeb8c6a58d1/aplvoro_3.3.2_x64.deb  
-sha256 sum: a6e6278f08fed5be7f09647876438d770d992e74700c01df0b7d7a0a4f7739d2
+https://bitbucket.org/martin-kern/apl-voro/raw/3e9d37f6499160e15281571fb95dbecceca362af/aplvoro_3.3.3_x64.deb
+sha256 sum: 8a67d0ad148b755c4a351e2d81fc80806d882f890815acec8a22b8a08fe92a9f
 
 ## Red-Hat / Fedora
-https://bitbucket.org/martin-kern/apl-voro/raw/7f994e9d9013ccdd835c50474c31feeb8c6a58d1/aplvoro-3.3.2-1.x86_64.rpm  
-sha256 sum: 3c7aa10aca0f94717a03fc0c45cbfc0e8646d6d783d7cf3934203cff34c455ea
+https://bitbucket.org/martin-kern/apl-voro/raw/3e9d37f6499160e15281571fb95dbecceca362af/aplvoro-3.3.3-1.x86_64.rpm
+sha256 sum: a8cd0a8c068f5c62fb12cdd0cc4da9b07aca0cfa7d1e40b8fb5240285a08a556
 
 ## Install from source
 
@@ -50,6 +50,9 @@ Supervisors:
 * Jens Krüger, Uni. of Tübingen
 
 # Changelog 
+
+## Version 3.3.3
+* Fixed xvg export which was broken in 3.3.2
 
 ## Version 3.3.2
 * Re-enabled the command line functionality

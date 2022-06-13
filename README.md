@@ -9,11 +9,11 @@ and different types of plots are presented in an interactive environment. When y
 
 # Installation
 ## Debian
-https://bitbucket.org/martin-kern/apl-voro/raw/3e9d37f6499160e15281571fb95dbecceca362af/aplvoro_3.3.3_x64.deb
+https://bitbucket.org/martin-kern/apl-voro/raw/3e9d37f6499160e15281571fb95dbecceca362af/aplvoro_3.3.3_x64.deb  
 sha256 sum: 8a67d0ad148b755c4a351e2d81fc80806d882f890815acec8a22b8a08fe92a9f
 
 ## Red-Hat / Fedora
-https://bitbucket.org/martin-kern/apl-voro/raw/3e9d37f6499160e15281571fb95dbecceca362af/aplvoro-3.3.3-1.x86_64.rpm
+https://bitbucket.org/martin-kern/apl-voro/raw/3e9d37f6499160e15281571fb95dbecceca362af/aplvoro-3.3.3-1.x86_64.rpm  
 sha256 sum: a8cd0a8c068f5c62fb12cdd0cc4da9b07aca0cfa7d1e40b8fb5240285a08a556
 
 ## Install from source

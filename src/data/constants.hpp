@@ -6,7 +6,7 @@
  */
 
 #define APP_NAME "APL@Voro"  // Name of the application
-#define APP_VER  "3.3.2"  // Current version
+#define APP_VER  "3.3.3"  // Current version
 
 // VDW radii for a variety of atoms
 #define VDW_H 1.1
